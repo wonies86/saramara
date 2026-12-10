@@ -33,12 +33,12 @@ cloudflare-worker.js            (선택) 사진·상품명 AI 분석 Worker — 
 
 1. supabase.com → **New project** (무료)
 2. **SQL Editor** 에 `saramara_supabase.sql` 내용을 붙여넣고 **Run**
-3. **Project Settings → API** 의 `Project URL` 과 `anon public` 키를 앱 ⚙️ 설정에 넣고 **연결하기**
+3. **Project Settings → API** 의 `Project URL` 과 `anon public` 키(신형 프로젝트는 `Publishable key`, `sb_publishable_…`)를 앱 ⚙️ 설정에 넣고 **연결하기**
 4. **공유 코드 복사** → 카톡으로 친구에게. 공유 링크(`?poll=…`, `?camp=…`)에도 설정 코드가 함께 붙어, 링크만 열면 바로 연결됩니다.
 
 연결하지 않아도 모든 기능이 이 기기에서 동작합니다.
 
-> anon key는 공개되어도 되는 키입니다. 스키마는 링크를 아는 지인끼리 쓰는 것을 전제로 anon 읽기/쓰기를 허용합니다. 민감한 정보는 올리지 마세요.
+> anon key와 publishable key는 공개되어도 되는 키입니다. 스키마는 링크를 아는 지인끼리 쓰는 것을 전제로 anon 읽기/쓰기를 허용합니다. 민감한 정보는 올리지 마세요.
 
 ## AI 자동 분석
 

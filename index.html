@@ -1486,7 +1486,7 @@ function openSettings(){
   var code=cfgCode();
   var body=
     '<details class="acc" open><summary>☁ 실시간 공유 (Supabase)</summary><div class="inner">'+
-      '<p class="note" style="margin-bottom:8px">친구들과 표·일정을 같이 쓰려면 Supabase 무료 프로젝트의 <b>Project URL</b>과 <b>anon key</b>를 넣고 연결하세요. 넣지 않으면 이 기기에만 저장돼요.</p>'+
+      '<p class="note" style="margin-bottom:8px">친구들과 표·일정을 같이 쓰려면 Supabase 무료 프로젝트의 <b>Project URL</b>과 <b>anon key</b>(신형은 <b>publishable key</b> · sb_publishable_…)를 넣고 연결하세요. 넣지 않으면 이 기기에만 저장돼요.</p>'+
       '<input id="stUrl" placeholder="https://xxxx.supabase.co" inputmode="url" spellcheck="false" value="'+esc(c.sbUrl||'')+'">'+
       '<input id="stKey" placeholder="anon key 또는 publishable key" spellcheck="false" value="'+esc(c.sbKey||'')+'">'+
       '<div class="state" id="stState">'+(!sbReady()?'아직 연결하지 않았어요 · 이 기기에만 저장 중':(state.syncOk?'연결됨 · 실시간 공유 중':'연결 확인 중…'))+'</div>'+
@@ -1521,7 +1521,7 @@ function openSettings(){
     stKakao.oninput=function(){ state.cfg.kakao=stKakao.value.trim(); saveCfg(); kakaoLoading=null; flash($('#svKakao')); };
     $('#stConnect').onclick=function(){
       var u=$('#stUrl').value.trim(), k=$('#stKey').value.trim();
-      if(!/^https?:\/\//.test(u)||!k){ setState('주소(https://…)와 anon key를 넣어 주세요','err'); return; }
+      if(!/^https?:\/\//.test(u)||!k){ setState('주소(https://…)와 key(anon·publishable)를 넣어 주세요','err'); return; }
       state.cfg.sbUrl=u.replace(/\/+$/,''); state.cfg.sbKey=k; saveCfg();
       setState('연결 확인 중…',''); state.syncWarned=false; state.lastPollPull=0;
       pull(true).then(function(){
