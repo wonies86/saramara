@@ -658,7 +658,7 @@ function newPollHTML(){
     '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
     '<div class="fld"><label for="npVerdict">AI 한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
     '<button class="btn ai" type="button" id="npAi">✨ AI 장단점 분석</button>'+
-    '<p class="tinynote">⚙️ 설정에 Gemini API 키를 넣어 두면 사진만 올리거나 링크만 넣어도 상품명·가격·장단점·판정을 채워 줘요. 링크가 막힌 사이트는 ⚙️ 설정의 프록시가 필요해요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
+    '<p class="tinynote">링크나 사진만 넣고 <b>✨ AI 장단점 분석</b>을 누르면 상품명·가격·장단점·판정을 채워 줘요. ⚙️ 설정에 <b>Worker 주소</b>를 넣으면 단톡방 친구들도 각자 키 없이 함께 써요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
   '</form>';
 }
 function bindNewPoll(){
@@ -738,6 +738,7 @@ function proxyUrlFor(link){
   if(/=$/.test(base)) return base+encodeURIComponent(link);
   return base+(base.indexOf('?')>=0?'&':'?')+'url='+encodeURIComponent(link);
 }
+
 function getJSON(url,ms){
   return new Promise(function(resolve,reject){
     var done=false;
@@ -783,22 +784,67 @@ function fetchLinkMeta(link){
   }
   return next(0);
 }
-function aiAnalyze(){
-  var btn=$('#npAi'), nameEl=$('#npName'), priceEl=$('#npPrice');
-  var key=(state.cfg.gemini||'').trim();
-  if(!key){
-    openSettings();
-    toast('설정에서 Gemini API 키를 먼저 넣어 주세요');
-    return;
+/* Worker 주소: POST /analyze 한 번으로 링크 수집 + AI 분석을 서버(키는 Worker Secret)에서 처리 */
+function workerBase(){
+  var b=(state.cfg.proxy||'').trim().replace(/\/+$/,'');
+  if(!/^https?:\/\//i.test(b)) return '';
+  if(b.indexOf('{url}')>=0 || /[?&]url=$/i.test(b)) return '';
+  return b;
+}
+function workerAnalyzeUrl(){
+  var b=workerBase();
+  if(!b) return '';
+  return /\/analyze$/i.test(b)?b:b+'/analyze';
+}
+function postJSON(url,body,ms){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=setTimeout(function(){
+      if(done) return; done=true; if(ctrl) ctrl.abort();
+      var e=new Error('timeout'); e.userMsg='AI 서버가 응답하지 않아요 · 잠시 뒤 다시'; reject(e);
+    },ms||45000);
+    function finish(fn,val){ if(done) return; done=true; clearTimeout(timer); fn(val); }
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){
+        return r.text().then(function(txt){
+          var j=null; try{ j=JSON.parse(txt); }catch(e){}
+          if(!r.ok){
+            var e=new Error('HTTP '+r.status);
+            e.userMsg=(j&&j.error)?String(j.error):('AI 서버가 오류를 냈어요 ('+r.status+')');
+            e.fromWorker=true; e.status=r.status; throw e;
+          }
+          if(!j){ var e2=new Error('parse'); e2.userMsg='AI 서버 응답을 읽지 못했어요'; e2.fromWorker=true; throw e2; }
+          finish(resolve,j);
+        });
+      },function(){
+        var e=new Error('network'); e.userMsg='인터넷 연결을 확인해 주세요'; e.fromWorker=true; throw e;
+      })
+      .catch(function(e){ finish(reject,e); });
+  });
+}
+function workerAnalyze(opts){
+  var body={url:opts.link||'',name:opts.name||'',price:opts.price||0,listPrice:opts.listPrice||0};
+  var img=opts.img||'';
+  if(img){
+    if(/^data:image\//i.test(img)){
+      var m=img.match(/^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i);
+      if(m){ body.imageBase64=m[2].replace(/\s+/g,''); body.mimeType=m[1]; }
+    } else if(/^https?:\/\//i.test(img)){
+      body.image=img;
+    }
   }
-  var name=nameEl?nameEl.value.trim():'';
-  var link=$('#npLink')?$('#npLink').value.trim():'';
-  var img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
-  if(!name && !link && !img){ toast('사진이나 링크, 상품명 중 하나를 먼저 넣어 주세요'); return; }
-  var label=btn.innerHTML;
-  btn.disabled=true; btn.innerHTML='🔗 링크 확인 중…';
+  return postJSON(workerAnalyzeUrl(),body,45000).then(function(j){
+    return {name:String(j.name||'').trim(),price:num(j.price),image:String(j.image||'').trim(),
+      pros:(j.pros||[]).map(String).slice(0,2),cons:(j.cons||[]).map(String).slice(0,2),
+      verdict:String(j.verdict||'')};
+  });
+}
+/* 브라우저 개인 키 + microlink 폴백 (Worker 주소가 없을 때) */
+function legacyAnalyze(link,name,img,price,list,key){
+  var nameEl=$('#npName'), priceEl=$('#npPrice');
   var metaP=(link&&(!name||!img))?fetchLinkMeta(link):Promise.resolve(null);
-  metaP.then(function(meta){
+  return metaP.then(function(meta){
     if(meta){
       if(!name&&meta.title&&setIfEmpty('#npName',meta.title)) name=nameEl.value.trim();
       if(!img&&meta.image){
@@ -807,7 +853,8 @@ function aiAnalyze(){
       }
       if(meta.price&&priceEl&&priceEl.value.trim()==='') priceEl.value=String(meta.price);
     }
-    var price=num(priceEl?priceEl.value:''), list=num($('#npList')?$('#npList').value:'');
+    price=num(priceEl?priceEl.value:'');
+    list=num($('#npList')?$('#npList').value:'');
     img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
     if(link&&!meta&&!name&&!img){
       var e=new Error('blocked');
@@ -829,16 +876,51 @@ function aiAnalyze(){
     var parts=[{text:prompt}];
     if(img){
       if(/^data:image\//.test(img)){
-        var m=img.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
-        if(m) parts.push({inline_data:{mime_type:m[1],data:m[2]}});
+        var m2=img.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
+        if(m2) parts.push({inline_data:{mime_type:m2[1],data:m2[2]}});
       } else if(/^https:\/\//.test(img)){
         parts.push({text:'상품 이미지 주소: '+img});
       }
     }
-    btn.innerHTML='✨ 분석 중…';
-    return gemini(key,parts).then(function(out){ return {out:out}; });
-  }).then(function(r){
-    var out=r.out, filled=[];
+    return gemini(key,parts);
+  });
+}
+function aiAnalyze(){
+  var btn=$('#npAi'), nameEl=$('#npName'), priceEl=$('#npPrice');
+  var wurl=workerAnalyzeUrl();
+  var key=(state.cfg.gemini||'').trim();
+  if(!wurl && !key){
+    openSettings();
+    toast('⚙️ 설정에 Worker 주소를 넣으면 단톡방 친구들도 키 없이 AI 분석을 써요');
+    return;
+  }
+  var name=nameEl?nameEl.value.trim():'';
+  var link=$('#npLink')?$('#npLink').value.trim():'';
+  var img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
+  if(!name && !link && !img){ toast('사진이나 링크, 상품명 중 하나를 먼저 넣어 주세요'); return; }
+  var price=num(priceEl?priceEl.value:''), list=num($('#npList')?$('#npList').value:'');
+  var label=btn.innerHTML;
+  btn.disabled=true; btn.innerHTML=wurl?'🤖 AI가 링크 확인 중…':'🔗 링크 확인 중…';
+  var job;
+  if(wurl){
+    job=workerAnalyze({link:link,name:name,price:price,listPrice:list,img:img});
+    if(key){
+      /* Worker가 잠깐 막혀도 개인 키가 있으면 기존 방식으로 한 번 더 시도해요. */
+      job=job.catch(function(err){
+        btn.innerHTML='🔗 링크 확인 중…';
+        return legacyAnalyze(link,name,img,price,list,key).catch(function(){ throw err; });
+      });
+    }
+  } else {
+    job=legacyAnalyze(link,name,img,price,list,key);
+  }
+  job.then(function(out){
+    out=out||{};
+    var filled=[];
+    if(out.image && !state.npImage){
+      var u=$('#npImgUrl');
+      if(u && u.value.trim()===''){ u.value=out.image; paintThumb(out.image); filled.push('사진'); }
+    }
     if(setIfEmpty('#npName',out.name)) filled.push('상품명');
     if(out.price>0&&setIfEmpty('#npPrice',out.price)) filled.push('가격');
     var f1=out.pros?setIfEmpty('#npPro1',out.pros[0]):false;
@@ -1162,8 +1244,11 @@ function sendShoppingOpen(){
 function pagePath(){ return location.pathname.replace(/index\.html$/,''); }
 function baseUrl(){ return location.origin+pagePath(); }
 function cfgCode(){
+  /* Worker 주소(proxy)는 공개 엔드포인트라 함께 담고, Gemini·카카오 개인 키는 절대 담지 않아요. */
   var raw={u:state.cfg.sbUrl||'',k:state.cfg.sbKey||''};
-  if(!raw.u||!raw.k) return '';
+  var p=(state.cfg.proxy||'').trim();
+  if(p) raw.p=p;
+  if(!p && (!raw.u||!raw.k)) return '';
   return 'SARAMARA1:'+b64enc(JSON.stringify(raw));
 }
 function b64enc(s){ return btoa(unescape(encodeURIComponent(s))); }
@@ -1344,19 +1429,19 @@ function openSettings(){
       '<div class="state" id="stState">'+(!sbReady()?'아직 연결하지 않았어요 · 이 기기에만 저장 중':(state.syncOk?'연결됨 · 실시간 공유 중':'연결 확인 중…'))+'</div>'+
       '<div class="setrow"><button class="btn pri" type="button" id="stConnect">연결하기</button><button class="btn ghost" type="button" id="stDisc">연결 해제</button></div>'+
       '<div class="setrow"><button class="btn small" type="button" id="stCopyCode">공유 코드 복사</button><button class="btn small" type="button" id="stPasteCode">코드로 붙여넣기</button></div>'+
-      '<p class="note" style="margin-top:2px">공유 코드를 카톡으로 보내면 친구 폰에 설정이 그대로 들어가요. 공유 링크에도 자동으로 붙습니다.</p>'+
+      '<p class="note" style="margin-top:2px">공유 코드를 카톡으로 보내면 친구 폰에 설정이 그대로 들어가요. 공유 링크에도 자동으로 붙고, Worker 주소도 함께 담겨요.</p>'+
       '<details style="margin-top:8px"><summary class="note" style="cursor:pointer;font-weight:800;color:#3D434B">SQL 복사 (처음 한 번)</summary>'+
         '<p class="note" style="margin:6px 0">supabase.com → New project → SQL Editor 에 붙여넣고 Run.</p>'+
         '<textarea id="stSql" rows="6" readonly>'+esc(SQL_TEXT)+'</textarea>'+
         '<div class="setrow" style="margin-top:7px"><button class="btn small" type="button" id="stCopySql">SQL 복사</button></div></details>'+
     '</div></details>'+
-    '<details class="acc"><summary>✨ Gemini API 키 (AI 장단점 분석)</summary><div class="inner">'+
-      '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
-      '<p class="note">aistudio.google.com 에서 무료로 발급. 키는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 한 번 분석할 때 본인 할당량이 조금 쓰입니다.<span class="saved" id="svGem">저장됨</span></p>'+
-    '</div></details>'+
-    '<details class="acc"><summary>🔗 링크 정보 프록시 (선택)</summary><div class="inner">'+
+    '<details class="acc"><summary>🤖 링크·AI Worker 주소 (친구들과 함께 쓰기)</summary><div class="inner">'+
       '<input id="stProxy" placeholder="https://내worker.workers.dev" inputmode="url" spellcheck="false" value="'+esc(c.proxy||'')+'">'+
-      '<p class="note">쿠팡처럼 막힌 쇼핑몰의 상품명·사진을 읽으려면 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙여 배포하고 그 주소를 넣으세요. 비워 두면 공개 메타데이터 API(api.microlink.io)로 먼저 시도해요. 주소는 이 브라우저에만 저장됩니다.<span class="saved" id="svProxy">저장됨</span></p>'+
+      '<p class="note"><b>이 주소만 넣으면 단톡방 친구들도 각자 Gemini 키 없이 AI 분석·링크 자동 수집을 함께 써요.</b> 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙이고 <b>GEMINI_API_KEY</b>를 Secret으로 등록하면 끝나요. 주소는 비밀 키가 아니라서 공유 코드·공유 링크에 함께 담깁니다.<span class="saved" id="svProxy">저장됨</span></p>'+
+    '</div></details>'+
+    '<details class="acc"><summary>✨ Gemini API 키 (개인용 · Worker 없을 때만)</summary><div class="inner">'+
+      '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
+      '<p class="note">Worker 주소를 넣었다면 이 칸은 비워 두어도 AI 분석이 돼요. Worker가 없을 때만 이 브라우저가 직접 Gemini를 부르는 개인 키입니다. 키는 이 브라우저(localStorage)에만 저장되고 공유 코드·공유 링크에는 절대 담기지 않아요.<span class="saved" id="svGem">저장됨</span></p>'+
     '</div></details>'+
     '<details class="acc"><summary>💬 카카오 JavaScript 키</summary><div class="inner">'+
       '<input id="stKakao" type="password" placeholder="카카오 JavaScript 키" spellcheck="false" value="'+esc(c.kakao||'')+'">'+
@@ -1387,14 +1472,15 @@ function openSettings(){
       render();
     };
     $('#stCopyCode').onclick=function(){
-      if(!sbReady()){ toast('먼저 Supabase를 연결해 주세요'); return; }
-      copyText(cfgCode(),'공유 코드를 복사했어요 · 친구에게 보내세요');
+      var code=cfgCode();
+      if(!code){ toast('먼저 Supabase를 연결하거나 Worker 주소를 넣어 주세요'); return; }
+      copyText(code,'공유 코드를 복사했어요 · 친구에게 보내면 같이 써요');
     };
     $('#stPasteCode').onclick=function(){
       var v=null;
       try{ v=prompt('공유 코드(SARAMARA1:…)를 붙여넣어 주세요'); }catch(e){}
       if(!v) return;
-      applyCode(v).then(function(ok){ if(ok){ setState('설정을 받았어요 · 실시간 연결 중','ok'); $('#stUrl').value=state.cfg.sbUrl; $('#stKey').value=state.cfg.sbKey; } else setState('코드가 올바르지 않아요','err'); });
+      applyCode(v).then(function(ok){ if(ok){ setState('설정을 받았어요 · 실시간 연결 중','ok'); if($('#stUrl')) $('#stUrl').value=state.cfg.sbUrl; if($('#stKey')) $('#stKey').value=state.cfg.sbKey; if($('#stProxy')) $('#stProxy').value=state.cfg.proxy; } else setState('코드가 올바르지 않아요','err'); });
     };
     $('#stCopySql').onclick=function(){ copyText(SQL_TEXT,'SQL을 복사했어요 · Supabase SQL Editor에 붙여넣고 Run'); };
   });
@@ -1407,9 +1493,13 @@ function applyCode(raw){
       var v=String(raw).trim();
       if(/^SARAMARA1:/.test(v)) v=v.slice('SARAMARA1:'.length);
       var o=JSON.parse(b64dec(decodeURIComponent(v)));
-      if(!o.u||!o.k) return res(false);
-      state.cfg.sbUrl=String(o.u).replace(/\/+$/,''); state.cfg.sbKey=String(o.k); saveCfg();
+      var hasSb=!!(o.u&&o.k), hasP=!!(o.p&&/^https?:\/\//i.test(String(o.p)));
+      if(!hasSb && !hasP) return res(false);
+      if(hasSb){ state.cfg.sbUrl=String(o.u).replace(/\/+$/,''); state.cfg.sbKey=String(o.k); }
+      if(hasP) state.cfg.proxy=String(o.p).trim();
+      saveCfg();
       state.lastPollPull=0; state.syncWarned=false;
+      if(!sbReady()){ render(); return res(true); }
       pull(true).then(function(){ res(true); render(); });
     }catch(e){ res(false); }
   });
@@ -1546,7 +1636,7 @@ function init(){
 init();
 
 /* 디버그용 (검수 스크립트에서 상태 확인) */
-window.__saramara={state:state,render:render,pull:pull,saveNewPoll:saveNewPoll,siteEditOpen:siteEditOpen,shareLink:shareLink,campShareText:campShareText,shareCurrent:shareCurrent,pollShareText:pollShareText};
+window.__saramara={state:state,render:render,pull:pull,saveNewPoll:saveNewPoll,siteEditOpen:siteEditOpen,shareLink:shareLink,campShareText:campShareText,shareCurrent:shareCurrent,pollShareText:pollShareText,cfgCode:cfgCode,applyCode:applyCode,aiAnalyze:aiAnalyze,workerAnalyzeUrl:workerAnalyzeUrl};
 })();
 </script>
 </body>
