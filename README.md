@@ -9,8 +9,9 @@ index.html                      앱 전체 (HTML + CSS + JS)
 assets/fonts/PretendardVariable.woff2
 assets/demo-product.jpg         데모 상품 사진
 assets/share.png                카톡 공유 카드 기본 이미지
-assets/icon.svg                 파비콘
+assets/icon.svg                  파비콘
 saramara_supabase.sql           (선택) 실시간 공유용 스키마
+cloudflare-worker.js            (선택) 링크 정보 프록시 — Cloudflare Worker에 붙여넣기
 ```
 
 ## 화면
@@ -37,9 +38,24 @@ saramara_supabase.sql           (선택) 실시간 공유용 스키마
 
 > anon key는 공개되어도 되는 키입니다. 스키마는 링크를 아는 지인끼리 쓰는 것을 전제로 anon 읽기/쓰기를 허용합니다. 민감한 정보는 올리지 마세요.
 
-## AI 장단점 분석 (선택)
+## AI 자동 분석 (선택)
 
-⚙️ 설정에 본인의 Gemini API 키를 넣으면 `✨ AI 장단점 분석`이 브라우저에서 Gemini Flash를 호출해 장점·단점·한 줄 판정을 채워 줍니다. 키는 그 브라우저에만 저장되고 다른 곳으로 전송되지 않습니다.
+⚙️ 설정에 본인의 Gemini API 키를 넣으면 `✨ AI 장단점 분석`이 브라우저에서 Gemini Flash를 호출해 **상품명·가격·장점 2개·단점 2개·한 줄 판정**을 채워 줍니다. 키는 그 브라우저에만 저장되고 다른 곳으로 전송되지 않습니다.
+
+- **사진만 올려도** 상품을 알아보고 빈 칸을 채웁니다.
+- **링크만 넣어도** 페이지 제목·대표 이미지·설명을 읽어와 상품명·사진을 채우고, 그 정보로 분석합니다.
+- 이미 직접 적은 칸은 덮어쓰지 않습니다.
+- 링크를 못 읽는 사이트(쿠팡 등 봇 차단)는 지어내지 않고 "링크 사이트가 막혀 있어요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요"라고 알려 줍니다.
+
+### 링크 정보 프록시 (선택)
+
+링크 정보는 ① ⚙️ 설정의 **프록시 주소**(있을 때) → ② 공개 메타데이터 API `api.microlink.io` 순서로 시도합니다. 쿠팡처럼 막힌 사이트는 직접 만든 Worker가 더 잘 읽습니다.
+
+1. dash.cloudflare.com → **Workers & Pages → Create → Worker**
+2. `cloudflare-worker.js` 내용을 붙여넣고 **Deploy**
+3. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **링크 정보 프록시**에 입력
+
+Worker는 `GET ?url=<페이지주소>` 를 받아 `{title, description, image, price}` JSON을 돌려줍니다(CORS 허용).
 
 ## 카톡 공유 (선택)
 

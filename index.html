@@ -309,7 +309,7 @@ function lsGet(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ toast('이 기기 저장 공간이 부족해요'); } }
 
 var state={
-  polls:[], plan:null, cfg:{sbUrl:'',sbKey:'',gemini:'',kakao:''},
+  polls:[], plan:null, cfg:{sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''},
   token:'', tab:'vote', currentPollId:null, voteMode:'detail',
   npImage:'', itemTag:'장보기', draftItem:'',
   pulling:false, syncOk:false, syncErr:'', lastPollPull:0, syncWarned:false,
@@ -318,7 +318,7 @@ var state={
 
 function loadLocal(){
   state.token = localStorage.getItem(LS.token) || (function(){ var t=uid('v'); try{ localStorage.setItem(LS.token,t); }catch(e){} return t; })();
-  state.cfg = Object.assign({sbUrl:'',sbKey:'',gemini:'',kakao:''}, lsGet(LS.cfg,{}));
+  state.cfg = Object.assign({sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''}, lsGet(LS.cfg,{}));
   state.polls = lsGet(LS.polls,null) || [];
   state.plan = lsGet(LS.plan,null);
   state.tab = lsGet(LS.tab,'vote');
@@ -654,7 +654,7 @@ function newPollHTML(){
     '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
     '<div class="fld"><label for="npVerdict">AI 한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
     '<button class="btn ai" type="button" id="npAi">✨ AI 장단점 분석</button>'+
-    '<p class="tinynote">⚙️ 설정에 Gemini API 키를 넣어 두면 사진·상품명으로 장단점과 판정을 채워 줘요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
+    '<p class="tinynote">⚙️ 설정에 Gemini API 키를 넣어 두면 사진만 올리거나 링크만 넣어도 상품명·가격·장단점·판정을 채워 줘요. 링크가 막힌 사이트는 ⚙️ 설정의 프록시가 필요해요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
   '</form>';
 }
 function bindNewPoll(){
@@ -716,43 +716,131 @@ function saveNewPoll(){
 }
 
 /* ---- AI 분석 ---- */
+function setIfEmpty(sel,val){
+  var el=$(sel); if(!el) return false;
+  if(el.value.trim()!=='') return false;
+  if(val==null||val==='') return false;
+  el.value=String(val); return true;
+}
+function proxyUrlFor(link){
+  var base=(state.cfg.proxy||'').trim();
+  if(!base) return '';
+  if(base.indexOf('{url}')>=0) return base.replace('{url}',encodeURIComponent(link));
+  if(/=$/.test(base)) return base+encodeURIComponent(link);
+  return base+(base.indexOf('?')>=0?'&':'?')+'url='+encodeURIComponent(link);
+}
+function getJSON(url,ms){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var t=setTimeout(function(){ if(done) return; done=true; if(ctrl) ctrl.abort(); reject(new Error('timeout')); },ms||9000);
+    fetch(url,{headers:{'Accept':'application/json'},signal:ctrl?ctrl.signal:undefined}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(done) return; done=true; clearTimeout(t); resolve(j);
+    }).catch(function(e){
+      if(done) return; done=true; clearTimeout(t); reject(e);
+    });
+  });
+}
+function pickMeta(o){
+  if(!o) return null;
+  var d=o.data||o;
+  var img=d.image;
+  if(img&&typeof img==='object') img=img.url||'';
+  var priceTxt=d.price;
+  if(priceTxt&&typeof priceTxt==='object') priceTxt=priceTxt.amount||priceTxt.value||'';
+  var out={
+    title:String(d.title||'').trim().slice(0,60),
+    desc:String(d.description||'').trim().slice(0,300),
+    image:String(img||'').trim(),
+    price:num(priceTxt)
+  };
+  if(!out.title&&!out.image&&!out.desc) return null;
+  return out;
+}
+function fetchLinkMeta(link){
+  var list=[];
+  var p=proxyUrlFor(link);
+  if(p) list.push(p);
+  list.push('https://api.microlink.io/?url='+encodeURIComponent(link));
+  function next(i){
+    if(i>=list.length) return Promise.resolve(null);
+    return getJSON(list[i],9000).then(function(j){
+      var m=pickMeta(j);
+      return m?m:next(i+1);
+    },function(){ return next(i+1); });
+  }
+  return next(0);
+}
 function aiAnalyze(){
-  var btn=$('#npAi');
+  var btn=$('#npAi'), nameEl=$('#npName'), priceEl=$('#npPrice');
   var key=(state.cfg.gemini||'').trim();
   if(!key){
     openSettings();
     toast('설정에서 Gemini API 키를 먼저 넣어 주세요');
     return;
   }
-  var name=$('#npName')?$('#npName').value.trim():'';
+  var name=nameEl?nameEl.value.trim():'';
   var link=$('#npLink')?$('#npLink').value.trim():'';
-  if(!name && !link){ toast('상품명이나 링크를 먼저 적어 주세요'); return; }
-  var price=num($('#npPrice').value), list=num($('#npList').value);
   var img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
-  var prompt='너는 친구들이 "살까 말까" 투표를 할 때 쓰는 냉정한 쇼핑 판정 도우미다.\n'+
-    '아래 상품을 보고 장점 2개, 단점 2개, 한 줄 판정을 만들어라.\n'+
-    '- 광고 문구·과장 금지, 실제로 문제가 될 점을 솔직하게\n'+
-    '- 장점/단점은 각각 18자 이내 한국어 한 구절\n'+
-    '- 한 줄 판정은 35자 이내, 말투는 친구가 옆에서 말해주듯\n'+
-    '- 사진이나 정보가 부족하면 일반적인 그 가격대·카테고리 기준으로 판단\n\n'+
-    '상품명: '+(name||'(없음)')+'\n가격: '+(price?price.toLocaleString('ko-KR')+'원':'모름')+(list?' (정가 '+(list?list.toLocaleString('ko-KR')+'원':'')+')':'')+'\n링크: '+(link||'(없음)')+'\n\n'+
-    'JSON만 출력: {"pros":["",""],"cons":["",""],"verdict":""}';
-  var parts=[{text:prompt}];
-  if(img){
-    if(/^data:image\//.test(img)){
-      var m=img.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
-      if(m) parts.push({inline_data:{mime_type:m[1],data:m[2]}});
-    } else if(/^https:\/\//.test(img)){
-      parts.push({text:'상품 이미지 주소: '+img});
-    }
-  }
+  if(!name && !link && !img){ toast('사진이나 링크, 상품명 중 하나를 먼저 넣어 주세요'); return; }
   var label=btn.innerHTML;
-  btn.disabled=true; btn.innerHTML='✨ 분석 중…';
-  gemini(key,parts).then(function(out){
-    if(out.pros&&out.pros.length){ $('#npPro1').value=out.pros[0]||''; $('#npPro2').value=out.pros[1]||''; }
-    if(out.cons&&out.cons.length){ $('#npCon1').value=out.cons[0]||''; $('#npCon2').value=out.cons[1]||''; }
-    if(out.verdict) $('#npVerdict').value=out.verdict;
-    toast('AI가 채워 넣었어요 · 마음에 안 들면 고치세요');
+  btn.disabled=true; btn.innerHTML='🔗 링크 확인 중…';
+  var metaP=(link&&(!name||!img))?fetchLinkMeta(link):Promise.resolve(null);
+  metaP.then(function(meta){
+    if(meta){
+      if(!name&&meta.title&&setIfEmpty('#npName',meta.title)) name=nameEl.value.trim();
+      if(!img&&meta.image){
+        var u=$('#npImgUrl');
+        if(u&&u.value.trim()===''){ u.value=meta.image; state.npImage=''; paintThumb(meta.image); }
+      }
+      if(meta.price&&priceEl&&priceEl.value.trim()==='') priceEl.value=String(meta.price);
+    }
+    var price=num(priceEl?priceEl.value:''), list=num($('#npList')?$('#npList').value:'');
+    img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
+    if(link&&!meta&&!name&&!img){
+      var e=new Error('blocked');
+      e.userMsg='링크 사이트가 막혀 있어요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요';
+      throw e;
+    }
+    var info='';
+    if(meta) info='링크에서 읽은 정보:\n- 제목: '+(meta.title||'(없음)')+'\n- 설명: '+(meta.desc||'(없음)')+'\n- 이미지: '+(meta.image||'(없음)')+'\n';
+    var prompt='너는 친구들이 "살까 말까" 투표를 할 때 쓰는 냉정한 쇼핑 판정 도우미다.\n'+
+      '아래 사진·링크 정보·상품명을 보고 상품을 알아본 뒤 JSON을 채워라.\n'+
+      '- name: 상품명. 사진이나 링크에서 확인되는 이름을 60자 이내 한국어로. 확실하지 않으면 빈 문자열\n'+
+      '- price: 지금 판매가(원, 숫자만). 확실하지 않으면 0\n'+
+      '- pros/cons: 각각 2개, 18자 이내 한국어 한 구절. 광고 문구·과장 금지, 실제로 문제가 될 점을 솔직하게\n'+
+      '- verdict: 35자 이내 한 줄 판정, 말투는 친구가 옆에서 말해주듯\n'+
+      '- 확인되지 않은 정보를 지어내지 마라. 모르는 값은 비우거나 0으로 두어라\n\n'+
+      '상품명: '+(name||'(없음)')+'\n가격: '+(price?price.toLocaleString('ko-KR')+'원':'모름')+(list?' (정가 '+list.toLocaleString('ko-KR')+'원)':'')+'\n링크: '+(link||'(없음)')+'\n'+
+      (info?info:'')+'\n'+
+      'JSON만 출력: {"name":"","price":0,"pros":["",""],"cons":["",""],"verdict":""}';
+    var parts=[{text:prompt}];
+    if(img){
+      if(/^data:image\//.test(img)){
+        var m=img.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
+        if(m) parts.push({inline_data:{mime_type:m[1],data:m[2]}});
+      } else if(/^https:\/\//.test(img)){
+        parts.push({text:'상품 이미지 주소: '+img});
+      }
+    }
+    btn.innerHTML='✨ 분석 중…';
+    return gemini(key,parts).then(function(out){ return {out:out}; });
+  }).then(function(r){
+    var out=r.out, filled=[];
+    if(setIfEmpty('#npName',out.name)) filled.push('상품명');
+    if(out.price>0&&setIfEmpty('#npPrice',out.price)) filled.push('가격');
+    var f1=out.pros?setIfEmpty('#npPro1',out.pros[0]):false;
+    var f2=out.pros?setIfEmpty('#npPro2',out.pros[1]):false;
+    if(f1||f2) filled.push('장점');
+    var g1=out.cons?setIfEmpty('#npCon1',out.cons[0]):false;
+    var g2=out.cons?setIfEmpty('#npCon2',out.cons[1]):false;
+    if(g1||g2) filled.push('단점');
+    if(setIfEmpty('#npVerdict',out.verdict)) filled.push('판정');
+    if(filled.length) toast('AI가 '+filled.join('·')+' 칸을 채웠어요 · 확인하고 고치세요');
+    else toast('AI가 채울 새 칸이 없어요 · 이미 적은 값은 그대로 뒀어요');
   }).catch(function(e){
     toast(e&&e.userMsg ? e.userMsg : 'AI 분석에 실패했어요 · 잠시 뒤 다시');
   }).then(function(){ btn.disabled=false; btn.innerHTML=label; });
@@ -795,7 +883,10 @@ function parseAI(s){
   if(a<0||b<=a) return null;
   try{
     var o=JSON.parse(s.slice(a,b+1));
-    return {pros:(o.pros||[]).map(String).slice(0,2), cons:(o.cons||[]).map(String).slice(0,2), verdict:String(o.verdict||'')};
+    var p=num(o.price);
+    return {name:String(o.name||'').slice(0,60).trim(), price:(p&&p>0)?p:0,
+      pros:(o.pros||[]).map(String).slice(0,2), cons:(o.cons||[]).map(String).slice(0,2),
+      verdict:String(o.verdict||'')};
   }catch(e){ return null; }
 }
 
@@ -1254,6 +1345,10 @@ function openSettings(){
       '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
       '<p class="note">aistudio.google.com 에서 무료로 발급. 키는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 한 번 분석할 때 본인 할당량이 조금 쓰입니다.<span class="saved" id="svGem">저장됨</span></p>'+
     '</div></details>'+
+    '<details class="acc"><summary>🔗 링크 정보 프록시 (선택)</summary><div class="inner">'+
+      '<input id="stProxy" placeholder="https://내worker.workers.dev" inputmode="url" spellcheck="false" value="'+esc(c.proxy||'')+'">'+
+      '<p class="note">쿠팡처럼 막힌 쇼핑몰의 상품명·사진을 읽으려면 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙여 배포하고 그 주소를 넣으세요. 비워 두면 공개 메타데이터 API(api.microlink.io)로 먼저 시도해요. 주소는 이 브라우저에만 저장됩니다.<span class="saved" id="svProxy">저장됨</span></p>'+
+    '</div></details>'+
     '<details class="acc"><summary>💬 카카오 JavaScript 키</summary><div class="inner">'+
       '<input id="stKakao" type="password" placeholder="카카오 JavaScript 키" spellcheck="false" value="'+esc(c.kakao||'')+'">'+
       '<p class="note">developers.kakao.com → 내 애플리케이션 → JavaScript 키. 앱 설정 → 플랫폼에 이 사이트 도메인을 등록해야 카드가 뜹니다. 없으면 휴대폰 공유창이나 링크 복사로 보내요.<span class="saved" id="svKakao">저장됨</span></p>'+
@@ -1263,8 +1358,9 @@ function openSettings(){
     '</div></details>';
   var sec=openSheet('설정',body,'<button class="btn pri" type="button" data-x="close">닫기</button>',function(sec){
     $('[data-x="close"]',sec).onclick=closeSheet;
-    var stGem=$('#stGem'), stKakao=$('#stKakao');
+    var stGem=$('#stGem'), stKakao=$('#stKakao'), stProxy=$('#stProxy');
     stGem.oninput=function(){ state.cfg.gemini=stGem.value.trim(); saveCfg(); flash($('#svGem')); };
+    stProxy.oninput=function(){ state.cfg.proxy=stProxy.value.trim(); saveCfg(); flash($('#svProxy')); };
     stKakao.oninput=function(){ state.cfg.kakao=stKakao.value.trim(); saveCfg(); kakaoLoading=null; flash($('#svKakao')); };
     $('#stConnect').onclick=function(){
       var u=$('#stUrl').value.trim(), k=$('#stKey').value.trim();
