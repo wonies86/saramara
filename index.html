@@ -664,7 +664,7 @@ function newPollHTML(){
     '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
     '<div class="fld"><label for="npVerdict">AI 한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
     '<button class="btn ai" type="button" id="npAi">✨ AI 장단점 분석</button>'+
-    '<p class="tinynote">링크나 사진만 넣고 <b>✨ AI 장단점 분석</b>을 누르면 상품명·가격·장단점·판정을 채워 줘요. ⚙️ 설정에 <b>Worker 주소</b>를 넣으면 단톡방 친구들도 각자 키 없이 함께 써요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
+    '<p class="tinynote">링크나 사진만 넣고 <b>✨ AI 장단점 분석</b>을 누르면 상품명·가격·장단점·판정을 채워 줘요. 기본 Worker로 각자 키 없이 바로 되고, ⚙️ 설정에서 주소를 바꾸거나 끌 수 있어요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
   '</form>';
 }
 function bindNewPoll(){
@@ -1447,7 +1447,7 @@ function openSettings(){
     '</div></details>'+
     '<details class="acc"><summary>✨ Gemini API 키 (개인용 · Worker 없을 때만)</summary><div class="inner">'+
       '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
-      '<p class="note">Worker 주소를 넣었다면 이 칸은 비워 두어도 AI 분석이 돼요. Worker가 없을 때만 이 브라우저가 직접 Gemini를 부르는 개인 키입니다. 키는 이 브라우저(localStorage)에만 저장되고 공유 코드·공유 링크에는 절대 담기지 않아요.<span class="saved" id="svGem">저장됨</span></p>'+
+      '<p class="note">Worker 주소가 기본값으로 들어 있어서 이 칸은 비워 두어도 AI 분석이 돼요. 내 Worker가 없을 때만 이 브라우저가 직접 Gemini를 부르는 개인 키입니다. 키는 이 브라우저(localStorage)에만 저장되고 공유 코드·공유 링크에는 절대 담기지 않아요.<span class="saved" id="svGem">저장됨</span></p>'+
     '</div></details>'+
     '<details class="acc"><summary>💬 카카오 JavaScript 키</summary><div class="inner">'+
       '<input id="stKakao" type="password" placeholder="카카오 JavaScript 키" spellcheck="false" value="'+esc(c.kakao||'')+'">'+
