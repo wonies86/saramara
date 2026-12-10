@@ -90,14 +90,14 @@ do $$
 begin
   begin
     alter publication supabase_realtime add table public.saramara_polls;
-  exception when duplicate_object then null;
+  exception when others then null;
   end;
   begin
     alter publication supabase_realtime add table public.saramara_votes;
-  exception when duplicate_object then null;
+  exception when others then null;
   end;
   begin
     alter publication supabase_realtime add table public.camping_plans;
-  exception when duplicate_object then null;
+  exception when others then null;
   end;
 end $$;
