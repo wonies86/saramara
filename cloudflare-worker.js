@@ -12,6 +12,7 @@
  *  GET  /?url=<페이지주소>   → { title, description, image, price }
  *  POST /analyze            ← { url, name, price, listPrice, imageBase64, mimeType, image }
  *                           → { name, price, image, pros:[2], cons:[2], verdict }
+ *                           (분석할 상품명·사진이 하나도 없으면 422와 안내 메시지)
  *
  * GEMINI_API_KEY 가 없으면 POST 는 500 과 "GEMINI_API_KEY 환경변수가 설정되지 않았습니다" 를 돌려줍니다.
  */
@@ -227,6 +228,15 @@ async function handleAnalyze(req, env) {
     if (got) { imgData = got.data; imgMime = got.mime; }
   }
 
+  // 분석할 재료가 하나도 없으면 Gemini를 부르지 않아요.
+  // (스마트스토어·쿠팡처럼 서버 크롤링을 막는 링크만 들어온 경우)
+  if (!name && !imgData && !imgUrl) {
+    if (link) {
+      return send({ error: '스마트스토어·쿠팡처럼 자동 읽기가 막힌 링크예요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요' }, 422);
+    }
+    return send({ error: '상품명과 사진을 모두 넣어 주세요' }, 422);
+  }
+
   const parts = [{ text: buildPrompt(name, price, listPrice, link, meta, !!imgData) }];
   if (imgData) parts.push({ inline_data: { mime_type: imgMime || 'image/jpeg', data: imgData } });
 
@@ -292,39 +302,66 @@ function buildPrompt(name, price, listPrice, link, meta, hasPhoto) {
     'JSON만 출력: {"name":"","price":0,"pros":["",""],"cons":["",""],"verdict":""}';
 }
 
+function keyProblem(msg) {
+  return /API key not valid|API_KEY_INVALID|API key expired|invalid api key/i.test(String(msg || ''));
+}
+function cleanMsg(msg) {
+  return String(msg || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+
+/* Gemini 한 모델에 한 번 요청. 실패하면 상태 코드와 실제 error.message를 그대로 돌려줘요. */
+async function geminiOnce(key, model, parts) {
+  let res;
+  try {
+    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: parts }],
+        generationConfig: { temperature: 0.5, responseMimeType: 'application/json' }
+      })
+    });
+  } catch (e) {
+    return { ok: false, status: 0, msg: 'AI 서버에 연결하지 못했어요' };
+  }
+  if (res.ok) {
+    let data;
+    try { data = await res.json(); } catch (e) { return { ok: false, status: 200, msg: 'AI 응답을 읽지 못했어요' }; }
+    const out = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+    const text = out.map(function (p) { return p.text || ''; }).join('');
+    const parsed = parseAI(text);
+    if (!parsed) return { ok: false, status: 200, msg: 'AI 응답을 읽지 못했어요' };
+    return { ok: true, value: parsed };
+  }
+  let msg = '';
+  try {
+    const t = await res.text();
+    try {
+      const j = JSON.parse(t);
+      msg = (j && j.error && (j.error.message || j.error.status)) || '';
+    } catch (e) { msg = t; }
+  } catch (e) {}
+  return { ok: false, status: res.status, msg: msg };
+}
+
 async function callGemini(key, parts) {
   let lastErr = fail(502, 'AI 분석에 실패했어요');
+  const hasImage = parts.some(function (p) { return !!(p && p.inline_data); });
   for (const model of MODELS) {
-    let res;
-    try {
-      res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: parts }],
-          generationConfig: { temperature: 0.5, responseMimeType: 'application/json' }
-        })
-      });
-    } catch (e) {
-      lastErr = fail(502, 'AI 서버에 연결하지 못했어요');
-      continue;
+    let out = await geminiOnce(key, model, parts);
+    // 400이 키 문제가 아니라 이미지 형식·크기 때문일 때가 있어요.
+    // 이미지를 빼고 같은 모델에 한 번 더 물어보고, 그래도 안 되면 실제 원인을 알려 줘요.
+    if (!out.ok && out.status === 400 && hasImage) {
+      const textOnly = parts.filter(function (p) { return !(p && p.inline_data); });
+      out = await geminiOnce(key, model, textOnly);
     }
-    if (res.status === 404) { lastErr = fail(502, '이 Worker에서 쓸 수 있는 Gemini 모델이 없어요'); continue; }
-    if (!res.ok) {
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        throw fail(502, 'Gemini 키가 올바르지 않아요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
-      }
-      if (res.status === 429) throw fail(429, 'AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시 시도해 주세요');
-      lastErr = fail(502, 'AI 분석에 실패했어요 (' + res.status + ')');
-      continue;
-    }
-    let data;
-    try { data = await res.json(); } catch (e) { lastErr = fail(502, 'AI 응답을 읽지 못했어요'); continue; }
-    const partsOut = (((data.candidates || [])[0] || {}).content || {}).parts || [];
-    const text = partsOut.map(function (p) { return p.text || ''; }).join('');
-    const parsed = parseAI(text);
-    if (parsed) return parsed;
-    lastErr = fail(502, 'AI 응답을 읽지 못했어요 · 다시 시도해 주세요');
+    if (out.ok) return out.value;
+    if (keyProblem(out.msg)) throw fail(502, 'Gemini 키가 올바르지 않아요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
+    if (out.status === 404) { lastErr = fail(502, '이 Worker에서 쓸 수 있는 Gemini 모델이 없어요'); continue; }
+    if (out.status === 429) throw fail(429, 'AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시 시도해 주세요');
+    if (out.status === 403) throw fail(502, 'Gemini 키 권한이 막혀 있어요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
+    const detail = cleanMsg(out.msg);
+    lastErr = fail(502, 'AI 분석에 실패했어요' + (out.status ? ' (' + out.status + ')' : '') + (detail ? ' · ' + detail : ''));
   }
   throw lastErr;
 }

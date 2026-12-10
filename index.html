@@ -33,7 +33,9 @@ h1,h2,h3,p{margin:0}
 .brand-name{font-size:16px;font-weight:800;letter-spacing:-.04em}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
 .share-pill{display:flex;align-items:center;gap:5px;background:var(--yellow);color:#3B2E00;font-size:12px;font-weight:800;padding:8px 11px;border-radius:999px;white-space:nowrap}
+.share-pill[hidden]{display:none}
 .share-pill:active{transform:scale(.97)}
+button.brand{padding:0;text-align:left}
 .icon-btn{display:flex;align-items:center;gap:4px;border:1px solid #E3E5E9;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700;color:#3D434B;background:#fff;white-space:nowrap}
 .tabs{display:flex;padding:0 16px;border-bottom:1px solid var(--line);gap:20px}
 .tab{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;color:var(--light);padding:9px 1px 10px;position:relative;white-space:nowrap}
@@ -64,6 +66,35 @@ main[hidden]{display:none}
 .tinynote{font-size:11px;color:var(--light);line-height:1.5;margin-top:8px;letter-spacing:-.02em}
 .empty{text-align:center;padding:38px 10px;color:var(--gray);font-size:13px;line-height:1.6}
 
+/* ---- 홈 ---- */
+.home-hero{padding:26px 0 2px}
+.home-hero .hi{font-size:11px;font-weight:800;color:var(--green);letter-spacing:0}
+.home-hero h1{font-size:24px;font-weight:800;letter-spacing:-.05em;line-height:1.28;margin-top:7px;word-break:keep-all}
+.home-hero p{font-size:12.5px;color:var(--gray);font-weight:650;line-height:1.55;margin-top:7px;word-break:keep-all}
+.hcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.hcard{text-align:left;border:1px solid #E7EAEE;border-radius:20px;padding:14px 13px 13px;background:#fff;min-height:178px;display:flex;flex-direction:column;align-items:flex-start;position:relative;overflow:hidden}
+.hcard:active{transform:scale(.985)}
+.hcard .ico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;background:var(--green-soft)}
+.hcard.camp .ico{background:#EDF3FD}
+.hcard .nm{font-size:16.5px;font-weight:800;letter-spacing:-.04em;margin-top:13px}
+.hcard .ds{font-size:10.5px;font-weight:650;color:var(--gray);line-height:1.5;margin-top:3px;letter-spacing:-.02em;word-break:keep-all}
+.hcard .go{margin-top:auto;padding-top:12px;font-size:11.5px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:3px}
+.hcard.camp .go{color:#2F5AA8}
+.hcard .badge{position:absolute;right:10px;top:13px;font-size:9.5px;font-weight:800;color:var(--green-d);background:var(--green-soft);border-radius:999px;padding:4px 7px;letter-spacing:0;white-space:nowrap;max-width:98px;overflow:hidden;text-overflow:ellipsis}
+.hcard.camp .badge{color:#2F5AA8;background:#EDF3FD}
+.hcard .badge.mute{color:var(--gray);background:#F4F5F7}
+.home-note{margin-top:16px;font-size:10.5px;color:var(--light);line-height:1.6;text-align:center;letter-spacing:-.02em}
+
+/* ---- 빈 상태 ---- */
+.emptywrap{text-align:center;padding:38px 8px 8px}
+.empty-ico{width:64px;height:64px;border-radius:20px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 15px}
+.empty-ico.camp{background:#EDF3FD}
+.empty-title{font-size:16px;font-weight:800;letter-spacing:-.03em}
+.empty-sub{font-size:12px;color:var(--gray);line-height:1.65;margin-top:8px;word-break:keep-all}
+.emptywrap .btn.main{margin:20px auto 0;width:100%;max-width:260px}
+.empty-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.empty-grid2 .btn{height:44px;font-size:12px;font-weight:800;background:var(--soft);color:#3D434B;border-radius:12px;border:1px solid #E7E9ED}
+
 /* ---- 사라마라 ---- */
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0 2px}
 .vhead-l{font-size:12.5px;font-weight:700;color:var(--gray);display:flex;align-items:center;gap:5px}
@@ -82,7 +113,6 @@ main[hidden]{display:none}
 .price{font-size:22px;font-weight:800;letter-spacing:-.04em}
 .price s{font-size:12px;font-weight:600;color:#B0B5BC;margin-left:2px;text-decoration-color:#C9CDD3}
 .ship{font-size:11.5px;color:var(--gray);font-weight:600;border-left:1px solid #E3E5E9;padding-left:8px}
-.plink{display:inline-flex;align-items:center;gap:3px;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none}
 .chips{display:flex;gap:5px;margin-top:11px;flex-wrap:wrap}
 .chip{font-size:11.5px;font-weight:650;color:#3D434B;background:#F4F5F7;border-radius:7px;padding:6px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .chip.plus{background:var(--green-soft);color:var(--green-d)}
@@ -190,7 +220,7 @@ main[hidden]{display:none}
 .np{padding-bottom:110px}
 .fld{margin-top:13px}
 .fld>label,.fld>.lb{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--gray);margin-bottom:6px;letter-spacing:0}
-.fld label em{font-style:normal;font-weight:700;color:var(--light);font-size:10.5px}
+.fld label em,.fld .lb em{font-style:normal;font-weight:700;color:var(--light);font-size:10.5px}
 .fld input,.fld textarea,.fld select{width:100%;height:46px;border-radius:11px;border:1px solid #E6E8EC;background:#fff;padding:0 12px;font-size:15px;min-width:0}
 .fld textarea{height:auto;min-height:80px;padding:11px 12px;line-height:1.45;resize:vertical}
 .fld input+input{margin-top:6px}
@@ -254,19 +284,21 @@ main[hidden]{display:none}
 <div class="app">
   <div class="head">
     <div class="topbar">
-      <div class="brand"><div class="brand-mark"></div><div class="brand-name">사라마라</div></div>
+      <button class="brand" id="btnHome" type="button" aria-label="홈으로"><span class="brand-mark"></span><span class="brand-name">사라마라</span></button>
       <div class="top-actions">
         <button class="share-pill" id="btnShare" type="button">💬 카톡 공유</button>
         <button class="icon-btn" id="btnSettings" type="button">⚙️ 설정</button>
       </div>
     </div>
     <nav class="tabs">
-      <button class="tab on" type="button" data-tab="vote">🛍️ 사라마라</button>
+      <button class="tab on" type="button" data-tab="home">🏠 홈</button>
+      <button class="tab" type="button" data-tab="vote">🛍️ 사라마라</button>
       <button class="tab" type="button" data-tab="camp">🏕️ 캠핑 플래너</button>
     </nav>
   </div>
 
-  <main id="voteView"></main>
+  <main id="homeView"></main>
+  <main id="voteView" hidden></main>
   <main id="campView" hidden></main>
 </div>
 
@@ -304,7 +336,9 @@ function trunc(s,n){ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; 
 function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2300); }
 
 /* ---------- 1. 저장 ---------- */
-var LS={polls:'saramara.polls.v1', plan:'saramara.plan.v1', cfg:'saramara.cfg.v1', token:'saramara.token.v1', tab:'saramara.tab.v1', proxyOff:'saramara.proxyoff.v1'};
+/* 저장 키는 v2부터 시작해요. v1에 남아 있던 데모 데이터(헤드폰 투표·가평 캠핑)는
+   아래 migrate()에서 한 번 지우고 빈 상태로 시작합니다. 설정(cfg)만 v1 그대로 이어받아요. */
+var LS={polls:'saramara.polls.v2', plan:'saramara.plan.v2', cfg:'saramara.cfg.v1', token:'saramara.token.v1', proxyOff:'saramara.proxyoff.v1'};
 /* 기본 Worker 주소 — 처음 열거나 공유 링크로 들어오면 이 주소가 미리 채워져 있어요.
    설정에서 지우면 꺼지고(LS.proxyOff), 다른 주소로 덮어쓰면 그 주소를 써요. */
 var DEFAULT_PROXY='https://saramara-ai.wonies86.workers.dev';
@@ -315,66 +349,51 @@ function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ 
 
 var state={
   polls:[], plan:null, cfg:{sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''},
-  token:'', tab:'vote', currentPollId:null, voteMode:'detail',
+  token:'', tab:'home', currentPollId:null, voteMode:'detail',
   npImage:'', itemTag:'장보기', draftItem:'',
   pulling:false, syncOk:false, syncErr:'', lastPollPull:0, syncWarned:false,
   sig:'', picked:{}
 };
 
+/* v1 데이터 초기화 — 한 번만. 데모 투표·캠핑이 남아 있던 브라우저도 빈 상태로 시작해요. */
+function migrate(){
+  try{
+    if(localStorage.getItem('saramara.migrated.v2')==='1') return;
+    localStorage.removeItem('saramara.polls.v1');
+    localStorage.removeItem('saramara.plan.v1');
+    localStorage.removeItem('saramara.tab.v1');
+    localStorage.setItem('saramara.migrated.v2','1');
+  }catch(e){}
+}
+
 function loadLocal(){
+  migrate();
   state.token = localStorage.getItem(LS.token) || (function(){ var t=uid('v'); try{ localStorage.setItem(LS.token,t); }catch(e){} return t; })();
   state.cfg = Object.assign({sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''}, lsGet(LS.cfg,{}));
   if(!String(state.cfg.proxy||'').trim() && !proxyOff()) state.cfg.proxy=DEFAULT_PROXY;
   state.polls = lsGet(LS.polls,null) || [];
   state.plan = lsGet(LS.plan,null);
-  state.tab = lsGet(LS.tab,'vote');
+  state.tab = 'home';
 }
 function savePolls(){ lsSet(LS.polls,state.polls); }
 function savePlan(){ lsSet(LS.plan,state.plan); }
 function saveCfg(){ lsSet(LS.cfg,state.cfg); }
 
-/* ---------- 2. 데모 데이터 ---------- */
-function isoPlus(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
-function seed(){
-  if(!state.polls.length){
-    state.polls=[{
-      id:'demo-headphone', demo:true, name:'무선 노캔 헤드폰', price:719000, list:899000, ship:'무료배송',
-      link:'', image:'assets/demo-product.jpg',
-      pros:['노캔·음질 최상','30시간 재생'], cons:['385g 무게','리셀 반값'],
-      verdict:'소리값은 확실히 한다. 다만 오래 쓰면 목이 먼저 아프다.',
-      createdAt:new Date(Date.now()-1000*60*12).toISOString(), updatedAt:new Date(Date.now()-1000*60*12).toISOString(),
-      votes:{
-        'demo-1':{choice:'sara',nick:'지*',reason:'지하철 노캔은 못 참지. 3년 쓴다 생각하면 싸다',at:new Date(Date.now()-1000*60*2).toISOString()},
-        'demo-2':{choice:'mara',nick:'민*',reason:'385g은 진짜임. 두 시간 쓰면 목 나감 ㅋㅋ',at:new Date(Date.now()-1000*60*5).toISOString()},
-        'demo-3':{choice:'mara',nick:'서*',reason:'이 가격이면 다른 브랜드 사는 게 낫지',at:new Date(Date.now()-1000*60*9).toISOString()},
-        'demo-4':{choice:'sara',nick:'',reason:'',at:new Date(Date.now()-1000*60*11).toISOString()}
-      }
-    }];
-    savePolls();
-  }
-  if(!state.plan){
-    state.plan={
-      id:'demo-camp', demo:true, title:'겨울 바다 캠핑',
-      campground:'가평 별빛 오토캠핑장', start:isoPlus(9), end:isoPlus(11),
-      checkin:'15:00', checkout:'11:00', tent:'텐트 2동 · 4명',
-      sites:[{id:'s1', no:'A-07', area:'A구역 · 데크', tags:['물가 앞','그늘 있음','전기 O','화장실 2분']}],
-      meals:[
-        {id:'m1', type:'저녁', menu:'삼겹살 1.2kg · 된장찌개', note:'첫째 날'},
-        {id:'m2', type:'아침', menu:'토스트 · 계란후라이 · 커피', note:'둘째 날'},
-        {id:'m3', type:'간식', menu:'마시멜로 · 감자 · 맥주 4캔', note:''}
-      ],
-      items:[
-        {id:'i1', text:'숯 2봉 · 착화제', tag:'장보기', done:true},
-        {id:'i2', text:'삼겹살 1.2kg · 된장', tag:'장보기', done:true},
-        {id:'i3', text:'릴선 10m · 멀티탭', tag:'준비물', done:true},
-        {id:'i4', text:'랜턴 · 손전등', tag:'준비물', done:false},
-        {id:'i5', text:'돗자리 · 캠핑 의자 2', tag:'준비물', done:false},
-        {id:'i6', text:'아이스박스 · 얼음', tag:'장보기', done:false}
-      ],
-      updatedAt:new Date().toISOString()
-    };
-    savePlan();
-  }
+/* ---------- 2. 빈 상태 도우미 ---------- */
+function ensurePlan(){
+  if(state.plan) return state.plan;
+  state.plan={id:uid('c'), title:'', campground:'', start:'', end:'',
+    checkin:'15:00', checkout:'11:00', tent:'',
+    sites:[], meals:[], items:[], updatedAt:nowISO()};
+  savePlan();
+  return state.plan;
+}
+function planIsBlank(p){
+  if(!p) return true;
+  var sites=p.sites||[], meals=p.meals||[], items=p.items||[];
+  return !String(p.title||'').trim() && !String(p.campground||'').trim() &&
+    !p.start && !p.end && !String(p.tent||'').trim() &&
+    !sites.length && !meals.length && !items.length;
 }
 
 /* ---------- 3. Supabase ---------- */
@@ -409,13 +428,13 @@ function pollFromRow(r){
     authorToken:r.author_token||'', createdAt:r.created_at, updatedAt:r.updated_at, votes:{}};
 }
 function pushPoll(p){
-  if(!sbReady()||p.demo) return Promise.resolve();
+  if(!sbReady()) return Promise.resolve();
   return sbReq('saramara_polls?on_conflict=id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:[pollRow(p)]})
     .then(function(){ p._dirty=false; p._synced=true; })
     .catch(function(){ p._dirty=true; toast('공유 저장소에 저장하지 못했어요 · 이 기기에는 저장됨'); });
 }
 function pushVote(p){
-  if(!sbReady()||p.demo) return Promise.resolve();
+  if(!sbReady()) return Promise.resolve();
   var v=p.votes[state.token];
   if(!v||(!v.choice&&!v.reason&&!v.nick)){
     return sbReq('saramara_votes?poll_id=eq.'+encodeURIComponent(p.id)+'&voter_token=eq.'+encodeURIComponent(state.token),{method:'DELETE',headers:{'Prefer':'return=minimal'}}).catch(function(){});
@@ -426,7 +445,7 @@ function pushVote(p){
     .catch(function(){ p._voteDirty=true; });
 }
 function pushPlan(){
-  var p=state.plan; if(!p||!sbReady()||p.demo) return Promise.resolve();
+  var p=state.plan; if(!p||!sbReady()) return Promise.resolve();
   return sbReq('camping_plans?on_conflict=id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
     body:[{id:p.id,title:p.title||'',campground:p.campground||'',start_date:p.start||null,end_date:p.end||null,
       checkin_time:p.checkin||'',checkout_time:p.checkout||'',tent_memo:p.tent||'',
@@ -449,8 +468,7 @@ function applyPolls(meta){
   });
   Object.keys(byId).forEach(function(id){
     var p=byId[id];
-    if(p.demo){ if(meta.length) { delete byId[id]; return; } }
-    else if(!metaIds[id] && p._synced && !p._dirty){ delete byId[id]; }
+    if(!metaIds[id] && p._synced && !p._dirty){ delete byId[id]; }
   });
   state.polls=Object.keys(byId).map(function(k){ return byId[k]; })
     .sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
@@ -459,7 +477,7 @@ function applyVotes(rows){
   var map={};
   rows.forEach(function(v){ (map[v.poll_id]=map[v.poll_id]||{})[v.voter_token]={choice:v.choice,nick:v.nickname||'',reason:v.reason||'',at:v.updated_at||v.created_at}; });
   state.polls.forEach(function(p){
-    if(p.demo||p._dirty) return;
+    if(p._dirty) return;
     var remote=map[p.id]||{};
     var own=p.votes[state.token];
     p.votes=remote;
@@ -469,7 +487,7 @@ function applyVotes(rows){
 function applyPlans(rows){
   if(!rows.length) return;
   var row = null;
-  var cur = state.plan && !state.plan.demo ? state.plan.id : null;
+  var cur = state.plan ? state.plan.id : null;
   rows.forEach(function(r){ if(r.id===cur) row=r; });
   if(!row) row=rows[0];
   if(!row) return;
@@ -484,7 +502,7 @@ function applyPlans(rows){
   savePlan();
 }
 function ensureImages(){
-  var need=state.polls.filter(function(p){ return !p.demo && p._imgLoaded===false; });
+  var need=state.polls.filter(function(p){ return p._imgLoaded===false; });
   if(!need.length) return Promise.resolve();
   var ids=need.map(function(p){ return p.id; });
   return sbReq('saramara_polls?id=in.('+ids.map(encodeURIComponent).join(',')+')&select=id,image_url')
@@ -546,11 +564,15 @@ function avColor(seed){ var n=0; String(seed).split('').forEach(function(c){ n+=
 
 function render(){
   $$('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab===state.tab); });
+  $('#homeView').hidden = state.tab!=='home';
   $('#voteView').hidden = state.tab!=='vote';
   $('#campView').hidden = state.tab!=='camp';
+  $('#btnShare').hidden = state.tab==='home';
   $('#voteBar').hidden = state.tab!=='vote';
-  $('#campBar').hidden = state.tab!=='camp';
-  if(state.tab==='vote') renderVote(); else renderCamp();
+  $('#campBar').hidden = state.tab!=='camp' || planIsBlank(state.plan);
+  if(state.tab==='home') renderHome();
+  else if(state.tab==='vote') renderVote();
+  else renderCamp();
   state.sig=sig();
 }
 function sig(){
@@ -569,13 +591,46 @@ function renderIfChanged(){
   if(state.draftItem!==draft && $('#itemText')) $('#itemText').value=state.draftItem;
 }
 
+/* ---- 홈 ---- */
+function renderHome(){
+  var n=state.polls.length, plan=state.plan, blank=planIsBlank(plan);
+  var voteBadge = n ? (n+'개 고민 중') : '새로 시작';
+  var campBadge = blank ? '일정 없음' : calcDday(plan).label;
+  $('#homeView').innerHTML =
+    '<div class="home-hero">'+
+      '<div class="hi">SARAMARA</div>'+
+      '<h1>오늘은 뭘 해볼까요?</h1>'+
+      '<p>살까 말까 투표와 캠핑 준비, 두 가지만 있으면 돼요.</p>'+
+    '</div>'+
+    '<div class="hcards">'+
+      '<button class="hcard" type="button" data-act="go" data-view="vote">'+
+        '<span class="badge'+(n?'':' mute')+'">'+esc(voteBadge)+'</span>'+
+        '<span class="ico">🛍️</span>'+
+        '<span class="nm">사라마라</span>'+
+        '<span class="ds">사고 싶은 물건,<br>살까? 말까? 3초 투표</span>'+
+        '<span class="go">투표 보기 →</span>'+
+      '</button>'+
+      '<button class="hcard camp" type="button" data-act="go" data-view="camp">'+
+        '<span class="badge'+(blank?' mute':'')+'">'+esc(campBadge)+'</span>'+
+        '<span class="ico">🏕️</span>'+
+        '<span class="nm">캠핑 플래너</span>'+
+        '<span class="ds">일정 · 사이트 자리<br>메뉴 · 장보기까지</span>'+
+        '<span class="go">열기 →</span>'+
+      '</button>'+
+    '</div>'+
+    '<p class="home-note">공유 받은 링크로 열면 해당 투표·일정이 바로 펼쳐져요.<br>데이터는 이 기기에 저장되고, 설정에서 공유를 켜면 친구와 함께 써요.</p>';
+}
+
 /* ---- 사라마라 ---- */
 function renderVote(){
   var host=$('#voteView');
   if(state.voteMode==='new'){ host.innerHTML=newPollHTML(); bindNewPoll(); renderVoteBar(); return; }
   var polls=state.polls;
   if(!polls.length){
-    host.innerHTML='<div class="empty">아직 투표가 없어요.<br>사고 싶은 물건 링크를 붙여 첫 투표를 만들어 보세요.<div style="margin-top:14px"><button class="mini pri" data-act="new">+ 새 투표 만들기</button></div></div>';
+    host.innerHTML='<div class="emptywrap"><div class="empty-ico">🛍️</div>'+
+      '<div class="empty-title">아직 등록된 투표가 없어요</div>'+
+      '<div class="empty-sub">사고 싶은 물건을 사진으로 남기고<br>친구들에게 살까 말까 물어보세요.</div>'+
+      '<button class="btn pri main" type="button" data-act="new">+ 새 투표 만들기</button></div>';
     renderVoteBar(); return;
   }
   var p=currentPoll();
@@ -599,7 +654,6 @@ function pollHTML(p){
   if(p.price||p.list||p.ship){
     priceRow='<div class="prow">'+(p.price?'<div class="price">'+fmtWon(p.price)+(p.list?' <s>'+fmtWon(p.list)+'</s>':'')+'</div>':'')+(p.ship?'<div class="ship">'+esc(p.ship)+'</div>':'')+'</div>';
   }
-  var link=p.link?'<a class="plink" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">상품 링크 열기 ↗</a>':'';
   var cm = list.length ? list.map(function(x){
     var name=x.nick?esc(x.nick):'익명';
     var side = x.choice==='sara'?'<span class="side y">사라</span>':(x.choice==='mara'?'<span class="side n">마라</span>':'');
@@ -610,7 +664,7 @@ function pollHTML(p){
   var pct = c.total? c.sp+'%' : '–';
   var pct2 = c.total? (100-c.sp)+'%' : '–';
   return '<div class="prod">'+img+'</div>'+
-    '<h2 class="pname">'+esc(p.name||'상품')+'</h2>'+priceRow+link+
+    '<h2 class="pname">'+esc(p.name||'상품')+'</h2>'+priceRow+
     (chips?'<div class="chips">'+chips+'</div>':'')+
     (p.verdict?'<div class="verdict"><span class="k">AI 한 줄 판정</span><span>'+esc(p.verdict)+'</span></div>':'')+
     '<div class="votecard">'+
@@ -645,16 +699,14 @@ function newPollHTML(){
   return '<div class="nhead"><button class="back" type="button" data-act="cancel-new">‹ 취소</button><b>새 투표 만들기</b></div>'+
   '<form class="np" id="npForm" autocomplete="off" novalidate>'+
     '<div class="fld"><label for="npName">상품명 <em>필수</em></label><input id="npName" maxlength="60" placeholder="예: 무선 노캔 헤드폰"></div>'+
-    '<div class="fld"><label for="npLink">상품 링크</label><input id="npLink" type="url" inputmode="url" placeholder="https://..." spellcheck="false"></div>'+
-    '<div class="fld"><div class="lb">사진</div><div class="imgrow">'+
+    '<div class="fld"><div class="lb">사진 <em>필수</em></div><div class="imgrow">'+
       '<div class="thumb" id="npThumb">🛍️</div>'+
-      '<div class="imgbtns"><div style="display:flex;gap:6px">'+
-        '<label class="btn small" for="npCam" style="flex:1">📷 카메라</label>'+
-        '<label class="btn small" for="npFile" style="flex:1">🖼️ 앨범</label></div>'+
-        '<input id="npCam" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
-        '<input id="npFile" type="file" accept="image/*" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
-      '<input class="thin" id="npImgUrl" placeholder="또는 이미지 URL" spellcheck="false"></div>'+
-    '</div></div>'+
+      '<div class="imgbtns">'+
+        '<label class="btn small" for="npCam" style="height:42px">📷 카메라로 찍기</label>'+
+        '<label class="btn small" for="npFile" style="height:42px">🖼️ 앨범에서 고르기</label></div>'+
+      '<input id="npCam" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
+      '<input id="npFile" type="file" accept="image/*" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
+    '</div><p class="tinynote" style="margin-top:7px">찍거나 고른 사진은 긴 변 1000px로 줄여서 이 기기에 저장해요.</p></div>'+
     '<div class="grid2">'+
       '<div class="fld"><label for="npPrice">가격</label><input id="npPrice" inputmode="numeric" placeholder="719000"></div>'+
       '<div class="fld"><label for="npList">정가</label><input id="npList" inputmode="numeric" placeholder="899000"></div>'+
@@ -664,7 +716,7 @@ function newPollHTML(){
     '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
     '<div class="fld"><label for="npVerdict">AI 한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
     '<button class="btn ai" type="button" id="npAi">✨ AI 장단점 분석</button>'+
-    '<p class="tinynote">링크나 사진만 넣고 <b>✨ AI 장단점 분석</b>을 누르면 상품명·가격·장단점·판정을 채워 줘요. 기본 Worker로 각자 키 없이 바로 되고, ⚙️ 설정에서 주소를 바꾸거나 끌 수 있어요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
+    '<p class="tinynote">사진과 상품명만 넣고 <b>✨ AI 장단점 분석</b>을 누르면 가격·장점·단점·판정을 채워 줘요. 기본 Worker로 각자 키 없이 바로 되고, ⚙️ 설정에서 주소를 바꾸거나 끌 수 있어요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
   '</form>';
 }
 function bindNewPoll(){
@@ -681,8 +733,6 @@ function bindNewPoll(){
   }
   onPick($('#npFile'));
   onPick($('#npCam'));
-  var url=$('#npImgUrl');
-  if(url) url.oninput=function(){ var v=url.value.trim(); if(v){ state.npImage=''; paintThumb(v); } };
   var ai=$('#npAi');
   if(ai) ai.onclick=aiAnalyze;
   if(state.npImage) paintThumb(state.npImage);
@@ -713,10 +763,15 @@ function compressImage(file){
 }
 function saveNewPoll(){
   var name=$('#npName')?$('#npName').value.trim():'';
-  if(!name){ toast('상품명을 적어 주세요'); if($('#npName')) $('#npName').focus(); return; }
-  var img = state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
+  var img = state.npImage||'';
+  if(!name || !img){
+    if(!name && !img){ toast('상품명과 사진을 모두 넣어 주세요'); if($('#npName')) $('#npName').focus(); }
+    else if(!name){ toast('상품명을 넣어 주세요'); $('#npName').focus(); }
+    else toast('사진을 넣어 주세요 · 📷 카메라나 🖼️ 앨범에서 골라 주세요');
+    return;
+  }
   var p={
-    id:uid('p'), name:name, link:$('#npLink')?$('#npLink').value.trim():'',
+    id:uid('p'), name:name, link:'',
     price:num($('#npPrice')?$('#npPrice').value:''), list:num($('#npList')?$('#npList').value:''),
     ship:$('#npShip')?$('#npShip').value.trim():'', image:img,
     pros:[$('#npPro1').value.trim(),$('#npPro2').value.trim()].filter(Boolean),
@@ -737,60 +792,7 @@ function setIfEmpty(sel,val){
   if(val==null||val==='') return false;
   el.value=String(val); return true;
 }
-function proxyUrlFor(link){
-  var base=(state.cfg.proxy||'').trim();
-  if(!base) return '';
-  if(base.indexOf('{url}')>=0) return base.replace('{url}',encodeURIComponent(link));
-  if(/=$/.test(base)) return base+encodeURIComponent(link);
-  return base+(base.indexOf('?')>=0?'&':'?')+'url='+encodeURIComponent(link);
-}
-
-function getJSON(url,ms){
-  return new Promise(function(resolve,reject){
-    var done=false;
-    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
-    var t=setTimeout(function(){ if(done) return; done=true; if(ctrl) ctrl.abort(); reject(new Error('timeout')); },ms||9000);
-    fetch(url,{headers:{'Accept':'application/json'},signal:ctrl?ctrl.signal:undefined}).then(function(r){
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.json();
-    }).then(function(j){
-      if(done) return; done=true; clearTimeout(t); resolve(j);
-    }).catch(function(e){
-      if(done) return; done=true; clearTimeout(t); reject(e);
-    });
-  });
-}
-function pickMeta(o){
-  if(!o) return null;
-  var d=o.data||o;
-  var img=d.image;
-  if(img&&typeof img==='object') img=img.url||'';
-  var priceTxt=d.price;
-  if(priceTxt&&typeof priceTxt==='object') priceTxt=priceTxt.amount||priceTxt.value||'';
-  var out={
-    title:String(d.title||'').trim().slice(0,60),
-    desc:String(d.description||'').trim().slice(0,300),
-    image:String(img||'').trim(),
-    price:num(priceTxt)
-  };
-  if(!out.title&&!out.image&&!out.desc) return null;
-  return out;
-}
-function fetchLinkMeta(link){
-  var list=[];
-  var p=proxyUrlFor(link);
-  if(p) list.push(p);
-  list.push('https://api.microlink.io/?url='+encodeURIComponent(link));
-  function next(i){
-    if(i>=list.length) return Promise.resolve(null);
-    return getJSON(list[i],9000).then(function(j){
-      var m=pickMeta(j);
-      return m?m:next(i+1);
-    },function(){ return next(i+1); });
-  }
-  return next(0);
-}
-/* Worker 주소: POST /analyze 한 번으로 링크 수집 + AI 분석을 서버(키는 Worker Secret)에서 처리 */
+/* Worker 주소: POST /analyze 한 번으로 사진·상품명 AI 분석을 서버(키는 Worker Secret)에서 처리 */
 function workerBase(){
   var b=(state.cfg.proxy||'').trim().replace(/\/+$/,'');
   if(!/^https?:\/\//i.test(b)) return '';
@@ -846,87 +848,75 @@ function workerAnalyze(opts){
       verdict:String(j.verdict||'')};
   });
 }
-/* 브라우저 개인 키 + microlink 폴백 (Worker 주소가 없을 때) */
-function legacyAnalyze(link,name,img,price,list,key){
-  var nameEl=$('#npName'), priceEl=$('#npPrice');
-  var metaP=(link&&(!name||!img))?fetchLinkMeta(link):Promise.resolve(null);
-  return metaP.then(function(meta){
-    if(meta){
-      if(!name&&meta.title&&setIfEmpty('#npName',meta.title)) name=nameEl.value.trim();
-      if(!img&&meta.image){
-        var u=$('#npImgUrl');
-        if(u&&u.value.trim()===''){ u.value=meta.image; state.npImage=''; paintThumb(meta.image); }
-      }
-      if(meta.price&&priceEl&&priceEl.value.trim()==='') priceEl.value=String(meta.price);
+/* 브라우저 개인 Gemini 키로 직접 분석 (Worker 주소가 없을 때) */
+function legacyAnalyze(name,img,price,list,key){
+  return new Promise(function(resolve,reject){
+    var nameEl=$('#npName'), priceEl=$('#npPrice');
+    if(!name && nameEl) name=nameEl.value.trim();
+    if(!img) img=state.npImage||'';
+    price=num(priceEl?priceEl.value:'')||price;
+    list=num($('#npList')?$('#npList').value:'')||list;
+    if(!name || !img){
+      var e=new Error('empty');
+      e.userMsg='상품명과 사진을 모두 넣어 주세요';
+      return reject(e);
     }
-    price=num(priceEl?priceEl.value:'');
-    list=num($('#npList')?$('#npList').value:'');
-    img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
-    if(link&&!meta&&!name&&!img){
-      var e=new Error('blocked');
-      e.userMsg='링크 사이트가 막혀 있어요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요';
-      throw e;
-    }
-    var info='';
-    if(meta) info='링크에서 읽은 정보:\n- 제목: '+(meta.title||'(없음)')+'\n- 설명: '+(meta.desc||'(없음)')+'\n- 이미지: '+(meta.image||'(없음)')+'\n';
     var prompt='너는 친구들이 "살까 말까" 투표를 할 때 쓰는 냉정한 쇼핑 판정 도우미다.\n'+
-      '아래 사진·링크 정보·상품명을 보고 상품을 알아본 뒤 JSON을 채워라.\n'+
-      '- name: 상품명. 사진이나 링크에서 확인되는 이름을 60자 이내 한국어로. 확실하지 않으면 빈 문자열\n'+
+      '아래 사진과 상품명을 보고 상품을 알아본 뒤 JSON을 채워라.\n'+
+      '- name: 상품명. 사진에서 확인되는 이름을 60자 이내 한국어로. 확실하지 않으면 빈 문자열\n'+
       '- price: 지금 판매가(원, 숫자만). 확실하지 않으면 0\n'+
       '- pros/cons: 각각 2개, 18자 이내 한국어 한 구절. 광고 문구·과장 금지, 실제로 문제가 될 점을 솔직하게\n'+
       '- verdict: 35자 이내 한 줄 판정, 말투는 친구가 옆에서 말해주듯\n'+
       '- 확인되지 않은 정보를 지어내지 마라. 모르는 값은 비우거나 0으로 두어라\n\n'+
-      '상품명: '+(name||'(없음)')+'\n가격: '+(price?price.toLocaleString('ko-KR')+'원':'모름')+(list?' (정가 '+list.toLocaleString('ko-KR')+'원)':'')+'\n링크: '+(link||'(없음)')+'\n'+
-      (info?info:'')+'\n'+
+      '상품명: '+(name||'(없음)')+'\n가격: '+(price?price.toLocaleString('ko-KR')+'원':'모름')+(list?' (정가 '+list.toLocaleString('ko-KR')+'원)':'')+'\n\n'+
       'JSON만 출력: {"name":"","price":0,"pros":["",""],"cons":["",""],"verdict":""}';
     var parts=[{text:prompt}];
-    if(img){
-      if(/^data:image\//.test(img)){
-        var m2=img.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
-        if(m2) parts.push({inline_data:{mime_type:m2[1],data:m2[2]}});
-      } else if(/^https:\/\//.test(img)){
-        parts.push({text:'상품 이미지 주소: '+img});
-      }
-    }
-    return gemini(key,parts);
+    var m2=String(img).match(/^data:(image\/[a-z0-9.+-]+);base64,(.*)$/);
+    if(m2) parts.push({inline_data:{mime_type:m2[1],data:m2[2]}});
+    gemini(key,parts).then(resolve,reject);
   });
 }
 function aiAnalyze(){
   var btn=$('#npAi'), nameEl=$('#npName'), priceEl=$('#npPrice');
   var wurl=workerAnalyzeUrl();
   var key=(state.cfg.gemini||'').trim();
+  var name=nameEl?nameEl.value.trim():'';
+  var img=state.npImage||'';
+  if(!name || !img){
+    toast('상품명과 사진을 모두 넣어 주세요');
+    if(!name && nameEl) nameEl.focus();
+    return;
+  }
   if(!wurl && !key){
     openSettings();
     toast('⚙️ 설정에 Worker 주소를 넣으면 단톡방 친구들도 키 없이 AI 분석을 써요');
     return;
   }
-  var name=nameEl?nameEl.value.trim():'';
-  var link=$('#npLink')?$('#npLink').value.trim():'';
-  var img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
-  if(!name && !link && !img){ toast('사진이나 링크, 상품명 중 하나를 먼저 넣어 주세요'); return; }
   var price=num(priceEl?priceEl.value:''), list=num($('#npList')?$('#npList').value:'');
   var label=btn.innerHTML;
-  btn.disabled=true; btn.innerHTML=wurl?'🤖 AI가 링크 확인 중…':'🔗 링크 확인 중…';
+  btn.disabled=true; btn.innerHTML='🤖 AI가 사진 보는 중…';
   var job;
   if(wurl){
-    job=workerAnalyze({link:link,name:name,price:price,listPrice:list,img:img});
+    job=workerAnalyze({link:'',name:name,price:price,listPrice:list,img:img});
     if(key){
       /* Worker가 잠깐 막혀도 개인 키가 있으면 기존 방식으로 한 번 더 시도해요. */
       job=job.catch(function(err){
-        btn.innerHTML='🔗 링크 확인 중…';
-        return legacyAnalyze(link,name,img,price,list,key).catch(function(){ throw err; });
+        btn.innerHTML='🤖 AI가 사진 보는 중…';
+        return legacyAnalyze(name,img,price,list,key).catch(function(){ throw err; });
       });
     }
   } else {
-    job=legacyAnalyze(link,name,img,price,list,key);
+    job=legacyAnalyze(name,img,price,list,key);
   }
   job.then(function(out){
     out=out||{};
-    var filled=[];
-    if(out.image && !state.npImage){
-      var u=$('#npImgUrl');
-      if(u && u.value.trim()===''){ u.value=out.image; paintThumb(out.image); filled.push('사진'); }
+    var empty=!out.name && !out.price && !out.verdict && !out.image &&
+      !(out.pros||[]).filter(Boolean).length && !(out.cons||[]).filter(Boolean).length;
+    if(empty){
+      toast('이 사진은 정보를 읽지 못했어요 · 상품명을 확인하거나 사진을 다시 찍어 주세요');
+      return;
     }
+    var filled=[];
     if(setIfEmpty('#npName',out.name)) filled.push('상품명');
     if(out.price>0&&setIfEmpty('#npPrice',out.price)) filled.push('가격');
     var f1=out.pros?setIfEmpty('#npPro1',out.pros[0]):false;
@@ -942,36 +932,54 @@ function aiAnalyze(){
     toast(e&&e.userMsg ? e.userMsg : 'AI 분석에 실패했어요 · 잠시 뒤 다시');
   }).then(function(){ btn.disabled=false; btn.innerHTML=label; });
 }
+function aiErr(msg){ var e=new Error('ai'); e.userMsg=msg; return e; }
+function geminiErrMsg(status,msg){
+  msg=String(msg||'');
+  if(/API key not valid|API_KEY_INVALID|API key expired|invalid api key/i.test(msg)) return 'API 키가 올바르지 않아요 · ⚙️ 설정에서 확인해 주세요';
+  if(status===403) return 'API 키 권한이 막혀 있어요 · ⚙️ 설정에서 확인해 주세요';
+  if(status===429) return 'AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시';
+  var detail=msg.replace(/\s+/g,' ').slice(0,90);
+  return 'AI 분석에 실패했어요 ('+status+')'+(detail?(' · '+detail):'');
+}
 function gemini(key,parts){
   var models=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash-lite'];
-  function tryModel(i){
-    if(i>=models.length) return Promise.reject(new Error('model'));
-    var url='https://generativelanguage.googleapis.com/v1beta/models/'+models[i]+':generateContent?key='+encodeURIComponent(key);
+  var hasImg=parts.some(function(p){ return !!(p&&(p.inline_data||p.inlineData)); });
+  function call(model,ps){
+    var url='https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key);
     return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:{temperature:0.5,responseMimeType:'application/json'}})
+      body:JSON.stringify({contents:[{role:'user',parts:ps}],generationConfig:{temperature:0.5,responseMimeType:'application/json'}})
     }).then(function(res){
-      if(res.status===404) return tryModel(i+1);
-      if(!res.ok){
-        return res.text().then(function(t){
-          var e=new Error('HTTP '+res.status);
-          if(res.status===400||res.status===403) e.userMsg='API 키가 올바르지 않아요 · ⚙️ 설정에서 확인해 주세요';
-          else if(res.status===429) e.userMsg='AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시';
-          else e.userMsg='AI 분석에 실패했어요 ('+res.status+')';
-          throw e;
+      if(res.ok){
+        return res.json().then(function(data){
+          var txt=(((data.candidates||[])[0]||{}).content||{}).parts||[];
+          var s=txt.map(function(p){ return p.text||''; }).join('');
+          var parsed=parseAI(s);
+          if(!parsed) return {ok:false,status:200,msg:'응답을 읽지 못했어요'};
+          return {ok:true,value:parsed};
         });
       }
-      return res.json().then(function(data){
-        var txt=(((data.candidates||[])[0]||{}).content||{}).parts||[];
-        var s=txt.map(function(p){ return p.text||''; }).join('');
-        var parsed=parseAI(s);
-        if(!parsed) throw Object.assign(new Error('parse'),{userMsg:'AI 응답을 읽지 못했어요 · 다시 시도해 주세요'});
-        return parsed;
+      return res.text().then(function(t){
+        var msg='';
+        try{ var j=JSON.parse(t); msg=(j&&j.error&&(j.error.message||j.error.status))||''; }catch(e){ msg=String(t||'').slice(0,160); }
+        return {ok:false,status:res.status,msg:msg};
       });
-    },function(){
-      var e=new Error('network'); e.userMsg='인터넷 연결을 확인해 주세요'; throw e;
+    },function(){ throw aiErr('인터넷 연결을 확인해 주세요'); });
+  }
+  function run(i,ps,retriedNoImg){
+    if(i>=models.length) return Promise.reject(aiErr('AI 분석에 실패했어요 · 잠시 뒤 다시'));
+    return call(models[i],ps).then(function(r){
+      if(r.ok) return r.value;
+      if(r.status===404) return run(i+1,ps,false);
+      if(r.status===400 && hasImg && !retriedNoImg){
+        /* 400이 키 문제가 아니라 이미지 형식·크기 때문일 때가 많아요.
+           이미지를 빼고 같은 모델에 한 번 더 물어보고, 그래도 안 되면 실제 원인을 보여줍니다. */
+        var textOnly=ps.filter(function(p){ return !(p&&(p.inline_data||p.inlineData)); });
+        return run(i,textOnly,true);
+      }
+      throw aiErr(geminiErrMsg(r.status,r.msg));
     });
   }
-  return tryModel(0);
+  return run(0,parts,false);
 }
 function parseAI(s){
   if(!s) return null;
@@ -1014,7 +1022,7 @@ function delPoll(id){
     if(!ok) return;
     state.polls=state.polls.filter(function(x){ return x.id!==id; });
     savePolls(); state.currentPollId=(state.polls[0]||{}).id||null;
-    if(sbReady()&&!p.demo){
+    if(sbReady()){
       sbReq('saramara_votes?poll_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}})
         .then(function(){ return sbReq('saramara_polls?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}}); })
         .catch(function(){ toast('공유 저장소에서는 지우지 못했어요'); });
@@ -1024,8 +1032,21 @@ function delPoll(id){
 }
 
 /* ---- 캠핑 ---- */
+function campEmptyHTML(){
+  return '<div class="emptywrap"><div class="empty-ico camp">🏕️</div>'+
+    '<div class="empty-title">아직 캠핑 일정이 없어요</div>'+
+    '<div class="empty-sub">일정부터 정하면 D-day·사이트 자리·메뉴·장보기가<br>한 화면에 모여요.</div>'+
+    '<button class="btn pri main" type="button" data-act="edit-plan">🗓 캠핑 일정 만들기</button>'+
+    '<div class="empty-grid2">'+
+      '<button class="btn" type="button" data-act="edit-plan">🗓 일정 추가</button>'+
+      '<button class="btn" type="button" data-act="add-site">📍 사이트 자리 (0/4)</button>'+
+      '<button class="btn" type="button" data-act="add-meal">🍳 메뉴 추가</button>'+
+      '<button class="btn" type="button" data-act="add-item-first">🧾 준비물 추가</button>'+
+    '</div></div>';
+}
 function renderCamp(){
-  var plan=state.plan||{};
+  if(planIsBlank(state.plan)){ $('#campView').innerHTML=campEmptyHTML(); return; }
+  var plan=state.plan;
   var dday=calcDday(plan), nights=dayDiff(plan.end,plan.start);
   var sites=plan.sites||[], meals=plan.meals||[], items=plan.items||[];
   var done=items.filter(function(i){ return i.done; }).length;
@@ -1098,7 +1119,7 @@ function bindCampInputs(){
 }
 function touchPlan(){ state.plan.updatedAt=nowISO(); savePlan(); }
 function planEditOpen(){
-  var p=state.plan;
+  var p=ensurePlan();
   openSheet('일정 수정',
     '<div class="fld"><label for="plTitle">캠핑 제목</label><input id="plTitle" maxlength="40" value="'+esc(p.title||'')+'" placeholder="예: 겨울 바다 캠핑"></div>'+
     '<div class="fld"><label for="plCamp">캠핑장</label><input id="plCamp" maxlength="40" value="'+esc(p.campground||'')+'" placeholder="예: 가평 별빛 오토캠핑장"></div>'+
@@ -1115,14 +1136,13 @@ function planEditOpen(){
         if(s&&e&&e<s){ toast('체크아웃이 체크인보다 빨라요'); return; }
         p.title=$('#plTitle').value.trim(); p.campground=$('#plCamp').value.trim();
         p.start=s; p.end=e; p.checkin=$('#plCin').value; p.checkout=$('#plCout').value; p.tent=$('#plTent').value.trim();
-        if(p.demo){ p.id=uid('c'); p.demo=false; }
         p._dirty=true; touchPlan(); closeSheet(); render(); pushPlan();
         toast('일정을 저장했어요');
       };
     });
 }
 function siteEditOpen(id){
-  var p=state.plan, sites=p.sites||[];
+  var p=ensurePlan(), sites=p.sites||[];
   var s=id?sites.filter(function(x){ return x.id===id; })[0]:null;
   if(!s && sites.length>=4){ toast('사이트는 최대 4개까지예요'); return; }
   if(!s) s={id:uid('s'), no:'', area:'', tags:[]};
@@ -1154,7 +1174,7 @@ function siteEditOpen(id){
     });
 }
 function mealEditOpen(id){
-  var p=state.plan, meals=p.meals||[];
+  var p=ensurePlan(), meals=p.meals||[];
   var m=id?meals.filter(function(x){ return x.id===id; })[0]:null;
   if(!m) m={id:uid('m'), type:'저녁', menu:'', note:''};
   var types=['저녁','아침','점심','간식','기타'];
@@ -1190,23 +1210,52 @@ function mealEditOpen(id){
       };
     });
 }
+function itemAddOpen(){
+  var p=ensurePlan();
+  openSheet('준비물·장보기 추가',
+    '<div class="fld"><label for="qiText">뭐 살지 · 준비물</label><input id="qiText" maxlength="40" placeholder="예: 랜턴 · 손전등"></div>'+
+    '<div class="fld"><div class="lb">구분</div><div class="seg" id="qiTag" style="width:100%;height:42px;border:0;gap:6px">'+
+      ['장보기','준비물'].map(function(t){ return '<button type="button" data-t="'+t+'" class="'+(state.itemTag===t?'on':'')+'" style="flex:1;border:1px solid #E6E8EC;border-radius:10px">'+t+'</button>'; }).join('')+
+    '</div></div>',
+    '<button class="btn ghost" type="button" data-x="cancel">취소</button><button class="btn pri" type="button" data-x="save">추가</button>',
+    function(sec){
+      var cur=state.itemTag;
+      $('#qiTag',sec).onclick=function(e){
+        var b=e.target.closest('[data-t]'); if(!b) return;
+        cur=b.dataset.t; state.itemTag=cur;
+        $$('[data-t]',sec).forEach(function(x){ x.classList.toggle('on',x.dataset.t===cur); });
+      };
+      $('[data-x="cancel"]',sec).onclick=closeSheet;
+      $('[data-x="save"]',sec).onclick=function(){
+        var v=$('#qiText').value.trim();
+        if(!v){ toast('항목을 적어 주세요'); $('#qiText').focus(); return; }
+        p.items=(p.items||[]).concat([{id:uid('i'),text:v,tag:cur,done:false}]);
+        p._dirty=true; touchPlan(); closeSheet(); render(); pushPlan();
+        toast('추가했어요');
+      };
+      var t=$('#qiText'); if(t) t.focus();
+    });
+}
 function addItem(){
   var t=$('#itemText'); if(!t) return;
   var text=t.value.trim(); if(!text){ toast('항목을 적어 주세요'); t.focus(); return; }
+  ensurePlan();
   state.plan.items=(state.plan.items||[]).concat([{id:uid('i'),text:text,tag:state.itemTag,done:false}]);
   state.plan._dirty=true; state.draftItem=''; touchPlan(); render(); pushPlan();
   var nt=$('#itemText'); if(nt) nt.focus();
 }
 function toggleItem(id){
+  ensurePlan();
   var it=(state.plan.items||[]).filter(function(x){ return x.id===id; })[0]; if(!it) return;
   it.done=!it.done; state.plan._dirty=true; touchPlan(); render(); pushPlan();
 }
 function delItem(id){
+  ensurePlan();
   state.plan.items=(state.plan.items||[]).filter(function(x){ return x.id!==id; });
   state.plan._dirty=true; touchPlan(); render(); pushPlan();
 }
 function sendShoppingOpen(){
-  var items=(state.plan.items||[]).filter(function(i){ return i.tag==='장보기' && !i.done; });
+  var items=((state.plan||{}).items||[]).filter(function(i){ return i.tag==='장보기' && !i.done; });
   if(!items.length){ toast('미완료 장보기 항목이 없어요'); return; }
   state.picked={};
   openSheet('사라마라 투표로 보내기',
@@ -1240,7 +1289,7 @@ function sendShoppingOpen(){
         });
         savePolls();
         state.tab='vote'; state.voteMode='detail'; state.currentPollId=first.id;
-        lsSet(LS.tab,'vote'); setUrl('poll',first.id); render();
+        setUrl('poll',first.id); render();
         toast(sel.length>1?('투표 '+sel.length+'개를 만들었어요'):'투표를 만들었어요');
       };
     });
@@ -1369,7 +1418,8 @@ function legacyCopy(text,done){
 function shareCurrent(){
   if(state.tab==='camp'){
     var p=state.plan||{};
-    var link=shareLink('camp',p.id||'demo-camp');
+    if(!p.id){ toast('먼저 캠핑 일정을 만들어 주세요'); return; }
+    var link=shareLink('camp',p.id);
     shareNow({title:'🏕️ '+(p.title||'캠핑 일정'),desc:campShareDesc(),
       full:campShareText()+'\n\n'+link,url:link,img:absImg({image:'assets/share.png'}),btn:'일정 보기'});
     return;
@@ -1441,9 +1491,9 @@ function openSettings(){
         '<textarea id="stSql" rows="6" readonly>'+esc(SQL_TEXT)+'</textarea>'+
         '<div class="setrow" style="margin-top:7px"><button class="btn small" type="button" id="stCopySql">SQL 복사</button></div></details>'+
     '</div></details>'+
-    '<details class="acc"><summary>🤖 링크·AI Worker 주소 (친구들과 함께 쓰기)</summary><div class="inner">'+
+    '<details class="acc"><summary>🤖 AI 분석 Worker 주소 (친구들과 함께 쓰기)</summary><div class="inner">'+
       '<input id="stProxy" placeholder="'+esc(DEFAULT_PROXY)+'" inputmode="url" spellcheck="false" value="'+esc(c.proxy||'')+'">'+
-      '<p class="note"><b>기본값으로 사라마라 공용 Worker 주소가 미리 들어 있어서, 이 칸을 건드리지 않아도 AI 분석·링크 자동 수집이 바로 돼요.</b> 내 Worker를 따로 쓰려면 주소를 덮어쓰고, 이 칸을 비우면 AI 분석 없이 동작해요. 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙이고 <b>GEMINI_API_KEY</b>를 Secret으로 등록하면 내 Worker도 만들 수 있어요. 주소는 비밀 키가 아니라서 공유 코드·공유 링크에 함께 담깁니다.<span class="saved" id="svProxy">저장됨</span></p>'+
+      '<p class="note"><b>기본값으로 사라마라 공용 Worker 주소가 미리 들어 있어서, 이 칸을 건드리지 않아도 사진·상품명 AI 분석이 바로 돼요.</b> 내 Worker를 따로 쓰려면 주소를 덮어쓰고, 이 칸을 비우면 AI 분석 없이 동작해요. 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙이고 <b>GEMINI_API_KEY</b>를 Secret으로 등록하면 내 Worker도 만들 수 있어요. 주소는 비밀 키가 아니라서 공유 코드·공유 링크에 함께 담깁니다.<span class="saved" id="svProxy">저장됨</span></p>'+
     '</div></details>'+
     '<details class="acc"><summary>✨ Gemini API 키 (개인용 · Worker 없을 때만)</summary><div class="inner">'+
       '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
@@ -1556,15 +1606,16 @@ function setUrl(param,id){
   }catch(e){}
 }
 function switchTab(tab){
-  state.tab=tab; state.voteMode='detail'; lsSet(LS.tab,tab);
+  state.tab=tab; state.voteMode='detail';
   setUrl(null); render();
-  if(tab==='camp') window.scrollTo(0,0);
+  window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-act]');
   if(!t) return;
   var act=t.dataset.act;
-  if(act==='new'){ state.voteMode='new'; state.npImage=''; state.currentPollId=null; setUrl(null); render(); window.scrollTo(0,0); }
+  if(act==='go'){ switchTab(t.dataset.view==='camp'?'camp':'vote'); }
+  else if(act==='new'){ state.voteMode='new'; state.npImage=''; state.currentPollId=null; setUrl(null); render(); window.scrollTo(0,0); }
   else if(act==='cancel-new'){ state.voteMode='detail'; state.npImage=''; render(); }
   else if(act==='save-poll'){ saveNewPoll(); }
   else if(act==='open-poll'){ state.currentPollId=t.dataset.id; state.voteMode='detail'; setUrl('poll',t.dataset.id); render(); window.scrollTo(0,0); }
@@ -1572,9 +1623,10 @@ document.addEventListener('click',function(e){
   else if(act==='comment'){ doComment(); }
   else if(act==='del-poll'){ delPoll(t.dataset.id); }
   else if(act==='edit-plan'){ planEditOpen(); }
-  else if(act==='add-site'){ if((state.plan.sites||[]).length>=4) toast('사이트는 최대 4개까지예요'); else siteEditOpen(null); }
+  else if(act==='add-site'){ ensurePlan(); if((state.plan.sites||[]).length>=4) toast('사이트는 최대 4개까지예요'); else siteEditOpen(null); }
   else if(act==='edit-site'){ siteEditOpen(t.dataset.id); }
   else if(act==='add-meal'){ mealEditOpen(null); }
+  else if(act==='add-item-first'){ itemAddOpen(); }
   else if(act==='edit-meal'){ mealEditOpen(t.dataset.id); }
   else if(act==='del-meal'){ e.stopPropagation(); var mid=t.dataset.id; askConfirm('이 메뉴를 지울까요?','삭제').then(function(ok){ if(ok){ state.plan.meals=(state.plan.meals||[]).filter(function(x){ return x.id!==mid; }); state.plan._dirty=true; touchPlan(); render(); pushPlan(); } }); }
   else if(act==='add-item'){ addItem(); }
@@ -1583,6 +1635,7 @@ document.addEventListener('click',function(e){
   else if(act==='send-shopping'){ sendShoppingOpen(); }
 });
 $$('.tab').forEach(function(b){ b.onclick=function(){ switchTab(b.dataset.tab); }; });
+$('#btnHome').onclick=function(){ switchTab('home'); };
 $('#btnShare').onclick=shareCurrent;
 $('#btnShareCamp').onclick=shareCurrent;
 $('#btnSettings').onclick=openSettings;
@@ -1604,10 +1657,9 @@ function init(){
     applyCode(code);
     try{ history.replaceState(null,'',pagePath()+(routePoll?('?poll='+encodeURIComponent(routePoll)):'')); }catch(e){}
   }
-  seed();
   if(routePoll){ state.tab='vote'; state.currentPollId=routePoll; }
   else if(routeCamp){ state.tab='camp'; }
-  else { state.tab=localStorage.getItem(LS.tab)||'vote'; }
+  else { state.tab='home'; }
   if(!state.currentPollId) state.currentPollId=(state.polls[0]||{}).id||null;
   render();
   if(routeCamp){

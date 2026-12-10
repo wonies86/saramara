@@ -7,18 +7,20 @@
 ```
 index.html                      앱 전체 (HTML + CSS + JS)
 assets/fonts/PretendardVariable.woff2
-assets/demo-product.jpg         데모 상품 사진
 assets/share.png                카톡 공유 카드 기본 이미지
 assets/icon.svg                  파비콘
 saramara_supabase.sql           (선택) 실시간 공유용 스키마
-cloudflare-worker.js            (선택) 링크 수집 + AI 분석 Worker — Gemini 키를 Secret에 숨김
+cloudflare-worker.js            (선택) 사진·상품명 AI 분석 Worker — Gemini 키를 Secret에 숨김
 ```
 
 ## 화면
 
-- **🛍️ 사라마라** — 상품 링크·사진·가격·장단점·AI 한 줄 판정으로 투표를 만들고, `?poll=<id>` 링크로 공유. 로그인 없이 브라우저마다 한 표(다시 누르면 취소), 한 줄 이유 등록.
-- **🏕️ 캠핑 플래너** — 제목·날짜·캠핑장·D-day, 체크인/아웃 일정, 사이트 자리 최대 4개(번호·구역·태그), 메뉴, 장보기/준비물 체크리스트. 장보기 목록을 바로 투표로 보내고, 일정을 카톡으로 공유.
-- **⚙️ 설정** — Supabase URL·anon key, Worker 주소(링크 수집 + AI 분석 · 사라마라 공용 주소가 기본값으로 들어 있음), Gemini API 키(개인용), 카카오 JavaScript 키, 공유 코드.
+- **🏠 홈** — 앱에 들어오면 큰 아이콘 카드 두 개(`🛍️ 사라마라`, `🏕️ 캠핑 플래너`)만 있는 심플한 화면. 카드를 누르면 해당 기능으로 들어가고, 상단 탭(🏠/🛍️/🏕️)이나 왼쪽 로고(홈)로 언제든 돌아옵니다. `?poll=<id>` · `?camp=<id>` 공유 링크로 열면 홈을 건너뛰고 그 투표/일정이 바로 펼쳐집니다.
+- **🛍️ 사라마라** — 상품 사진(📷 카메라 / 🖼️ 앨범)과 상품명을 넣고 AI 분석으로 가격·장단점·한 줄 판정을 채운 뒤 투표를 만들고, `?poll=<id>` 링크로 공유. 로그인 없이 브라우저마다 한 표(다시 누르면 취소), 한 줄 이유 등록. 아직 투표가 없으면 “아직 등록된 투표가 없어요”와 `+ 새 투표 만들기` 버튼만 보입니다.
+- **🏕️ 캠핑 플래너** — 제목·날짜·캠핑장·D-day, 체크인/아웃 일정, 사이트 자리 최대 4개(번호·구역·태그), 메뉴, 장보기/준비물 체크리스트. 장보기 목록을 바로 투표로 보내고, 일정을 카톡으로 공유. 일정이 없으면 “아직 캠핑 일정이 없어요”와 일정/사이트/메뉴/준비물 버튼이 바로 동작합니다.
+- **⚙️ 설정** — Supabase URL·anon key, AI Worker 주소(사라마라 공용 주소가 기본값으로 들어 있음), Gemini API 키(개인용), 카카오 JavaScript 키, 공유 코드.
+
+데이터는 저장 키 `v2`(`saramara.polls.v2`, `saramara.plan.v2`)에 저장합니다. 예전 `v1`에 남아 있던 데모 투표·캠핑 데이터는 첫 실행 때 한 번 지워지고 빈 상태로 시작하며, 설정(`cfg`)은 그대로 이어집니다.
 
 ## 배포
 
@@ -40,17 +42,16 @@ cloudflare-worker.js            (선택) 링크 수집 + AI 분석 Worker — Ge
 
 ## AI 자동 분석
 
-링크나 사진만 넣고 `✨ AI 장단점 분석`을 누르면 **상품명·가격·장점 2개·단점 2개·한 줄 판정**을 채워 줍니다. 이미 직접 적은 칸은 덮어쓰지 않습니다.
+**상품명과 사진은 필수**입니다. 둘 다 넣고 `✨ AI 장단점 분석`을 누르면 **가격·장점 2개·단점 2개·한 줄 판정**을 채워 줍니다. 이미 직접 적은 칸은 덮어쓰지 않습니다.
 
 동작 순서
 
-1. **Worker 주소가 있으면**(설정에 미리 채워진 공용 주소, 또는 직접 넣은 내 Worker 주소) → Worker가 링크를 읽고(`GET ?url=` 내부 처리) Gemini까지 서버에서 호출해 결과만 돌려줍니다. 브라우저에는 Gemini 키가 없어도 됩니다. 설정에서 주소를 비우면 이 경로는 꺼집니다.
-2. Worker가 없거나 잠깐 실패하고 **⚙️ 설정에 개인 Gemini 키가 있으면** → 브라우저가 직접 Gemini를 호출합니다.
-3. 링크 정보만 필요할 때는 Worker가 없으면 공개 메타데이터 API(`api.microlink.io`)를 씁니다.
+1. **Worker 주소가 있으면**(설정에 미리 채워진 공용 주소, 또는 직접 넣은 내 Worker 주소) → Worker가 Gemini를 서버에서 호출해 결과만 돌려줍니다. 브라우저에는 Gemini 키가 없어도 됩니다. 설정에서 주소를 비우면 이 경로는 꺼집니다.
+2. Worker 주소가 없고 **⚙️ 설정에 개인 Gemini 키가 있으면** → 브라우저가 직접 Gemini를 호출합니다.
 
-- **사진만 올려도** 상품을 알아보고 빈 칸을 채웁니다(브라우저에서 1000px JPEG로 줄여 전송).
-- **링크만 넣어도** 페이지 제목·대표 이미지·설명·가격(OG/JSON-LD)을 읽어 상품명·사진을 채우고, 그 정보로 분석합니다. Worker는 대표 이미지도 받아 Gemini에 함께 넣습니다.
-- 링크를 못 읽는 사이트(쿠팡 등 봇 차단)는 지어내지 않고 "링크 사이트가 막혀 있어요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요"라고 알려 줍니다.
+- 사진은 브라우저에서 긴 변 1000px JPEG로 줄여 전송합니다.
+- 400 응답이 **키 문제(`API_KEY_INVALID` / `API key not valid`)일 때만** “키가 올바르지 않아요”로 안내하고, 그 외 400(이미지 형식·크기 등)은 **이미지를 빼고 한 번 더 시도**한 뒤 실제 원인을 보여 줍니다.
+- 분석할 재료가 하나도 없으면(상품명도 사진도 없이 막힌 링크만 온 경우) Worker가 **HTTP 422**로 `스마트스토어·쿠팡처럼 자동 읽기가 막힌 링크예요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요`를 돌려주고, 앱은 그 문구를 그대로 보여 줍니다.
 
 ### Worker로 단톡방 친구들과 키 없이 함께 쓰기 (기본 설정됨)
 
@@ -60,13 +61,13 @@ Gemini 키를 페이지에 넣으면 소스가 공개되어 키가 그대로 노
 2. `cloudflare-worker.js` 내용을 붙여넣고 **Deploy**
 3. Worker → **Settings → Variables and Secrets** → **Secret** 추가
    - 이름 `GEMINI_API_KEY`, 값 aistudio.google.com에서 발급한 키
-4. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **🤖 링크·AI Worker 주소**에 덮어쓰기 (기본값을 지우면 AI 분석이 꺼지고, 다시 입력하면 켜집니다)
+4. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **🤖 AI 분석 Worker 주소**에 덮어쓰기 (기본값을 지우면 AI 분석이 꺼지고, 다시 입력하면 켜집니다)
 5. **공유 코드 복사** → 카톡방에 보내면 친구 폰에도 Worker 주소가 들어가 **각자 키 없이** AI 분석을 같이 씁니다. 공유 링크(`?poll=…`, `?camp=…`)에도 함께 붙습니다.
 
 Worker API
 
-- `GET /?url=<페이지주소>` → `{title, description, image, price}`
-- `POST /analyze` ← `{url, name, price, listPrice, imageBase64, mimeType, image}` → `{name, price, image, pros:[2], cons:[2], verdict}`
+- `POST /analyze` ← `{ name, price, listPrice, imageBase64, mimeType }` (+ 예전 호환용 `url`, `image`) → `{ name, price, image, pros:[2], cons:[2], verdict }`
+- `GET /?url=<페이지주소>` → `{title, description, image, price}` — 앱에서는 쓰지 않는 서버용 링크 읽기(막는 사이트는 실패)
 - `OPTIONS` → CORS preflight, `GET /` → 상태 확인
 - `GEMINI_API_KEY`가 없으면 `POST /analyze`는 500과 `GEMINI_API_KEY 환경변수가 설정되지 않았습니다`를 돌려줍니다.
 
