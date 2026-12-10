@@ -567,7 +567,7 @@ function render(){
   $('#homeView').hidden = state.tab!=='home';
   $('#voteView').hidden = state.tab!=='vote';
   $('#campView').hidden = state.tab!=='camp';
-  $('#btnShare').hidden = state.tab==='home';
+  $('#btnShare').hidden = state.tab==='home' || (state.tab==='vote' && !state.polls.length) || (state.tab==='camp' && planIsBlank(state.plan));
   $('#voteBar').hidden = state.tab!=='vote';
   $('#campBar').hidden = state.tab!=='camp' || planIsBlank(state.plan);
   if(state.tab==='home') renderHome();
@@ -608,14 +608,14 @@ function renderHome(){
         '<span class="ico">🛍️</span>'+
         '<span class="nm">사라마라</span>'+
         '<span class="ds">사고 싶은 물건,<br>살까? 말까? 3초 투표</span>'+
-        '<span class="go">투표 보기 →</span>'+
+        '<span class="go">'+(n?'투표 보기 →':'첫 투표 만들기 →')+'</span>'+
       '</button>'+
       '<button class="hcard camp" type="button" data-act="go" data-view="camp">'+
         '<span class="badge'+(blank?' mute':'')+'">'+esc(campBadge)+'</span>'+
         '<span class="ico">🏕️</span>'+
         '<span class="nm">캠핑 플래너</span>'+
         '<span class="ds">일정 · 사이트 자리<br>메뉴 · 장보기까지</span>'+
-        '<span class="go">열기 →</span>'+
+        '<span class="go">'+(blank?'일정 만들기 →':'열기 →')+'</span>'+
       '</button>'+
     '</div>'+
     '<p class="home-note">공유 받은 링크로 열면 해당 투표·일정이 바로 펼쳐져요.<br>데이터는 이 기기에 저장되고, 설정에서 공유를 켜면 친구와 함께 써요.</p>';
