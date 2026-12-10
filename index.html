@@ -642,7 +642,11 @@ function newPollHTML(){
     '<div class="fld"><label for="npLink">상품 링크</label><input id="npLink" type="url" inputmode="url" placeholder="https://..." spellcheck="false"></div>'+
     '<div class="fld"><div class="lb">사진</div><div class="imgrow">'+
       '<div class="thumb" id="npThumb">🛍️</div>'+
-      '<div class="imgbtns"><label class="btn small" for="npFile">사진 선택</label><input id="npFile" type="file" accept="image/*" hidden>'+
+      '<div class="imgbtns"><div style="display:flex;gap:6px">'+
+        '<label class="btn small" for="npCam" style="flex:1">📷 카메라</label>'+
+        '<label class="btn small" for="npFile" style="flex:1">🖼️ 앨범</label></div>'+
+        '<input id="npCam" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
+        '<input id="npFile" type="file" accept="image/*" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
       '<input class="thin" id="npImgUrl" placeholder="또는 이미지 URL" spellcheck="false"></div>'+
     '</div></div>'+
     '<div class="grid2">'+
@@ -658,14 +662,19 @@ function newPollHTML(){
   '</form>';
 }
 function bindNewPoll(){
-  var file=$('#npFile');
-  if(file) file.onchange=function(){
-    var f=file.files&&file.files[0]; if(!f) return;
-    if(!/^image\//.test(f.type)){ toast('이미지 파일만 올릴 수 있어요'); return; }
-    toast('사진을 줄이는 중…');
-    compressImage(f).then(function(data){ state.npImage=data; paintThumb(data); toast('사진을 넣었어요'); })
-      .catch(function(){ toast('사진을 읽지 못했어요'); });
-  };
+  function onPick(input){
+    if(!input) return;
+    input.onchange=function(){
+      var f=input.files&&input.files[0]; if(!f) return;
+      if(f.type && !/^image\//.test(f.type)){ toast('이미지 파일만 올릴 수 있어요'); input.value=''; return; }
+      toast('사진을 줄이는 중…');
+      compressImage(f).then(function(data){ state.npImage=data; paintThumb(data); toast('사진을 넣었어요'); })
+        .catch(function(){ toast('사진을 읽지 못했어요'); });
+      input.value='';
+    };
+  }
+  onPick($('#npFile'));
+  onPick($('#npCam'));
   var url=$('#npImgUrl');
   if(url) url.oninput=function(){ var v=url.value.trim(); if(v){ state.npImage=''; paintThumb(v); } };
   var ai=$('#npAi');
