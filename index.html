@@ -370,6 +370,7 @@ function loadLocal(){
   migrate();
   state.token = localStorage.getItem(LS.token) || (function(){ var t=uid('v'); try{ localStorage.setItem(LS.token,t); }catch(e){} return t; })();
   state.cfg = Object.assign({sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''}, lsGet(LS.cfg,{}));
+  state.cfg.sbUrl = sbTrimUrl(state.cfg.sbUrl);
   if(!String(state.cfg.proxy||'').trim() && !proxyOff()) state.cfg.proxy=DEFAULT_PROXY;
   state.polls = lsGet(LS.polls,null) || [];
   state.plan = lsGet(LS.plan,null);
@@ -399,7 +400,9 @@ function planIsBlank(p){
 /* ---------- 3. Supabase ---------- */
 var SB_TIMEOUT=9000;
 function sbReady(){ return !!(state.cfg.sbUrl && state.cfg.sbKey); }
-function sbUrlBase(){ return String(state.cfg.sbUrl).replace(/\/+$/,''); }
+/* Supabase Data API 화면에서 복사한 URL은 /rest/v1/... 까지 붙어 있어요. 그래서 넣을 때 자동으로 떼어내요. */
+function sbTrimUrl(u){ return String(u==null?'':u).trim().replace(/\/rest\/v1.*$/i,'').replace(/\/+$/,''); }
+function sbUrlBase(){ return sbTrimUrl(state.cfg.sbUrl); }
 function sbReq(path,opts){
   opts=opts||{};
   var ctrl=window.AbortController?new AbortController():null;
@@ -1302,7 +1305,7 @@ function pagePath(){ return location.pathname.replace(/index\.html$/,''); }
 function baseUrl(){ return location.origin+pagePath(); }
 function cfgCode(){
   /* Worker 주소(proxy)는 공개 엔드포인트라 함께 담고, Gemini·카카오 개인 키는 절대 담지 않아요. */
-  var raw={u:state.cfg.sbUrl||'',k:state.cfg.sbKey||''};
+  var raw={u:sbTrimUrl(state.cfg.sbUrl),k:state.cfg.sbKey||''};
   var p=(state.cfg.proxy||'').trim();
   if(p) raw.p=p;
   if(!p && (!raw.u||!raw.k)) return '';
@@ -1488,6 +1491,7 @@ function openSettings(){
     '<details class="acc" open><summary>☁ 실시간 공유 (Supabase)</summary><div class="inner">'+
       '<p class="note" style="margin-bottom:8px">친구들과 표·일정을 같이 쓰려면 Supabase 무료 프로젝트의 <b>Project URL</b>과 <b>anon key</b>(신형은 <b>publishable key</b> · sb_publishable_…)를 넣고 연결하세요. 넣지 않으면 이 기기에만 저장돼요.</p>'+
       '<input id="stUrl" placeholder="https://xxxx.supabase.co" inputmode="url" spellcheck="false" value="'+esc(c.sbUrl||'')+'">'+
+      '<p class="note" id="stUrlNote" style="margin:-2px 0 8px">Data API에서 복사한 주소에 <b>/rest/v1</b>이 붙어 있어도 자동으로 떼고 연결해요.</p>'+
       '<input id="stKey" placeholder="anon key 또는 publishable key" spellcheck="false" value="'+esc(c.sbKey||'')+'">'+
       '<div class="state" id="stState">'+(!sbReady()?'아직 연결하지 않았어요 · 이 기기에만 저장 중':(state.syncOk?'연결됨 · 실시간 공유 중':'연결 확인 중…'))+'</div>'+
       '<div class="setrow"><button class="btn pri" type="button" id="stConnect">연결하기</button><button class="btn ghost" type="button" id="stDisc">연결 해제</button></div>'+
@@ -1520,9 +1524,11 @@ function openSettings(){
     stProxy.oninput=function(){ var v=stProxy.value.trim(); state.cfg.proxy=v; setProxyOff(!v); saveCfg(); flash($('#svProxy')); };
     stKakao.oninput=function(){ state.cfg.kakao=stKakao.value.trim(); saveCfg(); kakaoLoading=null; flash($('#svKakao')); };
     $('#stConnect').onclick=function(){
-      var u=$('#stUrl').value.trim(), k=$('#stKey').value.trim();
+      var rawU=$('#stUrl').value.trim(), k=$('#stKey').value.trim();
+      var u=sbTrimUrl(rawU);
       if(!/^https?:\/\//.test(u)||!k){ setState('주소(https://…)와 key(anon·publishable)를 넣어 주세요','err'); return; }
-      state.cfg.sbUrl=u.replace(/\/+$/,''); state.cfg.sbKey=k; saveCfg();
+      if(u!==rawU){ $('#stUrl').value=u; toast('/rest/v1을 떼고 연결해요'); }
+      state.cfg.sbUrl=u; state.cfg.sbKey=k; saveCfg();
       setState('연결 확인 중…',''); state.syncWarned=false; state.lastPollPull=0;
       pull(true).then(function(){
         if(state.syncOk){ setState('연결됨 · 실시간 공유 중 · 투표 '+state.polls.length+'개','ok'); toast('공유 저장소에 연결했어요'); render(); }
@@ -1558,7 +1564,7 @@ function applyCode(raw){
       var o=JSON.parse(b64dec(decodeURIComponent(v)));
       var hasSb=!!(o.u&&o.k), hasP=!!(o.p&&/^https?:\/\//i.test(String(o.p)));
       if(!hasSb && !hasP) return res(false);
-      if(hasSb){ state.cfg.sbUrl=String(o.u).replace(/\/+$/,''); state.cfg.sbKey=String(o.k); }
+      if(hasSb){ state.cfg.sbUrl=sbTrimUrl(o.u); state.cfg.sbKey=String(o.k); }
       if(hasP) state.cfg.proxy=String(o.p).trim();
       saveCfg();
       state.lastPollPull=0; state.syncWarned=false;

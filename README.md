@@ -34,6 +34,7 @@ cloudflare-worker.js            (선택) 사진·상품명 AI 분석 Worker — 
 1. supabase.com → **New project** (무료)
 2. **SQL Editor** 에 `saramara_supabase.sql` 내용을 붙여넣고 **Run**
 3. **Project Settings → API** 의 `Project URL` 과 `anon public` 키(신형 프로젝트는 `Publishable key`, `sb_publishable_…`)를 앱 ⚙️ 설정에 넣고 **연결하기**
+   - Data API 화면에서 복사한 주소에 `/rest/v1/…`이 붙어 있어도 자동으로 떼고 연결합니다. (`https://xxxx.supabase.co/rest/v1` → `https://xxxx.supabase.co`)
 4. **공유 코드 복사** → 카톡으로 친구에게. 공유 링크(`?poll=…`, `?camp=…`)에도 설정 코드가 함께 붙어, 링크만 열면 바로 연결됩니다.
 
 연결하지 않아도 모든 기능이 이 기기에서 동작합니다.
