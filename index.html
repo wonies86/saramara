@@ -1390,15 +1390,20 @@ function shareNow(payload){
   fallbackShare(payload);
 }
 function fallbackShare(payload){
-  var text=payload.full||payload.desc;
+  var text=payload.full||payload.desc||'';
+  var link=payload.url||'';
+  // 링크는 text에 넣지 않고 url 필드로만 넘긴다 (본문에 또 넣으면 카톡에 링크가 두 번 찍힘)
+  var clip=(link&&text)?(link+'\n\n'+text):(link||text);
   if(navigator.share){
-    navigator.share({title:payload.title,text:text,url:payload.url}).catch(function(e){
+    var data={title:payload.title,text:text};
+    if(link) data.url=link;
+    navigator.share(data).catch(function(e){
       if(e && e.name==='AbortError') return;
-      copyText(payload.url+(payload.full?('\n\n'+payload.full):''),'공유 창을 못 열어 링크를 복사했어요 · 카톡방에 붙여넣기');
+      copyText(clip,'공유 창을 못 열어 링크를 복사했어요 · 카톡방에 붙여넣기');
     });
     return;
   }
-  copyText(payload.url+(payload.full?('\n\n'+payload.full):''),'링크와 내용을 복사했어요 · 카톡방에 붙여넣기');
+  copyText(clip,'링크와 내용을 복사했어요 · 카톡방에 붙여넣기');
 }
 function copyText(text,okMsg){
   var done=function(){ toast(okMsg||'복사했어요'); };
@@ -1421,14 +1426,14 @@ function shareCurrent(){
     if(!p.id){ toast('먼저 캠핑 일정을 만들어 주세요'); return; }
     var link=shareLink('camp',p.id);
     shareNow({title:'🏕️ '+(p.title||'캠핑 일정'),desc:campShareDesc(),
-      full:campShareText()+'\n\n'+link,url:link,img:absImg({image:'assets/share.png'}),btn:'일정 보기'});
+      full:campShareText(),url:link,img:absImg({image:'assets/share.png'}),btn:'일정 보기'});
     return;
   }
   var poll=currentPoll();
   if(!poll){ toast('공유할 투표가 없어요'); return; }
   var link=shareLink('poll',poll.id);
   shareNow({title:'사라마라 · '+poll.name,desc:pollShareText(poll).replace(/\n+/g,' · ').slice(0,190),
-    full:pollShareText(poll)+'\n'+link,url:link,img:absImg(poll),btn:'투표하러 가기'});
+    full:pollShareText(poll),url:link,img:absImg(poll),btn:'투표하러 가기'});
 }
 
 /* ---------- 6. 설정 ---------- */
