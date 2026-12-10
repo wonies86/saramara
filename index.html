@@ -404,7 +404,9 @@ function sbReq(path,opts){
   opts=opts||{};
   var ctrl=window.AbortController?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ ctrl.abort(); },SB_TIMEOUT):null;
-  var headers={'apikey':state.cfg.sbKey,'Authorization':'Bearer '+state.cfg.sbKey,'Content-Type':'application/json'};
+  var headers={'apikey':state.cfg.sbKey,'Content-Type':'application/json'};
+  /* 신형 sb_publishable_… 키는 JWT가 아니라 Bearer로 보내면 거절되므로 apikey 헤더만 보낸다. */
+  if(!/^sb_/.test(state.cfg.sbKey)) headers['Authorization']='Bearer '+state.cfg.sbKey;
   if(opts.headers) Object.keys(opts.headers).forEach(function(k){ headers[k]=opts.headers[k]; });
   return fetch(sbUrlBase()+'/rest/v1/'+path,{
     method:opts.method||'GET', headers:headers,
@@ -1486,7 +1488,7 @@ function openSettings(){
     '<details class="acc" open><summary>☁ 실시간 공유 (Supabase)</summary><div class="inner">'+
       '<p class="note" style="margin-bottom:8px">친구들과 표·일정을 같이 쓰려면 Supabase 무료 프로젝트의 <b>Project URL</b>과 <b>anon key</b>를 넣고 연결하세요. 넣지 않으면 이 기기에만 저장돼요.</p>'+
       '<input id="stUrl" placeholder="https://xxxx.supabase.co" inputmode="url" spellcheck="false" value="'+esc(c.sbUrl||'')+'">'+
-      '<input id="stKey" placeholder="anon public key" spellcheck="false" value="'+esc(c.sbKey||'')+'">'+
+      '<input id="stKey" placeholder="anon key 또는 publishable key" spellcheck="false" value="'+esc(c.sbKey||'')+'">'+
       '<div class="state" id="stState">'+(!sbReady()?'아직 연결하지 않았어요 · 이 기기에만 저장 중':(state.syncOk?'연결됨 · 실시간 공유 중':'연결 확인 중…'))+'</div>'+
       '<div class="setrow"><button class="btn pri" type="button" id="stConnect">연결하기</button><button class="btn ghost" type="button" id="stDisc">연결 해제</button></div>'+
       '<div class="setrow"><button class="btn small" type="button" id="stCopyCode">공유 코드 복사</button><button class="btn small" type="button" id="stPasteCode">코드로 붙여넣기</button></div>'+
