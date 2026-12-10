@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<title>사라마라 · 살까 말까 + 캠핑 플래너</title>
+<meta name="description" content="친구들과 살까 말까 3초 투표, 캠핑 일정·사이트 자리·장보기까지 한 화면에.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/share.png">
+<link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Pretendard';src:url('assets/fonts/PretendardVariable.woff2') format('woff2-variations');font-weight:45 920;font-display:swap}
+:root{
+  --green:#0F7A4D;--green-d:#0B5E3B;--green-soft:#EEF7F2;--green-line:#CFE8DB;
+  --ink:#101114;--mid:#5C626B;--gray:#8A9099;--light:#A6ABB3;--line:#EDEFF2;--soft:#F5F6F8;--soft2:#FAFBFC;
+  --yellow:#FEE500;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html,body{margin:0;padding:0}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#F1F3F2;letter-spacing:-.025em;font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
+input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+img{max-width:100%;display:block}
+h1,h2,h3,p{margin:0}
+.app{max-width:480px;margin:0 auto;background:#fff;min-height:100vh;min-height:100dvh;padding-bottom:0;position:relative}
+.head{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 1px 0 rgba(16,17,20,.04)}
+.topbar{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}
+.brand{display:flex;align-items:center;gap:7px;min-width:0}
+.brand-mark{width:22px;height:22px;border-radius:7px;background:var(--ink);position:relative;flex:0 0 22px}
+.brand-mark:after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.04em}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.share-pill{display:flex;align-items:center;gap:5px;background:var(--yellow);color:#3B2E00;font-size:12px;font-weight:800;padding:8px 11px;border-radius:999px;white-space:nowrap}
+.share-pill:active{transform:scale(.97)}
+.icon-btn{display:flex;align-items:center;gap:4px;border:1px solid #E3E5E9;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700;color:#3D434B;background:#fff;white-space:nowrap}
+.tabs{display:flex;padding:0 16px;border-bottom:1px solid var(--line);gap:20px}
+.tab{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;color:var(--light);padding:9px 1px 10px;position:relative;white-space:nowrap}
+.tab.on{color:var(--ink);font-weight:800}
+.tab.on:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
+.tab .n{font-size:10.5px;font-weight:800;color:#fff;background:var(--green);border-radius:999px;padding:1px 5px;letter-spacing:0}
+main{padding:0 16px 110px}
+main[hidden]{display:none}
+
+/* ---- 공통 ---- */
+.sec{border:1px solid var(--line);border-radius:16px;padding:13px 14px 14px;margin-top:10px;background:#fff}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.sec-t{font-size:12px;font-weight:800;color:var(--gray);letter-spacing:.01em;display:flex;align-items:center;gap:6px}
+.sec-t .cnt{font-size:10.5px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:5px;padding:2px 5px;letter-spacing:0}
+.sec-a{font-size:11.5px;font-weight:800;color:var(--green);white-space:nowrap}
+.mini{font-size:12px;font-weight:800;border-radius:999px;padding:7px 11px;border:1px solid #E3E5E9;background:#fff;color:#3D434B;white-space:nowrap}
+.mini.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:12px;font-size:14px;font-weight:800;padding:0 16px}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:var(--soft);color:#3D434B}
+.btn.danger{background:#FDECEC;color:#C0392B}
+.btn.small{height:38px;font-size:12.5px;border-radius:10px;background:var(--soft);color:#3D434B}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.note{font-size:11.5px;color:var(--gray);line-height:1.5;letter-spacing:-.02em}
+.tinynote{font-size:11px;color:var(--light);line-height:1.5;margin-top:8px;letter-spacing:-.02em}
+.empty{text-align:center;padding:38px 10px;color:var(--gray);font-size:13px;line-height:1.6}
+
+/* ---- 사라마라 ---- */
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0 2px}
+.vhead-l{font-size:12.5px;font-weight:700;color:var(--gray);display:flex;align-items:center;gap:5px}
+.vhead-l b{color:var(--ink);font-weight:800}
+.strip{display:flex;gap:6px;overflow-x:auto;margin:8px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.pchip{flex:0 0 auto;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;color:#4A5058;background:var(--soft);border-radius:999px;padding:7px 11px;border:1px solid transparent}
+.pchip.on{background:var(--green-soft);border-color:var(--green-line);color:var(--green-d);font-weight:800}
+
+.detail{padding-top:10px}
+.prod{height:210px;border-radius:18px;background:#F5F3F0;overflow:hidden;position:relative}
+.prod img{width:100%;height:100%;object-fit:cover;object-position:50% 46%}
+.prod .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.35}
+.pname{margin-top:14px;font-size:18px;font-weight:800;line-height:1.3;letter-spacing:-.04em;word-break:keep-all}
+.prow{display:flex;align-items:baseline;gap:7px;margin-top:5px;flex-wrap:wrap}
+.price{font-size:22px;font-weight:800;letter-spacing:-.04em}
+.price s{font-size:12px;font-weight:600;color:#B0B5BC;margin-left:2px;text-decoration-color:#C9CDD3}
+.ship{font-size:11.5px;color:var(--gray);font-weight:600;border-left:1px solid #E3E5E9;padding-left:8px}
+.plink{display:inline-flex;align-items:center;gap:3px;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--green);text-decoration:none}
+.chips{display:flex;gap:5px;margin-top:11px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:650;color:#3D434B;background:#F4F5F7;border-radius:7px;padding:6px 8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.plus{background:var(--green-soft);color:var(--green-d)}
+.chip.minus{background:#F6F4F4;color:#6B5B5B}
+.chip b{font-weight:800;margin-right:3px}
+.verdict{margin-top:12px;font-size:12.5px;line-height:1.45;color:var(--mid);display:flex;gap:7px}
+.verdict .k{color:var(--ink);font-weight:800;flex:0 0 auto}
+.votecard{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.vote-top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--gray)}
+.vote-top .dot{color:var(--green);font-size:13px;vertical-align:-1px}
+.gauge{margin-top:8px;height:7px;border-radius:999px;background:#EDEFF2;overflow:hidden;display:flex}
+.gauge .y{background:var(--green);transition:width .25s}
+.gauge .n{background:#D5D8DE;flex:1;transition:width .25s}
+.btns{display:flex;gap:8px;margin-top:10px}
+.bt{flex:1;min-width:0;border-radius:16px;padding:12px 13px 11px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid transparent;text-align:left}
+.bt .lb{font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px}
+.bt .pc{font-size:28px;font-weight:800;letter-spacing:-.05em;line-height:1.1;margin-top:1px}
+.bt .vc{font-size:10.5px;font-weight:700;color:var(--light);letter-spacing:0}
+.bt.y{background:var(--green-soft);border-color:var(--green-line)}
+.bt.y .lb,.bt.y .pc{color:var(--green-d)}
+.bt.n{background:#F5F6F8;border-color:#E7E9ED}
+.bt.n .lb,.bt.n .pc{color:#2B3037}
+.bt.mine{box-shadow:0 0 0 2px rgba(15,122,77,.35) inset}
+.bt.n.mine{box-shadow:0 0 0 2px rgba(43,48,55,.25) inset}
+.bt:active{transform:scale(.99)}
+.hint{margin-top:8px;font-size:10.5px;color:var(--light);text-align:center;letter-spacing:-.02em}
+.cm{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+.cm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.cm-head .t{font-size:13px;font-weight:800;letter-spacing:-.03em}
+.cm-head .t i{font-style:normal;color:var(--green);margin-left:3px}
+.cmitem{display:flex;gap:9px;padding:9px 0;align-items:flex-start}
+.cmitem+.cmitem{border-top:1px solid #F5F6F8}
+.av{width:26px;height:26px;border-radius:50%;flex:0 0 26px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#fff}
+.cbody{flex:1;min-width:0}
+.cwho{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--light);font-weight:600;flex-wrap:wrap}
+.cwho b{color:#3D434B;font-weight:800}
+.cwho .side{font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;letter-spacing:0}
+.cwho .side.y{background:var(--green-soft);color:var(--green-d)}
+.cwho .side.n{background:#F2F3F5;color:#4A5058}
+.ctext{font-size:13px;color:#23272E;line-height:1.45;margin-top:2px;word-break:break-word}
+.cmempty{font-size:12px;color:var(--light);padding:10px 0 4px;line-height:1.5}
+.pdel{margin-top:12px;text-align:center}
+.pdel button{font-size:11px;font-weight:700;color:#C0C4CB;padding:6px}
+
+/* 하단 바 */
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;gap:7px;align-items:center}
+.bar[hidden]{display:none}
+.bar .nick{width:74px;flex:0 0 74px;height:42px;border-radius:11px;border:1px solid #E6E8EC;background:#fff;padding:0 9px;font-size:13px}
+.bar .reason{flex:1;min-width:0;height:42px;border-radius:11px;border:1px solid #E6E8EC;background:var(--soft);padding:0 12px;font-size:13px}
+.bar .send{height:42px;padding:0 14px;border-radius:11px;background:var(--green);color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
+.kbtn{flex:1;height:48px;border-radius:13px;background:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:800;color:#fff}
+.kdot{width:20px;height:20px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;flex:0 0 20px}
+
+/* ---- 캠핑 ---- */
+.camphead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 0 2px}
+.camphead .d{font-size:21px;font-weight:800;letter-spacing:-.045em;line-height:1.15;word-break:keep-all}
+.camphead .d i{font-style:normal;color:#C2C6CD;font-weight:700;margin:0 3px}
+.camphead .s{font-size:11.5px;color:var(--gray);font-weight:700;margin-top:5px}
+.camphead .p{font-size:12px;color:var(--mid);font-weight:650;margin-top:3px}
+.dday{font-size:11px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:7px;padding:6px 9px;white-space:nowrap;letter-spacing:0}
+.dday.done{color:#8A9099;background:#F2F3F5}
+.sch{display:flex}
+.sch .b{flex:1;min-width:0}
+.sch .b+.b{border-left:1px solid #F0F1F4;padding-left:13px;margin-left:13px}
+.sch .l{font-size:10.5px;color:var(--light);font-weight:800;margin-bottom:4px}
+.sch .v{font-size:14px;font-weight:800;letter-spacing:-.03em}
+.sch .v span{font-size:11.5px;font-weight:650;color:#6F747C;margin-left:4px}
+.sch .n{font-size:11px;color:var(--gray);margin-top:5px;font-weight:600;line-height:1.35;word-break:break-word}
+.sites{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.site{border:1px solid #E9EBEE;border-radius:13px;padding:10px 11px 11px;background:var(--soft2);text-align:left;min-width:0;position:relative}
+.site:active{background:#F3F5F6}
+.site .no{font-size:16px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.site .area{font-size:10px;font-weight:700;color:var(--gray);letter-spacing:-.02em}
+.site .tags{display:flex;gap:3px;margin-top:7px;flex-wrap:wrap}
+.site .tag{font-size:9.5px;font-weight:700;color:#4A5058;background:#F0F2F4;border-radius:5px;padding:3px 5px;letter-spacing:-.02em}
+.site .idx{position:absolute;right:8px;top:8px;font-size:9px;font-weight:800;color:#C7CBD1;letter-spacing:0}
+.addsite{margin-top:8px;width:100%;height:42px;border:1px dashed #D6DADF;border-radius:12px;font-size:12px;font-weight:800;color:var(--green);background:#fff}
+.addsite:disabled{color:var(--light);border-color:#EDEFF2;background:var(--soft2)}
+.mrow{display:flex;align-items:flex-start;gap:9px;padding:8px 0;width:100%;text-align:left}
+.mrow+.mrow{border-top:1px solid #F5F6F8}
+.mrow .k{font-size:10px;font-weight:800;color:var(--gray);width:30px;flex:0 0 30px;letter-spacing:0;padding-top:2px}
+.mrow .v{font-size:13px;font-weight:700;color:#161A1F;letter-spacing:-.03em;flex:1;min-width:0;line-height:1.4;word-break:break-word}
+.mrow .v em{font-style:normal;color:var(--light);font-weight:600;font-size:11px;margin-left:4px}
+.mrow .x{font-size:12px;color:#C7CBD1;padding:0 2px 0 6px;flex:0 0 auto}
+.chk{display:flex;align-items:center;gap:9px;padding:6px 0}
+.chk .box{width:19px;height:19px;border-radius:5px;border:1.5px solid #DCE0E5;flex:0 0 19px;display:flex;align-items:center;justify-content:center;background:#fff;padding:0}
+.chk .box.on{background:var(--green);border-color:var(--green)}
+.chk .tx{font-size:13px;font-weight:650;letter-spacing:-.03em;color:#161A1F;flex:1;min-width:0;line-height:1.35;word-break:break-word;text-align:left}
+.chk .tx.done{color:var(--light);text-decoration:line-through;text-decoration-color:#C9CDD3}
+.chk .who{font-size:9.5px;color:var(--light);font-weight:700;background:#F3F5F6;border-radius:5px;padding:2px 5px;white-space:nowrap;flex:0 0 auto}
+.chk .x{font-size:12px;color:#C7CBD1;padding:0 2px;flex:0 0 auto}
+.addrow{display:flex;gap:6px;margin-top:9px;align-items:center;flex-wrap:wrap}
+.addrow input{flex:1;min-width:130px;height:40px;border-radius:10px;border:1px solid #E6E8EC;background:var(--soft);padding:0 11px;font-size:13px}
+.seg{display:flex;border:1px solid #E6E8EC;border-radius:10px;overflow:hidden;height:40px}
+.seg button{font-size:11.5px;font-weight:700;padding:0 9px;color:var(--gray);background:#fff}
+.seg button.on{background:var(--green-soft);color:var(--green-d);font-weight:800}
+.addrow .addbtn{height:40px;padding:0 13px;border-radius:10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800}
+.vote-btn{margin-top:11px;width:100%;height:44px;border:1px solid var(--green-line);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--green);background:var(--green-soft)}
+.vote-btn:active{background:#E6F2EC}
+
+/* ---- 새 투표 폼 ---- */
+.nhead{display:flex;align-items:center;gap:10px;padding:14px 0 4px}
+.nhead .back{font-size:12.5px;font-weight:700;color:var(--gray);padding:4px 0}
+.nhead b{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.np{padding-bottom:110px}
+.fld{margin-top:13px}
+.fld>label,.fld>.lb{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--gray);margin-bottom:6px;letter-spacing:0}
+.fld label em{font-style:normal;font-weight:700;color:var(--light);font-size:10.5px}
+.fld input,.fld textarea,.fld select{width:100%;height:46px;border-radius:11px;border:1px solid #E6E8EC;background:#fff;padding:0 12px;font-size:15px;min-width:0}
+.fld textarea{height:auto;min-height:80px;padding:11px 12px;line-height:1.45;resize:vertical}
+.fld input+input{margin-top:6px}
+.fld input::placeholder,.fld textarea::placeholder{color:#B7BCC3;font-size:13.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 .fld{margin-top:13px}
+.imgrow{display:flex;gap:10px;align-items:center}
+.thumb{width:84px;height:84px;flex:0 0 84px;border-radius:13px;background:#F5F3F0;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.imgbtns{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.imgbtns .btn.small{width:auto;padding:0 12px;background:var(--soft);border:0;font-weight:800;color:#3D434B;height:36px;justify-content:center}
+.imgbtns .thin{width:100%;height:36px;border-radius:9px;border:1px solid #E6E8EC;padding:0 10px;font-size:12.5px}
+.btn.ai{margin-top:16px;width:100%;height:48px;background:linear-gradient(100deg,#0F7A4D,#0B5E3B);color:#fff;font-size:14px}
+.btn.ai[disabled]{opacity:.6}
+
+/* ---- 시트 ---- */
+.shost{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.sback{position:absolute;inset:0;background:rgba(16,17,20,.42);opacity:0;transition:opacity .18s}
+.shost.in .sback{opacity:1}
+.sheet{position:relative;width:100%;max-width:480px;max-height:88vh;background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(14px);opacity:0;transition:transform .2s,opacity .18s}
+.shost.in .sheet{transform:translateY(0);opacity:1}
+.sgrab{width:38px;height:4px;border-radius:2px;background:#E1E4E8;margin:9px auto 2px}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 8px;gap:10px}
+.shead h2{font-size:16px;font-weight:800;letter-spacing:-.03em}
+.sx{font-size:15px;color:var(--gray);padding:6px 4px}
+.sbody{padding:2px 18px 14px;overflow:auto;-webkit-overflow-scrolling:touch}
+.sfoot{display:flex;gap:8px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+.sfoot .btn{flex:1}
+.confirm-t{font-size:14px;line-height:1.5;color:#23272E;padding:6px 0 12px}
+.acc{border:1px solid var(--line);border-radius:13px;padding:0 13px;margin-bottom:9px;background:#fff}
+.acc>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:800;padding:13px 0;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:after{content:'+';color:var(--light);font-weight:800;font-size:15px}
+.acc[open]>summary:after{content:'–'}
+.acc .inner{padding-bottom:13px}
+.acc .inner input{width:100%;height:44px;border-radius:10px;border:1px solid #E6E8EC;padding:0 11px;font-size:14px;margin-bottom:7px}
+.acc .inner textarea{width:100%;border-radius:10px;border:1px solid #E6E8EC;padding:9px 10px;font-size:11.5px;line-height:1.45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft2)}
+.state{font-size:11.5px;font-weight:700;color:var(--gray);margin:2px 0 9px;line-height:1.45}
+.state.ok{color:var(--green)}
+.state.err{color:#C0392B}
+.setrow{display:flex;gap:7px;margin-bottom:8px}
+.setrow .btn{flex:1;height:40px;font-size:12.5px;border-radius:10px}
+.saved{font-size:10.5px;font-weight:800;color:var(--green);margin-left:6px;opacity:0;transition:opacity .2s}
+.saved.on{opacity:1}
+
+/* 선택 시트 */
+.pick{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #F5F6F8;width:100%;text-align:left}
+.pick .box{width:19px;height:19px;border-radius:5px;border:1.5px solid #DCE0E5;flex:0 0 19px;display:flex;align-items:center;justify-content:center;background:#fff}
+.pick .box.on{background:var(--green);border-color:var(--green)}
+.pick .tx{font-size:13px;font-weight:650;flex:1;min-width:0;line-height:1.35}
+
+/* 토스트 */
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);z-index:200;background:rgba(16,17,20,.92);color:#fff;font-size:12.5px;font-weight:700;padding:11px 15px;border-radius:11px;max-width:330px;text-align:center;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;letter-spacing:-.02em}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 가로 스크롤 방지용 */
+.app,main,.sec,.sheet,.bar{min-width:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="topbar">
+      <div class="brand"><div class="brand-mark"></div><div class="brand-name">사라마라</div></div>
+      <div class="top-actions">
+        <button class="share-pill" id="btnShare" type="button">💬 카톡 공유</button>
+        <button class="icon-btn" id="btnSettings" type="button">⚙️ 설정</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" type="button" data-tab="vote">🛍️ 사라마라</button>
+      <button class="tab" type="button" data-tab="camp">🏕️ 캠핑 플래너</button>
+    </nav>
+  </div>
+
+  <main id="voteView"></main>
+  <main id="campView" hidden></main>
+</div>
+
+<div class="bar" id="voteBar" hidden></div>
+<div class="bar" id="campBar" hidden>
+  <button class="kbtn" id="btnShareCamp" type="button"><span class="kdot">💬</span>카톡으로 일정 공유하기</button>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   사라마라 + 캠핑 플래너 — 단일 파일 정적 앱
+   저장: localStorage 기본, Supabase 연결 시 기기 간 공유
+   ============================================================ */
+(function(){
+'use strict';
+
+/* ---------- 0. 도구 ---------- */
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function uid(p){ return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function nowISO(){ return new Date().toISOString(); }
+function num(v){ v=String(v==null?'':v).replace(/[^\d]/g,''); return v?parseInt(v,10):null; }
+function fmtWon(n){ n=Number(n); return n?n.toLocaleString('ko-KR')+'원':''; }
+function pad2(n){ return (n<10?'0':'')+n; }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseISO(s){ if(!s) return null; var p=String(s).slice(0,10).split('-'); if(p.length<3) return null; return new Date(+p[0],+p[1]-1,+p[2]); }
+function dayDiff(a,b){ var A=parseISO(a),B=parseISO(b); if(!A||!B) return null; return Math.round((A-B)/86400000); }
+function fmtMD(s){ var p=String(s||'').slice(5,10).split('-'); return p.length===2?(+p[0])+'.'+(+p[1]):''; }
+var WD=['일','월','화','수','목','금','토'];
+function fmtWD(s){ var d=parseISO(s); return d?WD[d.getDay()]:''; }
+function ago(iso){ var t=Date.parse(iso||''); if(!t) return ''; var s=Math.max(0,(Date.now()-t)/1000); if(s<60) return '방금'; if(s<3600) return Math.floor(s/60)+'분 전'; if(s<86400) return Math.floor(s/3600)+'시간 전'; return Math.floor(s/86400)+'일 전'; }
+function trunc(s,n){ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; }
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2300); }
+
+/* ---------- 1. 저장 ---------- */
+var LS={polls:'saramara.polls.v1', plan:'saramara.plan.v1', cfg:'saramara.cfg.v1', token:'saramara.token.v1', tab:'saramara.tab.v1'};
+function lsGet(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ toast('이 기기 저장 공간이 부족해요'); } }
+
+var state={
+  polls:[], plan:null, cfg:{sbUrl:'',sbKey:'',gemini:'',kakao:''},
+  token:'', tab:'vote', currentPollId:null, voteMode:'detail',
+  npImage:'', itemTag:'장보기', draftItem:'',
+  pulling:false, syncOk:false, syncErr:'', lastPollPull:0, syncWarned:false,
+  sig:'', picked:{}
+};
+
+function loadLocal(){
+  state.token = localStorage.getItem(LS.token) || (function(){ var t=uid('v'); try{ localStorage.setItem(LS.token,t); }catch(e){} return t; })();
+  state.cfg = Object.assign({sbUrl:'',sbKey:'',gemini:'',kakao:''}, lsGet(LS.cfg,{}));
+  state.polls = lsGet(LS.polls,null) || [];
+  state.plan = lsGet(LS.plan,null);
+  state.tab = lsGet(LS.tab,'vote');
+}
+function savePolls(){ lsSet(LS.polls,state.polls); }
+function savePlan(){ lsSet(LS.plan,state.plan); }
+function saveCfg(){ lsSet(LS.cfg,state.cfg); }
+
+/* ---------- 2. 데모 데이터 ---------- */
+function isoPlus(n){ var d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function seed(){
+  if(!state.polls.length){
+    state.polls=[{
+      id:'demo-headphone', demo:true, name:'무선 노캔 헤드폰', price:719000, list:899000, ship:'무료배송',
+      link:'', image:'assets/demo-product.jpg',
+      pros:['노캔·음질 최상','30시간 재생'], cons:['385g 무게','리셀 반값'],
+      verdict:'소리값은 확실히 한다. 다만 오래 쓰면 목이 먼저 아프다.',
+      createdAt:new Date(Date.now()-1000*60*12).toISOString(), updatedAt:new Date(Date.now()-1000*60*12).toISOString(),
+      votes:{
+        'demo-1':{choice:'sara',nick:'지*',reason:'지하철 노캔은 못 참지. 3년 쓴다 생각하면 싸다',at:new Date(Date.now()-1000*60*2).toISOString()},
+        'demo-2':{choice:'mara',nick:'민*',reason:'385g은 진짜임. 두 시간 쓰면 목 나감 ㅋㅋ',at:new Date(Date.now()-1000*60*5).toISOString()},
+        'demo-3':{choice:'mara',nick:'서*',reason:'이 가격이면 다른 브랜드 사는 게 낫지',at:new Date(Date.now()-1000*60*9).toISOString()},
+        'demo-4':{choice:'sara',nick:'',reason:'',at:new Date(Date.now()-1000*60*11).toISOString()}
+      }
+    }];
+    savePolls();
+  }
+  if(!state.plan){
+    state.plan={
+      id:'demo-camp', demo:true, title:'겨울 바다 캠핑',
+      campground:'가평 별빛 오토캠핑장', start:isoPlus(9), end:isoPlus(11),
+      checkin:'15:00', checkout:'11:00', tent:'텐트 2동 · 4명',
+      sites:[{id:'s1', no:'A-07', area:'A구역 · 데크', tags:['물가 앞','그늘 있음','전기 O','화장실 2분']}],
+      meals:[
+        {id:'m1', type:'저녁', menu:'삼겹살 1.2kg · 된장찌개', note:'첫째 날'},
+        {id:'m2', type:'아침', menu:'토스트 · 계란후라이 · 커피', note:'둘째 날'},
+        {id:'m3', type:'간식', menu:'마시멜로 · 감자 · 맥주 4캔', note:''}
+      ],
+      items:[
+        {id:'i1', text:'숯 2봉 · 착화제', tag:'장보기', done:true},
+        {id:'i2', text:'삼겹살 1.2kg · 된장', tag:'장보기', done:true},
+        {id:'i3', text:'릴선 10m · 멀티탭', tag:'준비물', done:true},
+        {id:'i4', text:'랜턴 · 손전등', tag:'준비물', done:false},
+        {id:'i5', text:'돗자리 · 캠핑 의자 2', tag:'준비물', done:false},
+        {id:'i6', text:'아이스박스 · 얼음', tag:'장보기', done:false}
+      ],
+      updatedAt:new Date().toISOString()
+    };
+    savePlan();
+  }
+}
+
+/* ---------- 3. Supabase ---------- */
+var SB_TIMEOUT=9000;
+function sbReady(){ return !!(state.cfg.sbUrl && state.cfg.sbKey); }
+function sbUrlBase(){ return String(state.cfg.sbUrl).replace(/\/+$/,''); }
+function sbReq(path,opts){
+  opts=opts||{};
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ ctrl.abort(); },SB_TIMEOUT):null;
+  var headers={'apikey':state.cfg.sbKey,'Authorization':'Bearer '+state.cfg.sbKey,'Content-Type':'application/json'};
+  if(opts.headers) Object.keys(opts.headers).forEach(function(k){ headers[k]=opts.headers[k]; });
+  return fetch(sbUrlBase()+'/rest/v1/'+path,{
+    method:opts.method||'GET', headers:headers,
+    body:opts.body?JSON.stringify(opts.body):undefined,
+    cache:'no-store', signal:ctrl?ctrl.signal:undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok) return res.text().then(function(t){ var e=new Error('HTTP '+res.status+(t?' · '+t.slice(0,140):'')); e.status=res.status; throw e; });
+    if(res.status===204) return null;
+    return res.text().then(function(t){ return t?JSON.parse(t):null; });
+  },function(err){ if(timer) clearTimeout(timer); throw err; });
+}
+function pollRow(p){
+  return {id:p.id, product_name:p.name||'', price:p.price||null, list_price:p.list||null, ship_memo:p.ship||null,
+    link:p.link||null, image_url:p.image||null, pros:p.pros||[], cons:p.cons||[], verdict:p.verdict||null,
+    author_token:p.authorToken||null, created_at:p.createdAt||nowISO(), updated_at:p.updatedAt||nowISO()};
+}
+function pollFromRow(r){
+  return {id:r.id, name:r.product_name||'', price:r.price, list:r.list_price, ship:r.ship_memo||'', link:r.link||'',
+    image:r.image_url||'', pros:r.pros||[], cons:r.cons||[], verdict:r.verdict||'',
+    authorToken:r.author_token||'', createdAt:r.created_at, updatedAt:r.updated_at, votes:{}};
+}
+function pushPoll(p){
+  if(!sbReady()||p.demo) return Promise.resolve();
+  return sbReq('saramara_polls?on_conflict=id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:[pollRow(p)]})
+    .then(function(){ p._dirty=false; p._synced=true; })
+    .catch(function(){ p._dirty=true; toast('공유 저장소에 저장하지 못했어요 · 이 기기에는 저장됨'); });
+}
+function pushVote(p){
+  if(!sbReady()||p.demo) return Promise.resolve();
+  var v=p.votes[state.token];
+  if(!v||(!v.choice&&!v.reason&&!v.nick)){
+    return sbReq('saramara_votes?poll_id=eq.'+encodeURIComponent(p.id)+'&voter_token=eq.'+encodeURIComponent(state.token),{method:'DELETE',headers:{'Prefer':'return=minimal'}}).catch(function(){});
+  }
+  return sbReq('saramara_votes?on_conflict=poll_id,voter_token',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:[{poll_id:p.id,voter_token:state.token,choice:v.choice||null,nickname:v.nick||null,reason:v.reason||null,created_at:v.at||nowISO(),updated_at:nowISO()}]})
+    .then(function(){ p._voteDirty=false; })
+    .catch(function(){ p._voteDirty=true; });
+}
+function pushPlan(){
+  var p=state.plan; if(!p||!sbReady()||p.demo) return Promise.resolve();
+  return sbReq('camping_plans?on_conflict=id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:[{id:p.id,title:p.title||'',campground:p.campground||'',start_date:p.start||null,end_date:p.end||null,
+      checkin_time:p.checkin||'',checkout_time:p.checkout||'',tent_memo:p.tent||'',
+      sites:p.sites||[],meals:p.meals||[],checklist:p.items||[],updated_at:nowISO()}]})
+    .then(function(){ p._dirty=false; p._synced=true; })
+    .catch(function(){ p._dirty=true; });
+}
+function applyPolls(meta){
+  var byId={};
+  state.polls.forEach(function(p){ byId[p.id]=p; });
+  var metaIds={};
+  meta.forEach(function(r){
+    metaIds[r.id]=1;
+    var local=byId[r.id];
+    if(local && local._dirty && String(local.updatedAt||'')>String(r.updated_at||'')) return;
+    var p=pollFromRow(r);
+    if(local){ p.image=local.image; p.votes=local.votes; p._imgLoaded=local._imgLoaded; }
+    else { p._imgLoaded=!!p.image; }
+    byId[r.id]=p;
+  });
+  Object.keys(byId).forEach(function(id){
+    var p=byId[id];
+    if(p.demo){ if(meta.length) { delete byId[id]; return; } }
+    else if(!metaIds[id] && p._synced && !p._dirty){ delete byId[id]; }
+  });
+  state.polls=Object.keys(byId).map(function(k){ return byId[k]; })
+    .sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+}
+function applyVotes(rows){
+  var map={};
+  rows.forEach(function(v){ (map[v.poll_id]=map[v.poll_id]||{})[v.voter_token]={choice:v.choice,nick:v.nickname||'',reason:v.reason||'',at:v.updated_at||v.created_at}; });
+  state.polls.forEach(function(p){
+    if(p.demo||p._dirty) return;
+    var remote=map[p.id]||{};
+    var own=p.votes[state.token];
+    p.votes=remote;
+    if(own && (!remote[state.token] || String(own.at||'')>String(remote[state.token].at||''))) p.votes[state.token]=own;
+  });
+}
+function applyPlans(rows){
+  if(!rows.length) return;
+  var row = null;
+  var cur = state.plan && !state.plan.demo ? state.plan.id : null;
+  rows.forEach(function(r){ if(r.id===cur) row=r; });
+  if(!row) row=rows[0];
+  if(!row) return;
+  if(state.plan && state.plan._dirty && String(state.plan.updatedAt||'')>String(row.updated_at||'')) return;
+  if(state.plan && state.plan.id===row.id && state.plan._dirty) return;
+  state.plan={
+    id:row.id, title:row.title||'', campground:row.campground||'', start:row.start_date||'', end:row.end_date||'',
+    checkin:row.checkin_time||'', checkout:row.checkout_time||'', tent:row.tent_memo||'',
+    sites:row.sites||[], meals:row.meals||[], items:row.checklist||[],
+    updatedAt:row.updated_at, _synced:true
+  };
+  savePlan();
+}
+function ensureImages(){
+  var need=state.polls.filter(function(p){ return !p.demo && p._imgLoaded===false; });
+  if(!need.length) return Promise.resolve();
+  var ids=need.map(function(p){ return p.id; });
+  return sbReq('saramara_polls?id=in.('+ids.map(encodeURIComponent).join(',')+')&select=id,image_url')
+    .then(function(rows){
+      (rows||[]).forEach(function(r){ var p=state.polls.filter(function(x){ return x.id===r.id; })[0]; if(p){ p.image=r.image_url||''; p._imgLoaded=true; } });
+      need.forEach(function(p){ p._imgLoaded=true; });
+    }).catch(function(){});
+}
+function pull(force){
+  if(!sbReady()||state.pulling) return Promise.resolve();
+  state.pulling=true;
+  var now=Date.now();
+  var needPolls = force || !state.lastPollPull || (now-state.lastPollPull)>12000;
+  var p1 = needPolls
+    ? sbReq('saramara_polls?select=id,product_name,price,list_price,ship_memo,link,pros,cons,verdict,author_token,created_at,updated_at&order=created_at.desc&limit=60')
+    : Promise.resolve(null);
+  var p2 = sbReq('saramara_votes?select=poll_id,voter_token,choice,nickname,reason,updated_at&limit=3000');
+  var p3 = needPolls ? sbReq('camping_plans?select=*&limit=20') : Promise.resolve(null);
+  return Promise.all([p1,p2,p3]).then(function(res){
+    if(needPolls){ state.lastPollPull=now; applyPolls(res[0]||[]); applyPlans(res[2]||[]); }
+    applyVotes(res[1]||[]);
+    state.syncOk=true; state.syncErr='';
+    return ensureImages();
+  }).catch(function(e){
+    state.syncOk=false; state.syncErr=e.message||'연결 실패';
+    if(!state.syncWarned){ state.syncWarned=true; toast('공유 저장소에 연결하지 못했어요 · 이 기기에 저장 중'); }
+  }).then(function(){
+    state.pulling=false;
+    if(!state.currentPollId || !state.polls.some(function(p){ return p.id===state.currentPollId; })) state.currentPollId=(state.polls[0]||{}).id||null;
+    renderIfChanged();
+  });
+}
+function syncTick(){
+  if(!sbReady()||document.hidden) return;
+  pull(false);
+  state.polls.forEach(function(p){ if(p._voteDirty) pushVote(p); if(p._dirty) pushPoll(p); });
+  if(state.plan && state.plan._dirty) pushPlan();
+}
+
+/* ---------- 4. 렌더 ---------- */
+function currentPoll(){
+  var id=state.currentPollId;
+  return state.polls.filter(function(p){ return p.id===id; })[0] || state.polls[0] || null;
+}
+function voteCount(p){
+  var s=0,m=0,total=0;
+  Object.keys(p.votes||{}).forEach(function(k){ var v=p.votes[k]; if(v.choice==='sara') s++; else if(v.choice==='mara') m++; });
+  total=s+m;
+  return {sara:s, mara:m, total:total,
+    sp: total?Math.round(s/total*100):0, mp: total?Math.round((100-s/total*100))||(m?100-Math.round(s/total*100):0):0};
+}
+function comments(p){
+  return Object.keys(p.votes||{}).map(function(k){
+    var v=p.votes[k]; return {token:k, choice:v.choice||'', nick:v.nick||'', reason:v.reason||'', at:v.at||''};
+  }).filter(function(c){ return c.reason; }).sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); });
+}
+var AV=['#8E9BF5','#F0A97E','#7FC9AE','#E5A0C4','#9FB6D8','#C9B07E'];
+function avColor(seed){ var n=0; String(seed).split('').forEach(function(c){ n+=c.charCodeAt(0); }); return AV[n%AV.length]; }
+
+function render(){
+  $$('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab===state.tab); });
+  $('#voteView').hidden = state.tab!=='vote';
+  $('#campView').hidden = state.tab!=='camp';
+  $('#voteBar').hidden = state.tab!=='vote';
+  $('#campBar').hidden = state.tab!=='camp';
+  if(state.tab==='vote') renderVote(); else renderCamp();
+  state.sig=sig();
+}
+function sig(){
+  var s = state.polls.map(function(p){
+    return p.id+':'+(p.updatedAt||'')+':'+Object.keys(p.votes||{}).map(function(k){ var v=p.votes[k]; return k+v.choice+v.reason+v.nick; }).join(',');
+  }).join('|');
+  if(state.plan) s += '#'+state.plan.id+'|'+(state.plan.updatedAt||'')+'|'+JSON.stringify([state.plan.sites,state.plan.meals,state.plan.items,state.plan.title,state.plan.start,state.plan.end,state.plan.campground,state.plan.checkin,state.plan.checkout,state.plan.tent]);
+  return s+'@'+state.tab+'@'+state.currentPollId+'@'+state.voteMode;
+}
+function renderIfChanged(){
+  if(sig()===state.sig) return;
+  if(state.tab==='vote' && state.voteMode==='new') return; /* 폼 입력 중엔 건드리지 않음 */
+  var draft=state.draftItem;
+  if($('#itemText')) state.draftItem=$('#itemText').value;
+  render();
+  if(state.draftItem!==draft && $('#itemText')) $('#itemText').value=state.draftItem;
+}
+
+/* ---- 사라마라 ---- */
+function renderVote(){
+  var host=$('#voteView');
+  if(state.voteMode==='new'){ host.innerHTML=newPollHTML(); bindNewPoll(); renderVoteBar(); return; }
+  var polls=state.polls;
+  if(!polls.length){
+    host.innerHTML='<div class="empty">아직 투표가 없어요.<br>사고 싶은 물건 링크를 붙여 첫 투표를 만들어 보세요.<div style="margin-top:14px"><button class="mini pri" data-act="new">+ 새 투표 만들기</button></div></div>';
+    renderVoteBar(); return;
+  }
+  var p=currentPoll();
+  var head='<div class="vhead"><div class="vhead-l">'+(polls.length>1?('<b>'+polls.length+'</b>개 고민 중'):'지금 고민 중')+'</div><button class="mini pri" data-act="new" type="button">+ 새 투표</button></div>';
+  var strip='';
+  if(polls.length>1){
+    strip='<div class="strip">'+polls.map(function(x){
+      return '<button class="pchip'+(x.id===p.id?' on':'')+'" type="button" data-act="open-poll" data-id="'+esc(x.id)+'">'+esc(trunc(x.name||'이름 없음',18))+'</button>';
+    }).join('')+'</div>';
+  }
+  host.innerHTML=head+strip+'<div class="detail">'+pollHTML(p)+'</div>';
+  renderVoteBar();
+}
+function pollHTML(p){
+  var c=voteCount(p), list=comments(p), mine=(p.votes||{})[state.token];
+  var img = p.image ? '<img src="'+esc(p.image)+'" alt="'+esc(p.name||'상품 사진')+'" loading="lazy">' : '<div class="ph">🛍️</div>';
+  var chips='';
+  (p.pros||[]).forEach(function(t){ chips+='<div class="chip plus"><b>+</b>'+esc(t)+'</div>'; });
+  (p.cons||[]).forEach(function(t){ chips+='<div class="chip minus"><b>−</b>'+esc(t)+'</div>'; });
+  var priceRow='';
+  if(p.price||p.list||p.ship){
+    priceRow='<div class="prow">'+(p.price?'<div class="price">'+fmtWon(p.price)+(p.list?' <s>'+fmtWon(p.list)+'</s>':'')+'</div>':'')+(p.ship?'<div class="ship">'+esc(p.ship)+'</div>':'')+'</div>';
+  }
+  var link=p.link?'<a class="plink" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">상품 링크 열기 ↗</a>':'';
+  var cm = list.length ? list.map(function(x){
+    var name=x.nick?esc(x.nick):'익명';
+    var side = x.choice==='sara'?'<span class="side y">사라</span>':(x.choice==='mara'?'<span class="side n">마라</span>':'');
+    return '<div class="cmitem"><div class="av" style="background:'+avColor(x.token)+'">'+esc(name.slice(0,1))+'</div>'+
+      '<div class="cbody"><div class="cwho"><b>'+name+'</b>'+side+'<span>'+esc(ago(x.at))+'</span></div>'+
+      '<div class="ctext">'+esc(x.reason)+'</div></div></div>';
+  }).join('') : '<div class="cmempty">아직 한줄평이 없어요. 첫 번째로 남겨 보세요.</div>';
+  var pct = c.total? c.sp+'%' : '–';
+  var pct2 = c.total? (100-c.sp)+'%' : '–';
+  return '<div class="prod">'+img+'</div>'+
+    '<h2 class="pname">'+esc(p.name||'상품')+'</h2>'+priceRow+link+
+    (chips?'<div class="chips">'+chips+'</div>':'')+
+    (p.verdict?'<div class="verdict"><span class="k">AI 한 줄 판정</span><span>'+esc(p.verdict)+'</span></div>':'')+
+    '<div class="votecard">'+
+      '<div class="vote-top"><span><span class="dot">●</span> '+c.total+'명 참여 중</span><span>'+(sbReady()?'실시간 집계':'이 기기에서 집계')+'</span></div>'+
+      '<div class="gauge">'+(c.total?'<div class="y" style="width:'+((c.sara/Math.max(1,c.total))*100)+'%"></div><div class="n"></div>':'<div class="y" style="width:50%;background:#E4E7EA"></div><div class="n" style="background:#E4E7EA"></div>')+'</div>'+
+      '<div class="btns">'+
+        '<button class="bt y'+(mine&&mine.choice==='sara'?' mine':'')+'" type="button" data-act="vote" data-choice="sara"><span class="lb">👍 사라'+(mine&&mine.choice==='sara'?' · 내 선택':'')+'</span><span class="pc">'+pct+'</span><span class="vc">'+c.sara+'표</span></button>'+
+        '<button class="bt n'+(mine&&mine.choice==='mara'?' mine':'')+'" type="button" data-act="vote" data-choice="mara"><span class="lb">🙅 마라'+(mine&&mine.choice==='mara'?' · 내 선택':'')+'</span><span class="pc">'+pct2+'</span><span class="vc">'+c.mara+'표</span></button>'+
+      '</div>'+
+      '<div class="hint">로그인 없이 탭 한 번 · 같은 걸 다시 누르면 취소</div>'+
+    '</div>'+
+    '<div class="cm"><div class="cm-head"><div class="t">친구 한줄평<i>'+list.length+'</i></div></div>'+cm+'</div>'+
+    '<div class="pdel"><button type="button" data-act="del-poll" data-id="'+esc(p.id)+'">이 투표 삭제</button></div>';
+}
+function renderVoteBar(){
+  var bar=$('#voteBar');
+  if(state.tab!=='vote'||state.voteMode==='new'){
+    bar.innerHTML='<button class="btn ghost" style="flex:1" type="button" data-act="cancel-new">취소</button><button class="btn pri" style="flex:2" type="button" data-act="save-poll">투표 만들기</button>';
+    bar.hidden = state.tab!=='vote';
+    return;
+  }
+  var p=currentPoll();
+  var mine = p ? (p.votes||{})[state.token] : null;
+  bar.innerHTML='<input class="nick" id="cmNick" maxlength="12" placeholder="닉네임" value="'+esc((mine&&mine.nick)||'')+'">'+
+    '<input class="reason" id="cmText" maxlength="80" placeholder="한 줄 이유 남기기">'+
+    '<button class="send" type="button" data-act="comment">등록</button>';
+  bar.hidden = !p;
+}
+
+/* ---- 새 투표 폼 ---- */
+function newPollHTML(){
+  return '<div class="nhead"><button class="back" type="button" data-act="cancel-new">‹ 취소</button><b>새 투표 만들기</b></div>'+
+  '<form class="np" id="npForm" autocomplete="off" novalidate>'+
+    '<div class="fld"><label for="npName">상품명 <em>필수</em></label><input id="npName" maxlength="60" placeholder="예: 무선 노캔 헤드폰"></div>'+
+    '<div class="fld"><label for="npLink">상품 링크</label><input id="npLink" type="url" inputmode="url" placeholder="https://..." spellcheck="false"></div>'+
+    '<div class="fld"><div class="lb">사진</div><div class="imgrow">'+
+      '<div class="thumb" id="npThumb">🛍️</div>'+
+      '<div class="imgbtns"><label class="btn small" for="npFile">사진 선택</label><input id="npFile" type="file" accept="image/*" hidden>'+
+      '<input class="thin" id="npImgUrl" placeholder="또는 이미지 URL" spellcheck="false"></div>'+
+    '</div></div>'+
+    '<div class="grid2">'+
+      '<div class="fld"><label for="npPrice">가격</label><input id="npPrice" inputmode="numeric" placeholder="719000"></div>'+
+      '<div class="fld"><label for="npList">정가</label><input id="npList" inputmode="numeric" placeholder="899000"></div>'+
+    '</div>'+
+    '<div class="fld"><label for="npShip">배송 메모</label><input id="npShip" maxlength="40" placeholder="무료배송 · 내일 도착"></div>'+
+    '<div class="fld"><label for="npPro1">장점 <em>최대 2개</em></label><input id="npPro1" maxlength="30" placeholder="예: 노캔·음질 최상"><input id="npPro2" maxlength="30" placeholder="예: 30시간 재생"></div>'+
+    '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
+    '<div class="fld"><label for="npVerdict">AI 한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
+    '<button class="btn ai" type="button" id="npAi">✨ AI 장단점 분석</button>'+
+    '<p class="tinynote">⚙️ 설정에 Gemini API 키를 넣어 두면 사진·상품명으로 장단점과 판정을 채워 줘요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
+  '</form>';
+}
+function bindNewPoll(){
+  var file=$('#npFile');
+  if(file) file.onchange=function(){
+    var f=file.files&&file.files[0]; if(!f) return;
+    if(!/^image\//.test(f.type)){ toast('이미지 파일만 올릴 수 있어요'); return; }
+    toast('사진을 줄이는 중…');
+    compressImage(f).then(function(data){ state.npImage=data; paintThumb(data); toast('사진을 넣었어요'); })
+      .catch(function(){ toast('사진을 읽지 못했어요'); });
+  };
+  var url=$('#npImgUrl');
+  if(url) url.oninput=function(){ var v=url.value.trim(); if(v){ state.npImage=''; paintThumb(v); } };
+  var ai=$('#npAi');
+  if(ai) ai.onclick=aiAnalyze;
+  if(state.npImage) paintThumb(state.npImage);
+}
+function paintThumb(src){
+  var t=$('#npThumb'); if(!t) return;
+  if(!src){ t.innerHTML='🛍️'; return; }
+  t.innerHTML='<img src="'+esc(src)+'" alt="상품 사진 미리보기" onerror="this.replaceWith(document.createTextNode(\'🛍️\'))">';
+}
+function compressImage(file){
+  return new Promise(function(resolve,reject){
+    var img=new Image(), u=URL.createObjectURL(file);
+    img.onload=function(){
+      try{
+        var max=1000, sc=Math.min(1,max/Math.max(img.width,img.height));
+        var w=Math.max(1,Math.round(img.width*sc)), h=Math.max(1,Math.round(img.height*sc));
+        var c=document.createElement('canvas'); c.width=w; c.height=h;
+        var ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(u);
+        var q=0.8, out=c.toDataURL('image/jpeg',q);
+        while(out.length>240000 && q>0.45){ q-=0.1; out=c.toDataURL('image/jpeg',q); }
+        resolve(out);
+      }catch(e){ reject(e); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(u); reject(new Error('image')); };
+    img.src=u;
+  });
+}
+function saveNewPoll(){
+  var name=$('#npName')?$('#npName').value.trim():'';
+  if(!name){ toast('상품명을 적어 주세요'); if($('#npName')) $('#npName').focus(); return; }
+  var img = state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
+  var p={
+    id:uid('p'), name:name, link:$('#npLink')?$('#npLink').value.trim():'',
+    price:num($('#npPrice')?$('#npPrice').value:''), list:num($('#npList')?$('#npList').value:''),
+    ship:$('#npShip')?$('#npShip').value.trim():'', image:img,
+    pros:[$('#npPro1').value.trim(),$('#npPro2').value.trim()].filter(Boolean),
+    cons:[$('#npCon1').value.trim(),$('#npCon2').value.trim()].filter(Boolean),
+    verdict:$('#npVerdict')?$('#npVerdict').value.trim():'',
+    votes:{}, authorToken:state.token, createdAt:nowISO(), updatedAt:nowISO(), _dirty:true, _imgLoaded:true
+  };
+  state.polls.unshift(p); savePolls();
+  state.currentPollId=p.id; state.voteMode='detail'; state.npImage='';
+  setUrl('poll',p.id); render(); pushPoll(p);
+  toast('투표를 만들었어요 · 위 공유 버튼으로 링크를 보내세요');
+}
+
+/* ---- AI 분석 ---- */
+function aiAnalyze(){
+  var btn=$('#npAi');
+  var key=(state.cfg.gemini||'').trim();
+  if(!key){
+    openSettings();
+    toast('설정에서 Gemini API 키를 먼저 넣어 주세요');
+    return;
+  }
+  var name=$('#npName')?$('#npName').value.trim():'';
+  var link=$('#npLink')?$('#npLink').value.trim():'';
+  if(!name && !link){ toast('상품명이나 링크를 먼저 적어 주세요'); return; }
+  var price=num($('#npPrice').value), list=num($('#npList').value);
+  var img=state.npImage || ($('#npImgUrl')?$('#npImgUrl').value.trim():'');
+  var prompt='너는 친구들이 "살까 말까" 투표를 할 때 쓰는 냉정한 쇼핑 판정 도우미다.\n'+
+    '아래 상품을 보고 장점 2개, 단점 2개, 한 줄 판정을 만들어라.\n'+
+    '- 광고 문구·과장 금지, 실제로 문제가 될 점을 솔직하게\n'+
+    '- 장점/단점은 각각 18자 이내 한국어 한 구절\n'+
+    '- 한 줄 판정은 35자 이내, 말투는 친구가 옆에서 말해주듯\n'+
+    '- 사진이나 정보가 부족하면 일반적인 그 가격대·카테고리 기준으로 판단\n\n'+
+    '상품명: '+(name||'(없음)')+'\n가격: '+(price?price.toLocaleString('ko-KR')+'원':'모름')+(list?' (정가 '+(list?list.toLocaleString('ko-KR')+'원':'')+')':'')+'\n링크: '+(link||'(없음)')+'\n\n'+
+    'JSON만 출력: {"pros":["",""],"cons":["",""],"verdict":""}';
+  var parts=[{text:prompt}];
+  if(img){
+    if(/^data:image\//.test(img)){
+      var m=img.match(/^data:(image\/[a-z+]+);base64,(.*)$/);
+      if(m) parts.push({inline_data:{mime_type:m[1],data:m[2]}});
+    } else if(/^https:\/\//.test(img)){
+      parts.push({text:'상품 이미지 주소: '+img});
+    }
+  }
+  var label=btn.innerHTML;
+  btn.disabled=true; btn.innerHTML='✨ 분석 중…';
+  gemini(key,parts).then(function(out){
+    if(out.pros&&out.pros.length){ $('#npPro1').value=out.pros[0]||''; $('#npPro2').value=out.pros[1]||''; }
+    if(out.cons&&out.cons.length){ $('#npCon1').value=out.cons[0]||''; $('#npCon2').value=out.cons[1]||''; }
+    if(out.verdict) $('#npVerdict').value=out.verdict;
+    toast('AI가 채워 넣었어요 · 마음에 안 들면 고치세요');
+  }).catch(function(e){
+    toast(e&&e.userMsg ? e.userMsg : 'AI 분석에 실패했어요 · 잠시 뒤 다시');
+  }).then(function(){ btn.disabled=false; btn.innerHTML=label; });
+}
+function gemini(key,parts){
+  var models=['gemini-2.5-flash','gemini-2.0-flash'];
+  function tryModel(i){
+    if(i>=models.length) return Promise.reject(new Error('model'));
+    var url='https://generativelanguage.googleapis.com/v1beta/models/'+models[i]+':generateContent?key='+encodeURIComponent(key);
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:{temperature:0.5,responseMimeType:'application/json'}})
+    }).then(function(res){
+      if(res.status===404) return tryModel(i+1);
+      if(!res.ok){
+        return res.text().then(function(t){
+          var e=new Error('HTTP '+res.status);
+          if(res.status===400||res.status===403) e.userMsg='API 키가 올바르지 않아요 · ⚙️ 설정에서 확인해 주세요';
+          else if(res.status===429) e.userMsg='AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시';
+          else e.userMsg='AI 분석에 실패했어요 ('+res.status+')';
+          throw e;
+        });
+      }
+      return res.json().then(function(data){
+        var txt=(((data.candidates||[])[0]||{}).content||{}).parts||[];
+        var s=txt.map(function(p){ return p.text||''; }).join('');
+        var parsed=parseAI(s);
+        if(!parsed) throw Object.assign(new Error('parse'),{userMsg:'AI 응답을 읽지 못했어요 · 다시 시도해 주세요'});
+        return parsed;
+      });
+    },function(){
+      var e=new Error('network'); e.userMsg='인터넷 연결을 확인해 주세요'; throw e;
+    });
+  }
+  return tryModel(0);
+}
+function parseAI(s){
+  if(!s) return null;
+  s=String(s).replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  var a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a<0||b<=a) return null;
+  try{
+    var o=JSON.parse(s.slice(a,b+1));
+    return {pros:(o.pros||[]).map(String).slice(0,2), cons:(o.cons||[]).map(String).slice(0,2), verdict:String(o.verdict||'')};
+  }catch(e){ return null; }
+}
+
+/* ---- 투표/한줄평 ---- */
+function doVote(choice){
+  var p=currentPoll(); if(!p) return;
+  var v=p.votes[state.token];
+  if(v && v.choice===choice){ v.choice=null; }
+  else { v=p.votes[state.token]=v||{nick:'',reason:'',at:nowISO()}; v.choice=choice; v.at=nowISO(); }
+  if(!v.nick && !v.reason && !v.choice) delete p.votes[state.token];
+  p._voteDirty=true; p.updatedAt=nowISO();
+  savePolls(); renderVote(); pushVote(p);
+}
+function doComment(){
+  var p=currentPoll(); if(!p) return;
+  var nick=($('#cmNick')&&$('#cmNick').value.trim())||'';
+  var text=($('#cmText')&&$('#cmText').value.trim())||'';
+  if(!text){ toast('한 줄 이유를 적어 주세요'); if($('#cmText')) $('#cmText').focus(); return; }
+  var v=p.votes[state.token]||{choice:null,at:nowISO()};
+  v.nick=nick; v.reason=text; v.at=nowISO();
+  p.votes[state.token]=v; p._voteDirty=true; p.updatedAt=nowISO();
+  savePolls(); renderVote(); pushVote(p);
+  toast('한줄평을 남겼어요');
+}
+function delPoll(id){
+  var p=state.polls.filter(function(x){ return x.id===id; })[0]; if(!p) return;
+  askConfirm('“'+trunc(p.name,20)+'” 투표를 지울까요? 친구들이 남긴 표와 한줄평도 함께 사라져요.','삭제').then(function(ok){
+    if(!ok) return;
+    state.polls=state.polls.filter(function(x){ return x.id!==id; });
+    savePolls(); state.currentPollId=(state.polls[0]||{}).id||null;
+    if(sbReady()&&!p.demo){
+      sbReq('saramara_votes?poll_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}})
+        .then(function(){ return sbReq('saramara_polls?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}}); })
+        .catch(function(){ toast('공유 저장소에서는 지우지 못했어요'); });
+    }
+    setUrl(null); render(); toast('투표를 지웠어요');
+  });
+}
+
+/* ---- 캠핑 ---- */
+function renderCamp(){
+  var plan=state.plan||{};
+  var dday=calcDday(plan), nights=dayDiff(plan.end,plan.start);
+  var sites=plan.sites||[], meals=plan.meals||[], items=plan.items||[];
+  var done=items.filter(function(i){ return i.done; }).length;
+  var siteCards = sites.length ? '<div class="sites">'+sites.map(function(s,i){
+    return '<button class="site" type="button" data-act="edit-site" data-id="'+esc(s.id)+'"><span class="idx">'+(i+1)+'</span>'+
+      '<span class="no">'+esc(s.no||'자리')+(s.area?'<span class="area">'+esc(s.area)+'</span>':'')+'</span>'+
+      '<span class="tags">'+(s.tags||[]).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join('')+'</span></button>';
+  }).join('')+'</div>' : '<div class="cmempty">사이트 자리를 추가해 두면 한눈에 보여요.</div>';
+  var mealRows = meals.length ? meals.map(function(m){
+    return '<button class="mrow" type="button" data-act="edit-meal" data-id="'+esc(m.id)+'"><span class="k">'+esc(m.type||'기타')+'</span>'+
+      '<span class="v">'+esc(m.menu||'')+(m.note?' <em>'+esc(m.note)+'</em>':'')+'</span>'+
+      '<span class="x" data-act="del-meal" data-id="'+esc(m.id)+'">✕</span></button>';
+  }).join('') : '<div class="cmempty">먹을 메뉴를 적어 두세요.</div>';
+  var itemRows = items.length ? items.map(function(it){
+    return '<div class="chk"><button class="box'+(it.done?' on':'')+'" type="button" data-act="toggle-item" data-id="'+esc(it.id)+'" aria-label="체크">'+
+      (it.done?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.2l2.2 2.2 4.6-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+'</button>'+
+      '<button class="tx'+(it.done?' done':'')+'" style="background:none;border:0;padding:0" type="button" data-act="toggle-item" data-id="'+esc(it.id)+'">'+esc(it.text)+'</button>'+
+      '<span class="who">'+esc(it.tag||'준비물')+'</span>'+
+      '<button class="x" type="button" data-act="del-item" data-id="'+esc(it.id)+'">✕</button></div>';
+  }).join('') : '<div class="cmempty">장보기·준비물을 추가해 보세요.</div>';
+  var addrows='<div class="addrow"><input id="itemText" maxlength="40" placeholder="뭐 살지 · 준비물 추가" value="'+esc(state.draftItem)+'">'+
+    '<div class="seg" id="itemTag"><button type="button" data-tag="장보기" class="'+(state.itemTag==='장보기'?'on':'')+'">장보기</button><button type="button" data-tag="준비물" class="'+(state.itemTag==='준비물'?'on':'')+'">준비물</button></div>'+
+    '<button class="addbtn" type="button" data-act="add-item">추가</button></div>';
+
+  $('#campView').innerHTML =
+    '<div class="camphead"><div><h1 class="d">'+dateRangeText(plan)+'</h1>'+
+      '<div class="s">'+esc(plan.campground||'캠핑장을 적어 두세요')+(nights?(' · '+nights+'박 '+(nights+1)+'일'):'')+'</div>'+
+      (plan.title?'<div class="p">'+esc(plan.title)+'</div>':'')+
+    '</div><div class="dday'+(dday.done?' done':'')+'">'+esc(dday.label)+'</div></div>'+
+
+    '<section class="sec"><div class="sec-h"><div class="sec-t">일정</div><button class="sec-a" type="button" data-act="edit-plan">수정</button></div>'+
+      '<div class="sch"><div class="b"><div class="l">체크인</div><div class="v">'+esc(fmtMD(plan.start)||'—')+' '+esc(fmtWD(plan.start))+'<span>'+esc(plan.checkin||'15:00')+'</span></div><div class="n">'+esc(plan.tent||'텐트·인원 메모')+'</div></div>'+
+      '<div class="b"><div class="l">체크아웃</div><div class="v">'+esc(fmtMD(plan.end)||'—')+' '+esc(fmtWD(plan.end))+'<span>'+esc(plan.checkout||'11:00')+'</span></div><div class="n">'+(nights?nights+'박 '+(nights+1)+'일':'')+'</div></div></div></section>'+
+
+    '<section class="sec"><div class="sec-h"><div class="sec-t">사이트 자리 <span class="cnt">'+sites.length+'/4</span></div><div class="sec-a" style="color:#B0B5BC">탭해서 수정</div></div>'+
+      siteCards+
+      '<button class="addsite" type="button" data-act="add-site"'+(sites.length>=4?' disabled':'')+'>'+(sites.length>=4?'사이트는 최대 4개까지':'+ 사이트 추가 ('+sites.length+'/4)')+'</button></section>'+
+
+    '<section class="sec"><div class="sec-h"><div class="sec-t">뭐 먹을지</div><button class="sec-a" type="button" data-act="add-meal">+ 메뉴</button></div>'+mealRows+'</section>'+
+
+    '<section class="sec"><div class="sec-h"><div class="sec-t">뭐 살지 · 준비물 <span class="cnt">'+done+' / '+items.length+'</span></div></div>'+
+      itemRows+addrows+
+      '<button class="vote-btn" type="button" data-act="send-shopping">🛍️ 이 장볼 목록, 사라마라 투표로 보내기</button></section>';
+  bindCampInputs();
+}
+function dateRangeText(plan){
+  if(!plan.start&&!plan.end) return '날짜 미정';
+  var a=fmtMD(plan.start), b=fmtMD(plan.end);
+  return (a||'—')+'<i>–</i>'+(b||'—');
+}
+function calcDday(plan){
+  if(!plan.start) return {label:'날짜 미정', done:true};
+  var d=dayDiff(plan.start,todayISO());
+  if(d===null) return {label:'날짜 미정', done:true};
+  if(d>0) return {label:'D-'+d, done:false};
+  if(d===0) return {label:'D-DAY', done:false};
+  var e=plan.end?dayDiff(plan.end,todayISO()):null;
+  if(e!==null&&e>=0) return {label:'D+'+(-d), done:false};
+  return {label:'지난 일정', done:true};
+}
+function bindCampInputs(){
+  var t=$('#itemText');
+  if(t) t.oninput=function(){ state.draftItem=t.value; };
+  var seg=$('#itemTag');
+  if(seg) seg.onclick=function(e){
+    var b=e.target.closest('[data-tag]'); if(!b) return;
+    state.itemTag=b.dataset.tag;
+    $$('[data-tag]',seg).forEach(function(x){ x.classList.toggle('on',x.dataset.tag===state.itemTag); });
+  };
+}
+function touchPlan(){ state.plan.updatedAt=nowISO(); savePlan(); }
+function planEditOpen(){
+  var p=state.plan;
+  openSheet('일정 수정',
+    '<div class="fld"><label for="plTitle">캠핑 제목</label><input id="plTitle" maxlength="40" value="'+esc(p.title||'')+'" placeholder="예: 겨울 바다 캠핑"></div>'+
+    '<div class="fld"><label for="plCamp">캠핑장</label><input id="plCamp" maxlength="40" value="'+esc(p.campground||'')+'" placeholder="예: 가평 별빛 오토캠핑장"></div>'+
+    '<div class="grid2"><div class="fld"><label for="plStart">체크인 날짜</label><input id="plStart" type="date" value="'+esc(p.start||'')+'"></div>'+
+    '<div class="fld"><label for="plEnd">체크아웃 날짜</label><input id="plEnd" type="date" value="'+esc(p.end||'')+'"></div></div>'+
+    '<div class="grid2"><div class="fld"><label for="plCin">체크인 시간</label><input id="plCin" type="time" value="'+esc(p.checkin||'15:00')+'"></div>'+
+    '<div class="fld"><label for="plCout">체크아웃 시간</label><input id="plCout" type="time" value="'+esc(p.checkout||'11:00')+'"></div></div>'+
+    '<div class="fld"><label for="plTent">텐트 · 인원 메모</label><input id="plTent" maxlength="40" value="'+esc(p.tent||'')+'" placeholder="예: 텐트 2동 · 4명"></div>',
+    '<button class="btn ghost" type="button" data-x="cancel">취소</button><button class="btn pri" type="button" data-x="save">저장</button>',
+    function(sec){
+      $('[data-x="cancel"]',sec).onclick=closeSheet;
+      $('[data-x="save"]',sec).onclick=function(){
+        var s=$('#plStart').value, e=$('#plEnd').value;
+        if(s&&e&&e<s){ toast('체크아웃이 체크인보다 빨라요'); return; }
+        p.title=$('#plTitle').value.trim(); p.campground=$('#plCamp').value.trim();
+        p.start=s; p.end=e; p.checkin=$('#plCin').value; p.checkout=$('#plCout').value; p.tent=$('#plTent').value.trim();
+        if(p.demo){ p.id=uid('c'); p.demo=false; }
+        p._dirty=true; touchPlan(); closeSheet(); render(); pushPlan();
+        toast('일정을 저장했어요');
+      };
+    });
+}
+function siteEditOpen(id){
+  var p=state.plan, sites=p.sites||[];
+  var s=id?sites.filter(function(x){ return x.id===id; })[0]:null;
+  if(!s && sites.length>=4){ toast('사이트는 최대 4개까지예요'); return; }
+  if(!s) s={id:uid('s'), no:'', area:'', tags:[]};
+  openSheet(sites.indexOf(s)>=0?'사이트 수정':'사이트 추가',
+    '<div class="grid2"><div class="fld"><label for="siNo">자리 번호</label><input id="siNo" maxlength="10" value="'+esc(s.no||'')+'" placeholder="예: A-07"></div>'+
+    '<div class="fld"><label for="siArea">구역 · 타입</label><input id="siArea" maxlength="20" value="'+esc(s.area||'')+'" placeholder="예: A구역 · 데크"></div></div>'+
+    '<div class="fld"><label for="siTags">특징 태그 <em>콤마로 최대 4개</em></label><input id="siTags" maxlength="60" value="'+esc((s.tags||[]).join(', '))+'" placeholder="예: 물가 앞, 그늘, 전기 O"></div>'+
+    '<p class="tinynote">번호·구역만 적어도 저장돼요. 태그는 한눈에 보이게 4개까지.</p>',
+    (id?'<button class="btn danger" type="button" data-x="del">삭제</button>':'')+'<button class="btn ghost" type="button" data-x="cancel">취소</button><button class="btn pri" type="button" data-x="save">저장</button>',
+    function(sec){
+      $('[data-x="cancel"]',sec).onclick=closeSheet;
+      if(id) $('[data-x="del"]',sec).onclick=function(){
+        closeSheet();
+        askConfirm('이 사이트 자리를 지울까요?','삭제').then(function(ok){
+          if(!ok) return;
+          p.sites=(p.sites||[]).filter(function(x){ return x.id!==id; });
+          p._dirty=true; touchPlan(); render(); pushPlan();
+        });
+      };
+      $('[data-x="save"]',sec).onclick=function(){
+        var no=$('#siNo').value.trim(), area=$('#siArea').value.trim();
+        var tags=$('#siTags').value.split(',').map(function(t){ return t.trim(); }).filter(Boolean).slice(0,4);
+        if(!no && !area){ toast('자리 번호나 구역을 적어 주세요'); return; }
+        s.no=no||'자리'; s.area=area; s.tags=tags;
+        if(sites.indexOf(s)<0) p.sites=(p.sites||[]).concat([s]);
+        p._dirty=true; touchPlan(); closeSheet(); render(); pushPlan();
+        toast(id?'사이트를 고쳤어요':'사이트를 추가했어요 ('+((p.sites||[]).length)+'/4)');
+      };
+    });
+}
+function mealEditOpen(id){
+  var p=state.plan, meals=p.meals||[];
+  var m=id?meals.filter(function(x){ return x.id===id; })[0]:null;
+  if(!m) m={id:uid('m'), type:'저녁', menu:'', note:''};
+  var types=['저녁','아침','점심','간식','기타'];
+  openSheet(id?'메뉴 수정':'메뉴 추가',
+    '<div class="fld"><div class="lb">구분</div><div class="seg" id="mlType" style="width:100%;height:42px;border:0;gap:6px">'+types.map(function(t){
+      return '<button type="button" data-t="'+t+'" class="'+(m.type===t?'on':'')+'" style="flex:1;border:1px solid #E6E8EC;border-radius:10px">'+t+'</button>';
+    }).join('')+'</div></div>'+
+    '<div class="fld"><label for="mlMenu">메뉴</label><input id="mlMenu" maxlength="50" value="'+esc(m.menu||'')+'" placeholder="예: 삼겹살 1.2kg · 된장찌개"></div>'+
+    '<div class="fld"><label for="mlNote">날짜 · 메모 <em>선택</em></label><input id="mlNote" maxlength="20" value="'+esc(m.note||'')+'" placeholder="예: 첫째 날"></div>',
+    (id?'<button class="btn danger" type="button" data-x="del">삭제</button>':'')+'<button class="btn ghost" type="button" data-x="cancel">취소</button><button class="btn pri" type="button" data-x="save">저장</button>',
+    function(sec){
+      var cur=m.type;
+      $('#mlType',sec).onclick=function(e){
+        var b=e.target.closest('[data-t]'); if(!b) return;
+        cur=b.dataset.t;
+        $$('[data-t]',sec).forEach(function(x){ x.classList.toggle('on',x.dataset.t===cur); });
+      };
+      $('[data-x="cancel"]',sec).onclick=closeSheet;
+      if(id) $('[data-x="del"]',sec).onclick=function(){
+        closeSheet(); askConfirm('이 메뉴를 지울까요?','삭제').then(function(ok){
+          if(!ok) return;
+          p.meals=(p.meals||[]).filter(function(x){ return x.id!==id; });
+          p._dirty=true; touchPlan(); render(); pushPlan();
+        });
+      };
+      $('[data-x="save"]',sec).onclick=function(){
+        var menu=$('#mlMenu').value.trim();
+        if(!menu){ toast('메뉴를 적어 주세요'); return; }
+        m.type=cur; m.menu=menu; m.note=$('#mlNote').value.trim();
+        if(meals.indexOf(m)<0) p.meals=(p.meals||[]).concat([m]);
+        p._dirty=true; touchPlan(); closeSheet(); render(); pushPlan();
+        toast('메뉴를 저장했어요');
+      };
+    });
+}
+function addItem(){
+  var t=$('#itemText'); if(!t) return;
+  var text=t.value.trim(); if(!text){ toast('항목을 적어 주세요'); t.focus(); return; }
+  state.plan.items=(state.plan.items||[]).concat([{id:uid('i'),text:text,tag:state.itemTag,done:false}]);
+  state.plan._dirty=true; state.draftItem=''; touchPlan(); render(); pushPlan();
+  var nt=$('#itemText'); if(nt) nt.focus();
+}
+function toggleItem(id){
+  var it=(state.plan.items||[]).filter(function(x){ return x.id===id; })[0]; if(!it) return;
+  it.done=!it.done; state.plan._dirty=true; touchPlan(); render(); pushPlan();
+}
+function delItem(id){
+  state.plan.items=(state.plan.items||[]).filter(function(x){ return x.id!==id; });
+  state.plan._dirty=true; touchPlan(); render(); pushPlan();
+}
+function sendShoppingOpen(){
+  var items=(state.plan.items||[]).filter(function(i){ return i.tag==='장보기' && !i.done; });
+  if(!items.length){ toast('미완료 장보기 항목이 없어요'); return; }
+  state.picked={};
+  openSheet('사라마라 투표로 보내기',
+    '<p class="note" style="margin-bottom:6px">아직 안 산 장보기 항목이에요. 투표로 보낼 항목을 골라 주세요. 항목마다 “살까? 말까?” 투표가 하나씩 만들어져요.</p>'+
+    items.map(function(i){
+      return '<button class="pick" type="button" data-pick="'+esc(i.id)+'"><span class="box" data-box="'+esc(i.id)+'"></span><span class="tx">'+esc(i.text)+'</span></button>';
+    }).join(''),
+    '<button class="btn ghost" type="button" data-x="cancel">취소</button><button class="btn pri" type="button" data-x="go">투표 만들기</button>',
+    function(sec){
+      var picks=$$('[data-pick]',sec);
+      picks.forEach(function(b){
+        b.onclick=function(){
+          var id=b.dataset.pick;
+          state.picked[id]=!state.picked[id];
+          $('[data-box="'+id+'"]',sec).classList.toggle('on',state.picked[id]);
+          $('[data-box="'+id+'"]',sec).innerHTML=state.picked[id]?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 5.2l2.2 2.2 4.6-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+        };
+      });
+      $('[data-x="cancel"]',sec).onclick=closeSheet;
+      $('[data-x="go"]',sec).onclick=function(){
+        var sel=items.filter(function(i){ return state.picked[i.id]; });
+        if(!sel.length){ toast('항목을 하나 이상 골라 주세요'); return; }
+        closeSheet();
+        var first=null;
+        sel.forEach(function(i){
+          var p={id:uid('p'),name:i.text,price:null,list:null,ship:'',link:'',image:'',
+            pros:['캠핑 장보기 목록에 있음'],cons:['안 사도 되는지 고민 중'],verdict:'이번 캠핑에 필요한지 친구들에게 물어보세요.',
+            votes:{},authorToken:state.token,createdAt:nowISO(),updatedAt:nowISO(),_dirty:true,_imgLoaded:true};
+          state.polls.unshift(p); pushPoll(p);
+          if(!first) first=p;
+        });
+        savePolls();
+        state.tab='vote'; state.voteMode='detail'; state.currentPollId=first.id;
+        lsSet(LS.tab,'vote'); setUrl('poll',first.id); render();
+        toast(sel.length>1?('투표 '+sel.length+'개를 만들었어요'):'투표를 만들었어요');
+      };
+    });
+}
+
+/* ---------- 5. 공유 ---------- */
+function pagePath(){ return location.pathname.replace(/index\.html$/,''); }
+function baseUrl(){ return location.origin+pagePath(); }
+function cfgCode(){
+  var raw={u:state.cfg.sbUrl||'',k:state.cfg.sbKey||''};
+  if(!raw.u||!raw.k) return '';
+  return 'SARAMARA1:'+b64enc(JSON.stringify(raw));
+}
+function b64enc(s){ return btoa(unescape(encodeURIComponent(s))); }
+function b64dec(s){ return decodeURIComponent(escape(atob(s))); }
+function shareLink(kind,id){
+  var u=baseUrl()+'?'+kind+'='+encodeURIComponent(id);
+  var code=cfgCode();
+  return code? u+'#c='+encodeURIComponent(code) : u;
+}
+function absImg(p){
+  if(p.image && /^https?:\/\//.test(p.image)) return p.image;
+  if(p.image && /^assets\//.test(p.image)) return location.origin+pagePath()+p.image;
+  return location.origin+pagePath()+'assets/share.png';
+}
+function pollShareText(p){
+  var c=voteCount(p);
+  var head=p.name+(p.price?' · '+fmtWon(p.price):'');
+  var tail=c.total?('지금 '+c.total+'명 참여 · 사라 '+c.sp+'% / 마라 '+(100-c.sp)+'%'):'첫 표를 남겨 주세요';
+  return head+'\n'+tail+'\n살까? 말까? 한 번만 눌러줘 👇';
+}
+function campShareDesc(){
+  var p=state.plan||{}, nights=dayDiff(p.end,p.start), d=calcDday(p), out=[];
+  out.push((fmtMD(p.start)||'?')+'~'+(fmtMD(p.end)||'?')+(nights?' · '+nights+'박 '+(nights+1)+'일':''));
+  out.push(d.label);
+  if(p.campground) out.push(p.campground);
+  if((p.sites||[]).length) out.push('사이트 '+p.sites.length+'곳');
+  var left=(p.items||[]).filter(function(i){ return i.tag==='장보기'&&!i.done; }).length;
+  if(left) out.push('남은 장보기 '+left);
+  return out.join(' · ');
+}
+function campShareText(){
+  var p=state.plan||{}, sites=p.sites||[], items=p.items||[], meals=p.meals||[];
+  var nights=dayDiff(p.end,p.start);
+  var dday=calcDday(p);
+  var L=[];
+  L.push('🏕️ '+(p.title||'캠핑 일정'));
+  L.push((fmtMD(p.start)||'?')+' ~ '+(fmtMD(p.end)||'?')+(nights?' · '+nights+'박 '+(nights+1)+'일':'')+' · '+dday.label);
+  if(p.campground) L.push(p.campground);
+  L.push('입실 '+(p.checkin||'-')+' / 퇴실 '+(p.checkout||'-')+(p.tent?' · '+p.tent:''));
+  if(sites.length){
+    L.push('');L.push('[사이트]');
+    sites.forEach(function(s){ L.push('· '+(s.no||'')+(s.area?' '+s.area:'')+((s.tags&&s.tags.length)?' · '+s.tags.join(', '):'')); });
+  }
+  if(meals.length){
+    L.push('');L.push('[메뉴]');
+    meals.forEach(function(m){ L.push('· '+m.type+' '+(m.menu||'')+(m.note?' ('+m.note+')':'')); });
+  }
+  var left=items.filter(function(i){ return i.tag==='장보기'&&!i.done; });
+  if(left.length){ L.push('');L.push('[남은 장보기]'); L.push('· '+left.map(function(i){ return i.text; }).join(' / ')); }
+  return L.join('\n');
+}
+function shareKakao(title,desc,link,img,btn){
+  var key=(state.cfg.kakao||'').trim();
+  if(!key) return Promise.reject(new Error('nokey'));
+  return loadKakao(key).then(function(){
+    window.Kakao.Share.sendDefault({
+      objectType:'feed',
+      content:{title:title,description:desc,imageUrl:img,link:{mobileWebUrl:link,webUrl:link}},
+      buttons:[{title:btn,link:{mobileWebUrl:link,webUrl:link}}]
+    });
+  });
+}
+var kakaoLoading=null;
+function loadKakao(key){
+  if(window.Kakao && window.Kakao.Share) { try{ window.Kakao.init(key); }catch(e){} return Promise.resolve(); }
+  if(kakaoLoading) return kakaoLoading;
+  kakaoLoading=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+    s.onload=function(){ try{ window.Kakao.init(key); res(); }catch(e){ rej(e); } };
+    s.onerror=function(){ rej(new Error('sdk')); };
+    document.head.appendChild(s);
+  });
+  return kakaoLoading;
+}
+function shareNow(payload){
+  var key=(state.cfg.kakao||'').trim();
+  if(key){
+    shareKakao(payload.title,payload.desc,payload.url,payload.img,payload.btn)
+      .then(function(){ toast('카톡 공유 창을 열었어요'); })
+      .catch(function(){ fallbackShare(payload); });
+    return;
+  }
+  fallbackShare(payload);
+}
+function fallbackShare(payload){
+  var text=payload.full||payload.desc;
+  if(navigator.share){
+    navigator.share({title:payload.title,text:text,url:payload.url}).catch(function(e){
+      if(e && e.name==='AbortError') return;
+      copyText(payload.url+(payload.full?('\n\n'+payload.full):''),'공유 창을 못 열어 링크를 복사했어요 · 카톡방에 붙여넣기');
+    });
+    return;
+  }
+  copyText(payload.url+(payload.full?('\n\n'+payload.full):''),'링크와 내용을 복사했어요 · 카톡방에 붙여넣기');
+}
+function copyText(text,okMsg){
+  var done=function(){ toast(okMsg||'복사했어요'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ legacyCopy(text,done); });
+  } else legacyCopy(text,done);
+}
+function legacyCopy(text,done){
+  try{
+    var ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok=document.execCommand('copy'); ta.remove();
+    if(ok) done(); else toast('복사가 안 됐어요 · 주소창 링크를 길게 눌러 복사해 주세요');
+  }catch(e){ toast('복사가 안 됐어요 · 주소창 링크를 길게 눌러 복사해 주세요'); }
+}
+function shareCurrent(){
+  if(state.tab==='camp'){
+    var p=state.plan||{};
+    var link=shareLink('camp',p.id||'demo-camp');
+    shareNow({title:'🏕️ '+(p.title||'캠핑 일정'),desc:campShareDesc(),
+      full:campShareText()+'\n\n'+link,url:link,img:absImg({image:'assets/share.png'}),btn:'일정 보기'});
+    return;
+  }
+  var poll=currentPoll();
+  if(!poll){ toast('공유할 투표가 없어요'); return; }
+  var link=shareLink('poll',poll.id);
+  shareNow({title:'사라마라 · '+poll.name,desc:pollShareText(poll).replace(/\n+/g,' · ').slice(0,190),
+    full:pollShareText(poll)+'\n'+link,url:link,img:absImg(poll),btn:'투표하러 가기'});
+}
+
+/* ---------- 6. 설정 ---------- */
+var SQL_TEXT = [
+"-- 사라마라 + 캠핑 플래너 · Supabase 스키마 (한 번만 실행)",
+"create table if not exists public.saramara_polls (id text primary key, product_name text not null default '', price integer, list_price integer, ship_memo text, link text, image_url text, pros jsonb not null default '[]'::jsonb, cons jsonb not null default '[]'::jsonb, verdict text, author_token text, created_at timestamptz not null default now(), updated_at timestamptz not null default now());",
+"create table if not exists public.saramara_votes (poll_id text not null references public.saramara_polls(id) on delete cascade, voter_token text not null, choice text check (choice is null or choice in ('sara','mara')), nickname text, reason text, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), primary key (poll_id, voter_token));",
+"create table if not exists public.camping_plans (id text primary key, title text, campground text, start_date date, end_date date, checkin_time text, checkout_time text, tent_memo text, sites jsonb not null default '[]'::jsonb, meals jsonb not null default '[]'::jsonb, checklist jsonb not null default '[]'::jsonb, created_at timestamptz not null default now(), updated_at timestamptz not null default now());",
+"create index if not exists saramara_polls_created_idx on public.saramara_polls (created_at desc);",
+"create index if not exists saramara_votes_poll_idx on public.saramara_votes (poll_id);",
+"grant usage on schema public to anon, authenticated;",
+"grant select, insert, update, delete on public.saramara_polls, public.saramara_votes, public.camping_plans to anon, authenticated;",
+"alter table public.saramara_polls enable row level security;",
+"alter table public.saramara_votes enable row level security;",
+"alter table public.camping_plans enable row level security;",
+"drop policy if exists saramara_polls_read on public.saramara_polls;",
+"drop policy if exists saramara_polls_write on public.saramara_polls;",
+"drop policy if exists saramara_polls_edit on public.saramara_polls;",
+"drop policy if exists saramara_polls_delete on public.saramara_polls;",
+"create policy saramara_polls_read on public.saramara_polls for select to anon, authenticated using (true);",
+"create policy saramara_polls_write on public.saramara_polls for insert to anon, authenticated with check (true);",
+"create policy saramara_polls_edit on public.saramara_polls for update to anon, authenticated using (true) with check (true);",
+"create policy saramara_polls_delete on public.saramara_polls for delete to anon, authenticated using (true);",
+"drop policy if exists saramara_votes_read on public.saramara_votes;",
+"drop policy if exists saramara_votes_write on public.saramara_votes;",
+"drop policy if exists saramara_votes_edit on public.saramara_votes;",
+"drop policy if exists saramara_votes_delete on public.saramara_votes;",
+"create policy saramara_votes_read on public.saramara_votes for select to anon, authenticated using (true);",
+"create policy saramara_votes_write on public.saramara_votes for insert to anon, authenticated with check (true);",
+"create policy saramara_votes_edit on public.saramara_votes for update to anon, authenticated using (true) with check (true);",
+"create policy saramara_votes_delete on public.saramara_votes for delete to anon, authenticated using (true);",
+"drop policy if exists camping_plans_read on public.camping_plans;",
+"drop policy if exists camping_plans_write on public.camping_plans;",
+"drop policy if exists camping_plans_edit on public.camping_plans;",
+"drop policy if exists camping_plans_delete on public.camping_plans;",
+"create policy camping_plans_read on public.camping_plans for select to anon, authenticated using (true);",
+"create policy camping_plans_write on public.camping_plans for insert to anon, authenticated with check (true);",
+"create policy camping_plans_edit on public.camping_plans for update to anon, authenticated using (true) with check (true);",
+"create policy camping_plans_delete on public.camping_plans for delete to anon, authenticated using (true);",
+"do $$ begin",
+"  begin alter publication supabase_realtime add table public.saramara_polls; exception when duplicate_object then null; end;",
+"  begin alter publication supabase_realtime add table public.saramara_votes; exception when duplicate_object then null; end;",
+"  begin alter publication supabase_realtime add table public.camping_plans; exception when duplicate_object then null; end;",
+"end $$;"
+].join('\n');
+function openSettings(){
+  var c=state.cfg;
+  var code=cfgCode();
+  var body=
+    '<details class="acc" open><summary>☁ 실시간 공유 (Supabase)</summary><div class="inner">'+
+      '<p class="note" style="margin-bottom:8px">친구들과 표·일정을 같이 쓰려면 Supabase 무료 프로젝트의 <b>Project URL</b>과 <b>anon key</b>를 넣고 연결하세요. 넣지 않으면 이 기기에만 저장돼요.</p>'+
+      '<input id="stUrl" placeholder="https://xxxx.supabase.co" inputmode="url" spellcheck="false" value="'+esc(c.sbUrl||'')+'">'+
+      '<input id="stKey" placeholder="anon public key" spellcheck="false" value="'+esc(c.sbKey||'')+'">'+
+      '<div class="state" id="stState">'+(!sbReady()?'아직 연결하지 않았어요 · 이 기기에만 저장 중':(state.syncOk?'연결됨 · 실시간 공유 중':'연결 확인 중…'))+'</div>'+
+      '<div class="setrow"><button class="btn pri" type="button" id="stConnect">연결하기</button><button class="btn ghost" type="button" id="stDisc">연결 해제</button></div>'+
+      '<div class="setrow"><button class="btn small" type="button" id="stCopyCode">공유 코드 복사</button><button class="btn small" type="button" id="stPasteCode">코드로 붙여넣기</button></div>'+
+      '<p class="note" style="margin-top:2px">공유 코드를 카톡으로 보내면 친구 폰에 설정이 그대로 들어가요. 공유 링크에도 자동으로 붙습니다.</p>'+
+      '<details style="margin-top:8px"><summary class="note" style="cursor:pointer;font-weight:800;color:#3D434B">SQL 복사 (처음 한 번)</summary>'+
+        '<p class="note" style="margin:6px 0">supabase.com → New project → SQL Editor 에 붙여넣고 Run.</p>'+
+        '<textarea id="stSql" rows="6" readonly>'+esc(SQL_TEXT)+'</textarea>'+
+        '<div class="setrow" style="margin-top:7px"><button class="btn small" type="button" id="stCopySql">SQL 복사</button></div></details>'+
+    '</div></details>'+
+    '<details class="acc"><summary>✨ Gemini API 키 (AI 장단점 분석)</summary><div class="inner">'+
+      '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
+      '<p class="note">aistudio.google.com 에서 무료로 발급. 키는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 한 번 분석할 때 본인 할당량이 조금 쓰입니다.<span class="saved" id="svGem">저장됨</span></p>'+
+    '</div></details>'+
+    '<details class="acc"><summary>💬 카카오 JavaScript 키</summary><div class="inner">'+
+      '<input id="stKakao" type="password" placeholder="카카오 JavaScript 키" spellcheck="false" value="'+esc(c.kakao||'')+'">'+
+      '<p class="note">developers.kakao.com → 내 애플리케이션 → JavaScript 키. 앱 설정 → 플랫폼에 이 사이트 도메인을 등록해야 카드가 뜹니다. 없으면 휴대폰 공유창이나 링크 복사로 보내요.<span class="saved" id="svKakao">저장됨</span></p>'+
+    '</div></details>'+
+    '<details class="acc"><summary>ℹ️ 이 앱</summary><div class="inner">'+
+      '<p class="note">사라마라 · 캠핑 플래너<br>· 살까 말까 투표는 링크를 받은 사람 누구나, 로그인 없이 한 표<br>· 표와 한줄평은 Supabase를 연결하면 친구 폰과 5초마다 맞춰져요<br>· 사진은 올릴 때 이 기기에서 줄여서 저장해요<br>· 입력한 키와 데이터는 이 브라우저에 남고, 지우면 함께 지워져요</p>'+
+    '</div></details>';
+  var sec=openSheet('설정',body,'<button class="btn pri" type="button" data-x="close">닫기</button>',function(sec){
+    $('[data-x="close"]',sec).onclick=closeSheet;
+    var stGem=$('#stGem'), stKakao=$('#stKakao');
+    stGem.oninput=function(){ state.cfg.gemini=stGem.value.trim(); saveCfg(); flash($('#svGem')); };
+    stKakao.oninput=function(){ state.cfg.kakao=stKakao.value.trim(); saveCfg(); kakaoLoading=null; flash($('#svKakao')); };
+    $('#stConnect').onclick=function(){
+      var u=$('#stUrl').value.trim(), k=$('#stKey').value.trim();
+      if(!/^https?:\/\//.test(u)||!k){ setState('주소(https://…)와 anon key를 넣어 주세요','err'); return; }
+      state.cfg.sbUrl=u.replace(/\/+$/,''); state.cfg.sbKey=k; saveCfg();
+      setState('연결 확인 중…',''); state.syncWarned=false; state.lastPollPull=0;
+      pull(true).then(function(){
+        if(state.syncOk){ setState('연결됨 · 실시간 공유 중 · 투표 '+state.polls.length+'개','ok'); toast('공유 저장소에 연결했어요'); render(); }
+        else setState('연결하지 못했어요 · 주소와 키를 확인해 주세요 '+(state.syncErr?('('+state.syncErr.slice(0,60)+')'):''),'err');
+      });
+    };
+    $('#stDisc').onclick=function(){
+      state.cfg.sbUrl=''; state.cfg.sbKey=''; saveCfg(); state.syncOk=false;
+      setState('연결을 해제했어요 · 이 기기에만 저장 중',''); toast('연결을 해제했어요');
+      render();
+    };
+    $('#stCopyCode').onclick=function(){
+      if(!sbReady()){ toast('먼저 Supabase를 연결해 주세요'); return; }
+      copyText(cfgCode(),'공유 코드를 복사했어요 · 친구에게 보내세요');
+    };
+    $('#stPasteCode').onclick=function(){
+      var v=null;
+      try{ v=prompt('공유 코드(SARAMARA1:…)를 붙여넣어 주세요'); }catch(e){}
+      if(!v) return;
+      applyCode(v).then(function(ok){ if(ok){ setState('설정을 받았어요 · 실시간 연결 중','ok'); $('#stUrl').value=state.cfg.sbUrl; $('#stKey').value=state.cfg.sbKey; } else setState('코드가 올바르지 않아요','err'); });
+    };
+    $('#stCopySql').onclick=function(){ copyText(SQL_TEXT,'SQL을 복사했어요 · Supabase SQL Editor에 붙여넣고 Run'); };
+  });
+  function setState(msg,cls){ var e=$('#stState',sec); if(e){ e.textContent=msg; e.className='state '+(cls||''); } }
+  function flash(e){ if(!e) return; e.classList.add('on'); setTimeout(function(){ e.classList.remove('on'); },1400); }
+}
+function applyCode(raw){
+  return new Promise(function(res){
+    try{
+      var v=String(raw).trim();
+      if(/^SARAMARA1:/.test(v)) v=v.slice('SARAMARA1:'.length);
+      var o=JSON.parse(b64dec(decodeURIComponent(v)));
+      if(!o.u||!o.k) return res(false);
+      state.cfg.sbUrl=String(o.u).replace(/\/+$/,''); state.cfg.sbKey=String(o.k); saveCfg();
+      state.lastPollPull=0; state.syncWarned=false;
+      pull(true).then(function(){ res(true); render(); });
+    }catch(e){ res(false); }
+  });
+}
+
+/* ---------- 7. 시트 ---------- */
+var sheetHost=null, sheetOnClose=null;
+function openSheet(title,body,foot,onMount,onClose){
+  closeSheet();
+  var host=document.createElement('div'); host.className='shost';
+  host.innerHTML='<div class="sback"></div><section class="sheet" role="dialog" aria-modal="true">'+
+    '<div class="sgrab"></div><div class="shead"><h2>'+esc(title)+'</h2><button class="sx" type="button" aria-label="닫기">✕</button></div>'+
+    '<div class="sbody">'+body+'</div>'+ (foot?'<div class="sfoot">'+foot+'</div>':'') +'</section>';
+  document.body.appendChild(host);
+  sheetHost=host; sheetOnClose=onClose||null;
+  $('.sback',host).onclick=closeSheet;
+  $('.sx',host).onclick=closeSheet;
+  requestAnimationFrame(function(){ host.classList.add('in'); });
+  if(onMount) onMount(host);
+  return host;
+}
+function closeSheet(){
+  if(!sheetHost) return;
+  var h=sheetHost; sheetHost=null;
+  if(sheetOnClose){ var f=sheetOnClose; sheetOnClose=null; f(); }
+  h.classList.remove('in');
+  setTimeout(function(){ h.remove(); },200);
+}
+function askConfirm(msg,okLabel,danger){
+  return new Promise(function(res){
+    var done=false;
+    openSheet('확인','<p class="confirm-t">'+esc(msg)+'</p>',
+      '<button class="btn ghost" type="button" data-c="0">취소</button><button class="btn '+(danger===false?'pri':'danger')+'" type="button" data-c="1">'+esc(okLabel||'확인')+'</button>',
+      function(host){
+        $$('[data-c]',host).forEach(function(b){ b.onclick=function(){ done=true; res(b.dataset.c==='1'); closeSheet(); }; });
+      },
+      function(){ if(!done) res(false); });
+  });
+}
+
+/* ---------- 8. 라우팅/이벤트 ---------- */
+function setUrl(param,id){
+  try{
+    var u=new URL(location.href);
+    if(param){ u.searchParams.set(param,id); if(param==='poll') u.searchParams.delete('camp'); else u.searchParams.delete('poll'); }
+    else { u.searchParams.delete('poll'); u.searchParams.delete('camp'); }
+    history.replaceState(null,'',u.pathname+u.search+u.hash);
+  }catch(e){}
+}
+function switchTab(tab){
+  state.tab=tab; state.voteMode='detail'; lsSet(LS.tab,tab);
+  setUrl(null); render();
+  if(tab==='camp') window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');
+  if(!t) return;
+  var act=t.dataset.act;
+  if(act==='new'){ state.voteMode='new'; state.npImage=''; state.currentPollId=null; setUrl(null); render(); window.scrollTo(0,0); }
+  else if(act==='cancel-new'){ state.voteMode='detail'; state.npImage=''; render(); }
+  else if(act==='save-poll'){ saveNewPoll(); }
+  else if(act==='open-poll'){ state.currentPollId=t.dataset.id; state.voteMode='detail'; setUrl('poll',t.dataset.id); render(); window.scrollTo(0,0); }
+  else if(act==='vote'){ doVote(t.dataset.choice); }
+  else if(act==='comment'){ doComment(); }
+  else if(act==='del-poll'){ delPoll(t.dataset.id); }
+  else if(act==='edit-plan'){ planEditOpen(); }
+  else if(act==='add-site'){ if((state.plan.sites||[]).length>=4) toast('사이트는 최대 4개까지예요'); else siteEditOpen(null); }
+  else if(act==='edit-site'){ siteEditOpen(t.dataset.id); }
+  else if(act==='add-meal'){ mealEditOpen(null); }
+  else if(act==='edit-meal'){ mealEditOpen(t.dataset.id); }
+  else if(act==='del-meal'){ e.stopPropagation(); var mid=t.dataset.id; askConfirm('이 메뉴를 지울까요?','삭제').then(function(ok){ if(ok){ state.plan.meals=(state.plan.meals||[]).filter(function(x){ return x.id!==mid; }); state.plan._dirty=true; touchPlan(); render(); pushPlan(); } }); }
+  else if(act==='add-item'){ addItem(); }
+  else if(act==='toggle-item'){ toggleItem(t.dataset.id); }
+  else if(act==='del-item'){ delItem(t.dataset.id); }
+  else if(act==='send-shopping'){ sendShoppingOpen(); }
+});
+$$('.tab').forEach(function(b){ b.onclick=function(){ switchTab(b.dataset.tab); }; });
+$('#btnShare').onclick=shareCurrent;
+$('#btnShareCamp').onclick=shareCurrent;
+$('#btnSettings').onclick=openSettings;
+$('#voteBar').addEventListener('keydown',function(e){
+  if(e.key==='Enter' && e.target && e.target.id==='cmText'){ e.preventDefault(); doComment(); }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); });
+
+/* ---------- 9. 시작 ---------- */
+function init(){
+  loadLocal();
+  /* 공유 코드 (#c= / ?c=) */
+  var hash=location.hash||'', m=hash.match(/[#&]c=([^&]+)/);
+  var qc=new URLSearchParams(location.search).get('c');
+  var code=m?decodeURIComponent(m[1]):(qc||null);
+  var routePoll=new URLSearchParams(location.search).get('poll');
+  var routeCamp=new URLSearchParams(location.search).get('camp');
+  if(code){
+    applyCode(code);
+    try{ history.replaceState(null,'',pagePath()+(routePoll?('?poll='+encodeURIComponent(routePoll)):'')); }catch(e){}
+  }
+  seed();
+  if(routePoll){ state.tab='vote'; state.currentPollId=routePoll; }
+  else if(routeCamp){ state.tab='camp'; }
+  else { state.tab=localStorage.getItem(LS.tab)||'vote'; }
+  if(!state.currentPollId) state.currentPollId=(state.polls[0]||{}).id||null;
+  render();
+  if(routeCamp){
+    var want=routeCamp;
+    if(state.plan && state.plan.id!==want && sbReady()){
+      sbReq('camping_plans?id=eq.'+encodeURIComponent(want)+'&select=*&limit=1').then(function(rows){
+        if(rows&&rows[0]){
+          applyPlans(rows); render();
+        } else toast('이 링크의 일정을 찾지 못했어요');
+      }).catch(function(){ toast('일정을 불러오지 못했어요'); });
+    } else if(state.plan && state.plan.id!==want){
+      toast('이 기기에는 그 일정이 없어요 · 공유 저장소를 연결하면 열려요');
+    }
+  }
+  if(routePoll && !state.polls.some(function(p){ return p.id===routePoll; })){
+    if(sbReady()){
+      sbReq('saramara_polls?id=eq.'+encodeURIComponent(routePoll)+'&select=*&limit=1').then(function(rows){
+        if(rows&&rows[0]){
+          var p=pollFromRow(rows[0]); p._imgLoaded=true; p._synced=true;
+          state.polls.unshift(p); state.currentPollId=p.id; render();
+        } else toast('이 링크의 투표를 찾지 못했어요');
+      }).catch(function(){ toast('투표를 불러오지 못했어요'); });
+    } else {
+      toast('이 링크의 투표를 보려면 ⚙️ 설정에서 공유를 연결해 주세요');
+    }
+  }
+  if(sbReady()) pull(true);
+  setInterval(function(){ if(sbReady()) syncTick(); },5000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && sbReady()) pull(true); });
+  window.addEventListener('online',function(){ if(sbReady()) pull(true); });
+}
+init();
+
+/* 디버그용 (검수 스크립트에서 상태 확인) */
+window.__saramara={state:state,render:render,pull:pull,saveNewPoll:saveNewPoll,siteEditOpen:siteEditOpen,shareLink:shareLink,campShareText:campShareText,shareCurrent:shareCurrent,pollShareText:pollShareText};
+})();
+</script>
+</body>
+</html>
