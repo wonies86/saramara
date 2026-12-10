@@ -16,7 +16,7 @@
  * GEMINI_API_KEY 가 없으면 POST 는 500 과 "GEMINI_API_KEY 환경변수가 설정되지 않았습니다" 를 돌려줍니다.
  */
 
-const MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',

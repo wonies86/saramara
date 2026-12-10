@@ -304,7 +304,12 @@ function trunc(s,n){ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; 
 function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2300); }
 
 /* ---------- 1. 저장 ---------- */
-var LS={polls:'saramara.polls.v1', plan:'saramara.plan.v1', cfg:'saramara.cfg.v1', token:'saramara.token.v1', tab:'saramara.tab.v1'};
+var LS={polls:'saramara.polls.v1', plan:'saramara.plan.v1', cfg:'saramara.cfg.v1', token:'saramara.token.v1', tab:'saramara.tab.v1', proxyOff:'saramara.proxyoff.v1'};
+/* 기본 Worker 주소 — 처음 열거나 공유 링크로 들어오면 이 주소가 미리 채워져 있어요.
+   설정에서 지우면 꺼지고(LS.proxyOff), 다른 주소로 덮어쓰면 그 주소를 써요. */
+var DEFAULT_PROXY='https://saramara-ai.wonies86.workers.dev';
+function proxyOff(){ try{ return localStorage.getItem(LS.proxyOff)==='1'; }catch(e){ return false; } }
+function setProxyOff(on){ try{ if(on) localStorage.setItem(LS.proxyOff,'1'); else localStorage.removeItem(LS.proxyOff); }catch(e){} }
 function lsGet(k,def){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ toast('이 기기 저장 공간이 부족해요'); } }
 
@@ -319,6 +324,7 @@ var state={
 function loadLocal(){
   state.token = localStorage.getItem(LS.token) || (function(){ var t=uid('v'); try{ localStorage.setItem(LS.token,t); }catch(e){} return t; })();
   state.cfg = Object.assign({sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''}, lsGet(LS.cfg,{}));
+  if(!String(state.cfg.proxy||'').trim() && !proxyOff()) state.cfg.proxy=DEFAULT_PROXY;
   state.polls = lsGet(LS.polls,null) || [];
   state.plan = lsGet(LS.plan,null);
   state.tab = lsGet(LS.tab,'vote');
@@ -937,7 +943,7 @@ function aiAnalyze(){
   }).then(function(){ btn.disabled=false; btn.innerHTML=label; });
 }
 function gemini(key,parts){
-  var models=['gemini-2.5-flash','gemini-2.0-flash'];
+  var models=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash-lite'];
   function tryModel(i){
     if(i>=models.length) return Promise.reject(new Error('model'));
     var url='https://generativelanguage.googleapis.com/v1beta/models/'+models[i]+':generateContent?key='+encodeURIComponent(key);
@@ -1436,8 +1442,8 @@ function openSettings(){
         '<div class="setrow" style="margin-top:7px"><button class="btn small" type="button" id="stCopySql">SQL 복사</button></div></details>'+
     '</div></details>'+
     '<details class="acc"><summary>🤖 링크·AI Worker 주소 (친구들과 함께 쓰기)</summary><div class="inner">'+
-      '<input id="stProxy" placeholder="https://내worker.workers.dev" inputmode="url" spellcheck="false" value="'+esc(c.proxy||'')+'">'+
-      '<p class="note"><b>이 주소만 넣으면 단톡방 친구들도 각자 Gemini 키 없이 AI 분석·링크 자동 수집을 함께 써요.</b> 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙이고 <b>GEMINI_API_KEY</b>를 Secret으로 등록하면 끝나요. 주소는 비밀 키가 아니라서 공유 코드·공유 링크에 함께 담깁니다.<span class="saved" id="svProxy">저장됨</span></p>'+
+      '<input id="stProxy" placeholder="'+esc(DEFAULT_PROXY)+'" inputmode="url" spellcheck="false" value="'+esc(c.proxy||'')+'">'+
+      '<p class="note"><b>기본값으로 사라마라 공용 Worker 주소가 미리 들어 있어서, 이 칸을 건드리지 않아도 AI 분석·링크 자동 수집이 바로 돼요.</b> 내 Worker를 따로 쓰려면 주소를 덮어쓰고, 이 칸을 비우면 AI 분석 없이 동작해요. 동봉한 <b>cloudflare-worker.js</b>를 무료 Cloudflare Worker에 붙이고 <b>GEMINI_API_KEY</b>를 Secret으로 등록하면 내 Worker도 만들 수 있어요. 주소는 비밀 키가 아니라서 공유 코드·공유 링크에 함께 담깁니다.<span class="saved" id="svProxy">저장됨</span></p>'+
     '</div></details>'+
     '<details class="acc"><summary>✨ Gemini API 키 (개인용 · Worker 없을 때만)</summary><div class="inner">'+
       '<input id="stGem" type="password" placeholder="AIza..." spellcheck="false" value="'+esc(c.gemini||'')+'">'+
@@ -1454,7 +1460,7 @@ function openSettings(){
     $('[data-x="close"]',sec).onclick=closeSheet;
     var stGem=$('#stGem'), stKakao=$('#stKakao'), stProxy=$('#stProxy');
     stGem.oninput=function(){ state.cfg.gemini=stGem.value.trim(); saveCfg(); flash($('#svGem')); };
-    stProxy.oninput=function(){ state.cfg.proxy=stProxy.value.trim(); saveCfg(); flash($('#svProxy')); };
+    stProxy.oninput=function(){ var v=stProxy.value.trim(); state.cfg.proxy=v; setProxyOff(!v); saveCfg(); flash($('#svProxy')); };
     stKakao.oninput=function(){ state.cfg.kakao=stKakao.value.trim(); saveCfg(); kakaoLoading=null; flash($('#svKakao')); };
     $('#stConnect').onclick=function(){
       var u=$('#stUrl').value.trim(), k=$('#stKey').value.trim();

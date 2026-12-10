@@ -18,7 +18,7 @@ cloudflare-worker.js            (선택) 링크 수집 + AI 분석 Worker — Ge
 
 - **🛍️ 사라마라** — 상품 링크·사진·가격·장단점·AI 한 줄 판정으로 투표를 만들고, `?poll=<id>` 링크로 공유. 로그인 없이 브라우저마다 한 표(다시 누르면 취소), 한 줄 이유 등록.
 - **🏕️ 캠핑 플래너** — 제목·날짜·캠핑장·D-day, 체크인/아웃 일정, 사이트 자리 최대 4개(번호·구역·태그), 메뉴, 장보기/준비물 체크리스트. 장보기 목록을 바로 투표로 보내고, 일정을 카톡으로 공유.
-- **⚙️ 설정** — Supabase URL·anon key, Worker 주소(링크 수집 + AI 분석), Gemini API 키(개인용), 카카오 JavaScript 키, 공유 코드.
+- **⚙️ 설정** — Supabase URL·anon key, Worker 주소(링크 수집 + AI 분석 · 사라마라 공용 주소가 기본값으로 들어 있음), Gemini API 키(개인용), 카카오 JavaScript 키, 공유 코드.
 
 ## 배포
 
@@ -44,7 +44,7 @@ cloudflare-worker.js            (선택) 링크 수집 + AI 분석 Worker — Ge
 
 동작 순서
 
-1. **⚙️ 설정에 Worker 주소가 있으면** → Worker가 링크를 읽고(`GET ?url=` 내부 처리) Gemini까지 서버에서 호출해 결과만 돌려줍니다. 브라우저에는 Gemini 키가 없어도 됩니다.
+1. **Worker 주소가 있으면**(설정에 미리 채워진 공용 주소, 또는 직접 넣은 내 Worker 주소) → Worker가 링크를 읽고(`GET ?url=` 내부 처리) Gemini까지 서버에서 호출해 결과만 돌려줍니다. 브라우저에는 Gemini 키가 없어도 됩니다. 설정에서 주소를 비우면 이 경로는 꺼집니다.
 2. Worker가 없거나 잠깐 실패하고 **⚙️ 설정에 개인 Gemini 키가 있으면** → 브라우저가 직접 Gemini를 호출합니다.
 3. 링크 정보만 필요할 때는 Worker가 없으면 공개 메타데이터 API(`api.microlink.io`)를 씁니다.
 
@@ -52,15 +52,15 @@ cloudflare-worker.js            (선택) 링크 수집 + AI 분석 Worker — Ge
 - **링크만 넣어도** 페이지 제목·대표 이미지·설명·가격(OG/JSON-LD)을 읽어 상품명·사진을 채우고, 그 정보로 분석합니다. Worker는 대표 이미지도 받아 Gemini에 함께 넣습니다.
 - 링크를 못 읽는 사이트(쿠팡 등 봇 차단)는 지어내지 않고 "링크 사이트가 막혀 있어요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요"라고 알려 줍니다.
 
-### Worker로 단톡방 친구들과 키 없이 함께 쓰기 (권장)
+### Worker로 단톡방 친구들과 키 없이 함께 쓰기 (기본 설정됨)
 
-Gemini 키를 페이지에 넣으면 소스가 공개되어 키가 그대로 노출됩니다. 그래서 키는 **Cloudflare Worker의 Secret**에 두고, 페이지에는 Worker 주소만 넣습니다.
+Gemini 키를 페이지에 넣으면 소스가 공개되어 키가 그대로 노출됩니다. 그래서 키는 **Cloudflare Worker의 Secret**에 두고, 페이지에는 Worker 주소만 넣습니다. 앱에는 사라마라 공용 Worker 주소가 **기본값으로 이미 채워져 있어서** 설정을 건드리지 않아도 AI 분석이 바로 됩니다. 내 Worker를 따로 쓰고 싶을 때만 아래를 따라 하세요.
 
 1. dash.cloudflare.com → **Workers & Pages → Create → Worker**
 2. `cloudflare-worker.js` 내용을 붙여넣고 **Deploy**
 3. Worker → **Settings → Variables and Secrets** → **Secret** 추가
    - 이름 `GEMINI_API_KEY`, 값 aistudio.google.com에서 발급한 키
-4. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **🤖 링크·AI Worker 주소**에 입력
+4. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **🤖 링크·AI Worker 주소**에 덮어쓰기 (기본값을 지우면 AI 분석이 꺼지고, 다시 입력하면 켜집니다)
 5. **공유 코드 복사** → 카톡방에 보내면 친구 폰에도 Worker 주소가 들어가 **각자 키 없이** AI 분석을 같이 씁니다. 공유 링크(`?poll=…`, `?camp=…`)에도 함께 붙습니다.
 
 Worker API
