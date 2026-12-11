@@ -10,6 +10,8 @@
  *
  * API
  *  GET  /?url=<페이지주소>   → { title, description, image, price }
+ *  GET  /models             → { ok, models:[...실제로 쓸 수 있는 모델], configured:[...], working:[...] }
+ *                             (Google 모델 목록이 바뀌었을 때 이 주소로 바로 확인)
  *  POST /analyze            ← { url, name, price, listPrice, imageBase64, mimeType, image }
  *                           → { name, price, image, pros:[2], cons:[2], verdict }
  *                           (분석할 상품명·사진이 하나도 없으면 422와 안내 메시지)
@@ -17,7 +19,10 @@
  * GEMINI_API_KEY 가 없으면 POST 는 500 과 "GEMINI_API_KEY 환경변수가 설정되지 않았습니다" 를 돌려줍니다.
  */
 
-const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+/* Gemini 모델 fallback — 앞에서부터 시도하고 실패하면 다음 모델로 넘어가요.
+ * 뒤 두 개는 Google이 "최신 flash/flash-lite"로 계속 갱신해 주는 별칭이라 모델 이름이 바뀌어도 버텀니다.
+ * 그래도 문제가 있으면 GET /models 로 실제 목록을 확인해 이 줄만 고치면 됩니다. */
+const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -33,6 +38,8 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 
     const url = new URL(req.url);
+
+    if (req.method === 'GET' && /^\/models\/?$/.test(url.pathname)) return handleModels(env);
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       const target = url.searchParams.get('url');
@@ -63,6 +70,54 @@ function fail(status, message) {
 }
 function sendError(e) {
   return send({ error: (e && e.message) || '요청을 처리하지 못했어요' }, (e && e.status) || 500);
+}
+function sleep(ms) {
+  return new Promise(function (r) { setTimeout(r, ms); });
+}
+
+/* ---------- 0. 쓸 수 있는 Gemini 모델 확인 ---------- */
+async function handleModels(env) {
+  if (!env || !env.GEMINI_API_KEY) {
+    return send({ error: 'GEMINI_API_KEY 환경변수가 설정되지 않았습니다' }, 500);
+  }
+  try {
+    const list = await listModels(env.GEMINI_API_KEY);
+    return send({
+      ok: true,
+      models: list,
+      configured: MODELS,
+      working: MODELS.filter(function (m) { return list.indexOf(m) >= 0; })
+    });
+  } catch (e) {
+    return sendError(e);
+  }
+}
+
+async function listModels(key) {
+  let res;
+  try {
+    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key));
+  } catch (e) {
+    throw fail(502, 'Gemini 모델 목록에 연결하지 못했어요');
+  }
+  if (!res.ok) {
+    let msg = '';
+    try {
+      const j = await res.json();
+      msg = (j && j.error && (j.error.message || j.error.status)) || '';
+    } catch (e) {}
+    throw fail(502, 'Gemini 모델 목록을 읽지 못했어요 (' + res.status + ')' + (msg ? ' · ' + cleanMsg(msg) : ''));
+  }
+  let data;
+  try { data = await res.json(); } catch (e) { throw fail(502, 'Gemini 모델 목록을 읽지 못했어요'); }
+  const out = [];
+  for (const m of ((data && data.models) || [])) {
+    const methods = m.supportedGenerationMethods || m.supportedMethods || [];
+    if (!methods.some(function (x) { return /generateContent/i.test(String(x)); })) continue;
+    const name = String(m.name || '').replace(/^models\//, '');
+    if (name && out.indexOf(name) < 0) out.push(name);
+  }
+  return out;
 }
 
 /* ---------- 1. 링크 메타데이터 ---------- */
@@ -344,24 +399,52 @@ async function geminiOnce(key, model, parts) {
   return { ok: false, status: res.status, msg: msg };
 }
 
+/* 실제 원인을 숨기지 않아요 — 실패한 모델 이름과 Google이 준 error.message를 그대로 넘깁니다.
+ * 404·5xx·연결 실패는 잠깐 뒤 한 번 더 시도해요(같은 모델이 간헐적으로 404를 내는 경우가 있어요). */
 async function callGemini(key, parts) {
   let lastErr = fail(502, 'AI 분석에 실패했어요');
   const hasImage = parts.some(function (p) { return !!(p && p.inline_data); });
+  const tried = [];
+  let notFound = 0;
   for (const model of MODELS) {
-    let out = await geminiOnce(key, model, parts);
-    // 400이 키 문제가 아니라 이미지 형식·크기 때문일 때가 있어요.
-    // 이미지를 빼고 같은 모델에 한 번 더 물어보고, 그래도 안 되면 실제 원인을 알려 줘요.
-    if (!out.ok && out.status === 400 && hasImage) {
-      const textOnly = parts.filter(function (p) { return !(p && p.inline_data); });
-      out = await geminiOnce(key, model, textOnly);
+    let out = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      out = await geminiOnce(key, model, parts);
+      // 400이 키 문제가 아니라 이미지 형식·크기 때문일 때가 있어요.
+      // 이미지를 빼고 같은 모델에 한 번 더 물어보고, 그래도 안 되면 실제 원인을 알려 줘요.
+      if (!out.ok && out.status === 400 && hasImage) {
+        const textOnly = parts.filter(function (p) { return !(p && p.inline_data); });
+        out = await geminiOnce(key, model, textOnly);
+      }
+      if (out.ok) return out.value;
+      if (keyProblem(out.msg)) throw fail(502, 'Gemini 키가 올바르지 않아요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
+      const retryable = out.status === 0 || out.status === 404 || out.status >= 500;
+      if (!retryable || attempt === 2) break;
+      await sleep(300);
     }
-    if (out.ok) return out.value;
-    if (keyProblem(out.msg)) throw fail(502, 'Gemini 키가 올바르지 않아요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
-    if (out.status === 404) { lastErr = fail(502, '이 Worker에서 쓸 수 있는 Gemini 모델이 없어요'); continue; }
-    if (out.status === 429) throw fail(429, 'AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시 시도해 주세요');
-    if (out.status === 403) throw fail(502, 'Gemini 키 권한이 막혀 있어요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
+
     const detail = cleanMsg(out.msg);
-    lastErr = fail(502, 'AI 분석에 실패했어요' + (out.status ? ' (' + out.status + ')' : '') + (detail ? ' · ' + detail : ''));
+    console.log('gemini ' + model + ' → HTTP ' + (out.status || 0) + (detail ? ' · ' + detail : ''));
+
+    if (out.status === 404) {
+      notFound++;
+      tried.push(model + ' → ' + (detail || '404'));
+      lastErr = fail(502, '이 Worker에서 쓸 수 있는 Gemini 모델이 없어요 · ' + tried.join(' | ').slice(0, 260));
+      continue;
+    }
+    if (out.status === 403) throw fail(502, 'Gemini 키 권한이 막혀 있어요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
+    if (out.status === 429) {
+      tried.push(model + ' → 429');
+      lastErr = fail(429, 'AI 사용량이 잠깐 막혔어요 · 조금 뒤 다시 시도해 주세요');
+      continue;
+    }
+    tried.push(model + ' → ' + (out.status || '연결 실패'));
+    lastErr = fail(502, 'AI 분석에 실패했어요 (' + (out.status || 0) + ') · ' + model + (detail ? ' · ' + detail : ''));
+  }
+  if (lastErr.status !== 429 && tried.length) {
+    lastErr = fail(502, (notFound === MODELS.length
+      ? '이 Worker에서 쓸 수 있는 Gemini 모델이 없어요 · '
+      : 'AI 모델이 모두 실패했어요 · ') + tried.join(' | ').slice(0, 260));
   }
   throw lastErr;
 }
