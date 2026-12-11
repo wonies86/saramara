@@ -126,8 +126,8 @@ main[hidden]{display:none}
 .lmini button{flex:1;min-width:0;height:33px;border-radius:9px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid transparent;white-space:nowrap}
 .lmini .s{background:var(--green-soft);color:var(--green-d);border-color:var(--green-line)}
 .lmini .m{background:#F5F6F8;color:#2B3037;border-color:#E7E9ED}
-.lmini .on.s{box-shadow:0 0 0 2px rgba(15,122,77,.35) inset}
-.lmini .on.m{box-shadow:0 0 0 2px rgba(43,48,55,.25) inset}
+.lmini .on.s{background:var(--green);border-color:var(--green);color:#fff}
+.lmini .on.m{background:#2B3037;border-color:#2B3037;color:#fff}
 .lmini button:active{transform:scale(.97)}
 .backlist{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--green-d);background:var(--green-soft);border:1px solid var(--green-line);border-radius:999px;padding:7px 11px;letter-spacing:-.02em}
 .vlist-hint{padding:11px 2px 2px;font-size:10.5px;color:var(--light);text-align:center;letter-spacing:-.02em}
@@ -690,7 +690,7 @@ function render(){
   $('#homeView').hidden = state.tab!=='home';
   $('#voteView').hidden = state.tab!=='vote';
   $('#campView').hidden = state.tab!=='camp';
-  $('#btnShare').hidden = state.tab==='home' || (state.tab==='vote' && !state.polls.length) || (state.tab==='vote' && state.voteMode==='list' && state.polls.length>1) || (state.tab==='camp' && planIsBlank(state.plan));
+  $('#btnShare').hidden = state.tab==='home' || (state.tab==='vote' && (!state.polls.length || state.voteMode==='new' || (state.voteMode==='list' && state.polls.length>1))) || (state.tab==='camp' && planIsBlank(state.plan));
   $('#voteBar').hidden = state.tab!=='vote';
   $('#campBar').hidden = state.tab!=='camp' || planIsBlank(state.plan);
   if(state.tab==='home') renderHome();
