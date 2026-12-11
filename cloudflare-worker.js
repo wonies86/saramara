@@ -12,17 +12,32 @@
  *  GET  /?url=<페이지주소>   → { title, description, image, price }
  *  GET  /models             → { ok, models:[...실제로 쓸 수 있는 모델], configured:[...], working:[...] }
  *                             (Google 모델 목록이 바뀌었을 때 이 주소로 바로 확인)
- *  POST /analyze            ← { url, name, price, listPrice, imageBase64, mimeType, image }
- *                           → { name, price, image, pros:[2], cons:[2], verdict }
+ *  POST /analyze            ← { url, name, price, listPrice, imageBase64, mimeType, image, engine? }
+ *                           → { name, price, image, pros:[2], cons:[2], verdict, engine }
  *                           (분석할 상품명·사진이 하나도 없으면 422와 안내 메시지)
+ *                           engine 은 실제로 분석한 곳: "gemini" 또는 "workers-ai:<모델>"
+ *                           (진단용으로 body.engine = "ai" 를 보내면 Workers AI 로만 분석해요)
  *
  * GEMINI_API_KEY 가 없으면 POST 는 500 과 "GEMINI_API_KEY 환경변수가 설정되지 않았습니다" 를 돌려줍니다.
+ *
+ * 위치 제한 대비
+ *  - Smart Placement(설정 → 배치 → 스마트)로 Gemini 호출이 가까운(미국) 데이터센터에서 나가게 했어요.
+ *  - 그래도 홍콩(HKG) 같은 엣지에서 "User location is not supported for the API use." 400 이 나면
+ *    Workers AI 바인딩(AI)의 비전 모델로 한 번 더 분석해 사용자에게는 그대로 결과가 보이게 해요.
+ *    (바인딩은 설정 → 바인딩 → Workers AI, 변수 이름 AI)
  */
 
 /* Gemini 모델 fallback — 앞에서부터 시도하고 실패하면 다음 모델로 넘어가요.
  * 뒤 두 개는 Google이 "최신 flash/flash-lite"로 계속 갱신해 주는 별칭이라 모델 이름이 바뀌어도 버텀니다.
  * 그래도 문제가 있으면 GET /models 로 실제 목록을 확인해 이 줄만 고치면 됩니다. */
 const MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
+/* Workers AI 대체 모델 — Gemini가 위치 제한으로 막힐 때만 써요. 앞에서부터 시도합니다.
+ * 셋 다 사진을 읽는 비전 모델이고, 응답 형식이 달라도 aiText()가 문자열만 뽑아 씁니다. */
+const AI_MODELS = [
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/qwen/qwen3.8-27b'
+];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -86,7 +101,9 @@ async function handleModels(env) {
       ok: true,
       models: list,
       configured: MODELS,
-      working: MODELS.filter(function (m) { return list.indexOf(m) >= 0; })
+      working: MODELS.filter(function (m) { return list.indexOf(m) >= 0; }),
+      workersAi: !!(env && env.AI),
+      workersAiModels: AI_MODELS
     });
   } catch (e) {
     return sendError(e);
@@ -292,14 +309,39 @@ async function handleAnalyze(req, env) {
     return send({ error: '상품명과 사진을 모두 넣어 주세요' }, 422);
   }
 
-  const parts = [{ text: buildPrompt(name, price, listPrice, link, meta, !!imgData) }];
+  const prompt = buildPrompt(name, price, listPrice, link, meta, !!imgData);
+  const parts = [{ text: prompt }];
   if (imgData) parts.push({ inline_data: { mime_type: imgMime || 'image/jpeg', data: imgData } });
 
-  let ai;
-  try {
-    ai = await callGemini(env.GEMINI_API_KEY, parts);
-  } catch (e) {
-    return sendError(e);
+  let ai, engine = 'gemini';
+  const forceAI = body.engine === 'ai' || body.engine === 'workers-ai';
+  if (forceAI) {
+    /* 진단용: Workers AI 만으로 분석 (바인딩·모델 동작 확인) */
+    let out;
+    try {
+      out = await callWorkersAI(env, prompt, imgData, imgMime);
+    } catch (e) {
+      return sendError(e);
+    }
+    ai = out.value; engine = 'workers-ai:' + out.model;
+  } else {
+    try {
+      ai = await callGemini(env.GEMINI_API_KEY, parts);
+    } catch (e) {
+      /* 위치 제한(HKG 등)으로 Gemini가 막히면 Workers AI 로 한 번 더 */
+      if (e && e.locationBlocked && env && env.AI) {
+        console.log('gemini location blocked → workers-ai fallback');
+        let out;
+        try {
+          out = await callWorkersAI(env, prompt, imgData, imgMime);
+        } catch (e2) {
+          return sendError(fail(502, 'AI 분석에 실패했어요 · Gemini 위치 제한(' + cleanMsg(e.message) + ') 후 Workers AI 대체도 실패 · ' + cleanMsg(e2.message)));
+        }
+        ai = out.value; engine = 'workers-ai:' + out.model;
+      } else {
+        return sendError(e);
+      }
+    }
   }
 
   return send({
@@ -308,7 +350,8 @@ async function handleAnalyze(req, env) {
     image: imgUrl || '',
     pros: ai.pros,
     cons: ai.cons,
-    verdict: ai.verdict
+    verdict: ai.verdict,
+    engine: engine
   });
 }
 
@@ -412,12 +455,18 @@ async function callGemini(key, parts) {
       out = await geminiOnce(key, model, parts);
       // 400이 키 문제가 아니라 이미지 형식·크기 때문일 때가 있어요.
       // 이미지를 빼고 같은 모델에 한 번 더 물어보고, 그래도 안 되면 실제 원인을 알려 줘요.
-      if (!out.ok && out.status === 400 && hasImage) {
+      // 단 위치 제한(홍콩 엣지 등)은 이미지를 빼도 그대로라 바로 Workers AI 대체로 넘겨요.
+      if (!out.ok && out.status === 400 && hasImage && !locationBlocked(out.msg)) {
         const textOnly = parts.filter(function (p) { return !(p && p.inline_data); });
         out = await geminiOnce(key, model, textOnly);
       }
       if (out.ok) return out.value;
       if (keyProblem(out.msg)) throw fail(502, 'Gemini 키가 올바르지 않아요 · Worker Secret GEMINI_API_KEY를 확인해 주세요');
+      if (locationBlocked(out.msg)) {
+        const loc = fail(502, cleanMsg(out.msg));
+        loc.locationBlocked = true;
+        throw loc;
+      }
       const retryable = out.status === 0 || out.status === 404 || out.status >= 500;
       if (!retryable || attempt === 2) break;
       await sleep(300);
@@ -447,6 +496,79 @@ async function callGemini(key, parts) {
       : 'AI 모델이 모두 실패했어요 · ') + tried.join(' | ').slice(0, 260));
   }
   throw lastErr;
+}
+
+/* ---------- 2-b. Workers AI 대체 분석 (Gemini 위치 제한 대비) ---------- */
+function locationBlocked(msg) {
+  return /User location is not supported|not supported for the API use/i.test(String(msg || ''));
+}
+
+async function callWorkersAI(env, prompt, imgData, imgMime) {
+  if (!env || !env.AI) throw fail(502, 'Workers AI 바인딩(AI)이 없어요 · 설정 → 바인딩에서 추가해 주세요');
+  const tried = [];
+  for (const model of AI_MODELS) {
+    const out = await aiOnce(env, model, prompt, imgData, imgMime);
+    if (out.ok) return { value: out.value, model: model };
+    const detail = cleanMsg(out.msg) || String(out.status || '연결 실패');
+    tried.push(model.split('/').pop() + ' → ' + detail);
+    console.log('workers-ai ' + model + ' → ' + (out.status || 0) + (out.msg ? ' · ' + cleanMsg(out.msg) : ''));
+  }
+  throw fail(502, 'Workers AI 대체 분석에 실패했어요 · ' + tried.join(' | ').slice(0, 240));
+}
+
+/* 모델마다 입력 형식이 달라서 두 가지를 차례로 시도해요.
+ *  A) 최신 비전 모델: messages + image_url(dataURL)  B) 구형: image(dataURL) + messages */
+async function aiOnce(env, model, prompt, imgData, imgMime) {
+  const dataUrl = imgData ? 'data:' + (imgMime || 'image/jpeg') + ';base64,' + imgData : '';
+  if (!dataUrl) {
+    return aiRun(env, model, { messages: [{ role: 'user', content: prompt }], max_tokens: 700 });
+  }
+  const a = await aiRun(env, model, {
+    messages: [{ role: 'user', content: [
+      { type: 'image_url', image_url: { url: dataUrl } },
+      { type: 'text', text: prompt }
+    ] }],
+    max_tokens: 700,
+    temperature: 0.4
+  });
+  if (a.ok) return a;
+  const b = await aiRun(env, model, {
+    messages: [{ role: 'user', content: prompt }],
+    image: dataUrl,
+    max_tokens: 700,
+    temperature: 0.4
+  });
+  if (b.ok) return b;
+  return { ok: false, status: b.status || a.status, msg: a.msg || b.msg };
+}
+
+async function aiRun(env, model, input) {
+  let res;
+  try {
+    res = await env.AI.run(model, input);
+  } catch (e) {
+    return { ok: false, status: 0, msg: (e && e.message) || 'Workers AI 실행에 실패했어요' };
+  }
+  const text = aiText(res);
+  if (!text) return { ok: false, status: 200, msg: '빈 응답' };
+  const parsed = parseAI(text);
+  if (!parsed) return { ok: false, status: 200, msg: 'JSON을 읽지 못했어요 · ' + text };
+  return { ok: true, value: parsed };
+}
+
+function aiText(res) {
+  if (!res) return '';
+  if (typeof res === 'string') return res;
+  if (typeof res.response === 'string' && res.response) return res.response;
+  const ch = res.choices && res.choices[0];
+  if (ch && ch.message) {
+    if (typeof ch.message.content === 'string') return ch.message.content;
+    if (Array.isArray(ch.message.content)) {
+      return ch.message.content.map(function (p) { return (p && p.text) || ''; }).join('');
+    }
+  }
+  if (typeof res.result === 'string') return res.result;
+  return '';
 }
 
 function parseAI(s) {

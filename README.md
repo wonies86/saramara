@@ -44,7 +44,7 @@ cloudflare-worker.js            (선택) 사진·상품명 AI 분석 Worker — 
 
 ## AI 자동 분석
 
-**상품명과 사진은 필수**입니다. 새 투표 화면은 처음에 **상품명 + 사진**만 보여 주고, `✨ 사라마라 분석`을 누르면 **가격·장점 2개·단점 2개·한 줄 판정**을 정리한 **결과 카드**가 바로 나타납니다. 카드의 `직접 수정`을 누르면 입력칸이 열려 고칠 수 있고, `+ 가격·장단점 직접 입력`으로 분석 없이 직접 적을 수도 있습니다. 이미 직접 적은 칸은 덮어쓰지 않습니다.
+**상품명과 사진은 필수**입니다. 새 투표 화면은 처음에 **상품명 + 사진 + 가격(선택)** 순서로 보여 주고, `✨ 사라마라 분석`을 누르면 **가격·장점 2개·단점 2개·한 줄 판정**을 정리한 **결과 카드**가 바로 나타납니다. 가격을 미리 적어 두면 분석은 그 값을 참고만 하고 덮어쓰지 않으며(비워 두면 사진에서 읽은 가격으로 채워 줍니다), 정가·배송 메모·장단점·판정 칸은 `+ 정가·장단점 직접 입력`으로 열어 직접 적을 수도 있습니다. 이미 직접 적은 칸은 덮어쓰지 않습니다.
 
 동작 순서
 
@@ -55,7 +55,8 @@ cloudflare-worker.js            (선택) 사진·상품명 AI 분석 Worker — 
 - 400 응답이 **키 문제(`API_KEY_INVALID` / `API key not valid`)일 때만** “키가 올바르지 않아요”로 안내하고, 그 외 400(이미지 형식·크기 등)은 **이미지를 빼고 한 번 더 시도**한 뒤 실제 원인을 보여 줍니다.
 - 분석할 재료가 하나도 없으면(상품명도 사진도 없이 막힌 링크만 온 경우) Worker가 **HTTP 422**로 `스마트스토어·쿠팡처럼 자동 읽기가 막힌 링크예요 · 상품 캡처 사진이나 상품명을 같이 넣어 주세요`를 돌려주고, 앱은 그 문구를 그대로 보여 줍니다.
 - Worker는 Gemini 모델을 `cloudflare-worker.js` 상단 `MODELS` 순서로 시도하고, 404·5xx·연결 실패는 300ms 뒤 한 번 더 시도합니다. 모두 실패하면 **실패한 모델 이름과 Google이 준 에러 문구**를 그대로 메시지에 담아 돌려줍니다.
-- 모델 이름이 바뀌었는지 확인할 때는 Worker의 `GET /models` — 지금 실제로 쓸 수 있는 모델 목록과 `MODELS` 중 맞는 것이 무엇인지 보여 줍니다.
+- 모델 이름이 바뀌었는지 확인할 때는 Worker의 `GET /models` — 지금 실제로 쓸 수 있는 모델 목록과 `MODELS` 중 맞는 것이 무엇인지, Workers AI 바인딩이 붙었는지 보여 줍니다.
+- **위치 제한 대비**: Worker는 ① 설정 → 배치 → **스마트(Placement)** 로 Gemini 호출이 가까운(미국) 데이터센터에서 나가게 하고, ② 그래도 `User location is not supported` 400이 나면 **Workers AI 바인딩(`AI`)** 의 비전 모델(`AI_MODELS` 순서: llama-4-scout → gemma-4-26b → qwen3.8-27b)로 한 번 더 분석합니다. 응답의 `engine` 값이 실제로 분석한 곳(`gemini` 또는 `workers-ai:<모델>`)이고, 진단용으로 `body.engine = "ai"`를 보내면 Workers AI만으로 돌려 볼 수 있습니다.
 
 ### Worker로 단톡방 친구들과 키 없이 함께 쓰기 (기본 설정됨)
 
@@ -65,12 +66,14 @@ Gemini 키를 페이지에 넣으면 소스가 공개되어 키가 그대로 노
 2. `cloudflare-worker.js` 내용을 붙여넣고 **Deploy**
 3. Worker → **Settings → Variables and Secrets** → **Secret** 추가
    - 이름 `GEMINI_API_KEY`, 값 aistudio.google.com에서 발급한 키
-4. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **🤖 AI 분석 Worker 주소**에 덮어쓰기 (기본값을 지우면 AI 분석이 꺼지고, 다시 입력하면 켜집니다)
-5. **공유 코드 복사** → 카톡방에 보내면 친구 폰에도 Worker 주소가 들어가 **각자 키 없이** AI 분석을 같이 씁니다. 공유 링크(`?poll=…`, `?camp=…`)에도 함께 붙습니다.
+4. Worker → **Settings → Bindings → 바인딩 추가 → Workers AI**, 변수 이름 `AI` (위치 제한 대체용)
+5. Worker → **Settings → Runtime → 배치 → 스마트** (Smart Placement)
+6. 나온 주소(`https://이름.계정.workers.dev`)를 앱 ⚙️ 설정 → **🤖 AI분석 Worker 주소**에 덮어쓰기 (기본값을 지우면 AI 분석이 꺼지고, 다시 입력하면 켜집니다)
+7. **공유 코드 복사** → 카톡방에 보내면 친구 폰에도 Worker 주소가 들어가 **각자 키 없이** AI 분석을 같이 씁니다. 공유 링크(`?poll=…`, `?camp=…`)에도 함께 붙습니다.
 
 Worker API
 
-- `POST /analyze` ← `{ name, price, listPrice, imageBase64, mimeType }` (+ 예전 호환용 `url`, `image`) → `{ name, price, image, pros:[2], cons:[2], verdict }`
+- `POST /analyze` ← `{ name, price, listPrice, imageBase64, mimeType }` (+ 예전 호환용 `url`, `image`, 진단용 `engine`) → `{ name, price, image, pros:[2], cons:[2], verdict, engine }`
 - `GET /?url=<페이지주소>` → `{title, description, image, price}` — 앱에서는 쓰지 않는 서버용 링크 읽기(막는 사이트는 실패)
 - `OPTIONS` → CORS preflight, `GET /` → 상태 확인
 - `GEMINI_API_KEY`가 없으면 `POST /analyze`는 500과 `GEMINI_API_KEY 환경변수가 설정되지 않았습니다`를 돌려줍니다.

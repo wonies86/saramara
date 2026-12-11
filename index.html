@@ -854,7 +854,7 @@ function renderVoteBar(){
 }
 
 /* ---- 새 투표 폼 ---- */
-/* 기본은 상품명+사진만. 가격·장단점·판정 칸은 숨겨 두고(값은 그대로 살아 있음),
+/* 기본은 상품명+사진+가격(선택). 정가·장단점·판정 칸은 숨겨 두고(값은 그대로 살아 있음),
    ✨ 사라마라 분석을 누르면 정리된 결과를 카드로 보여 줘요. */
 function newPollHTML(){
   return '<div class="nhead"><button class="back" type="button" data-act="cancel-new">‹ 취소</button><b>새 투표 만들기</b></div>'+
@@ -868,15 +868,13 @@ function newPollHTML(){
       '<input id="npCam" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
       '<input id="npFile" type="file" accept="image/*" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
     '</div><p class="tinynote" style="margin-top:7px">찍거나 고른 사진은 긴 변 1000px로 줄여서 이 기기에 저장해요.</p></div>'+
+    '<div class="fld"><label for="npPrice">가격 <em>선택</em></label><input id="npPrice" inputmode="numeric" placeholder="비워 두면 사진에서 읽어요"></div>'+
     '<button class="btn ai" type="button" id="npAi">✨ 사라마라 분석</button>'+
     '<p class="tinynote" id="npHelp">사진과 상품명만 넣고 <b>✨ 사라마라 분석</b>을 누르면 가격·장점·단점·한 줄 판정을 알아서 정리해요. 기본 Worker로 각자 키 없이 바로 되고, ⚙️ 설정에서 주소를 바꿀 수 있어요.</p>'+
     '<div id="npSummary" hidden></div>'+
-    '<button class="morelink" type="button" id="npMoreBtn">+ 가격·장단점 직접 입력</button>'+
+    '<button class="morelink" type="button" id="npMoreBtn">+ 정가·장단점 직접 입력</button>'+
     '<div id="npFields" hidden>'+
-      '<div class="grid2">'+
-        '<div class="fld"><label for="npPrice">가격</label><input id="npPrice" inputmode="numeric" placeholder="719000"></div>'+
-        '<div class="fld"><label for="npList">정가</label><input id="npList" inputmode="numeric" placeholder="899000"></div>'+
-      '</div>'+
+      '<div class="fld"><label for="npList">정가</label><input id="npList" inputmode="numeric" placeholder="899000"></div>'+
       '<div class="fld"><label for="npShip">배송 메모</label><input id="npShip" maxlength="40" placeholder="무료배송 · 내일 도착"></div>'+
       '<div class="fld"><label for="npPro1">장점 <em>최대 2개</em></label><input id="npPro1" maxlength="30" placeholder="예: 노캔·음질 최상"><input id="npPro2" maxlength="30" placeholder="예: 30시간 재생"></div>'+
       '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
@@ -893,10 +891,11 @@ function npSummaryData(){
 }
 function npSummaryHTML(){
   var d=npSummaryData();
-  if(!d.price && !d.list && !d.pros.length && !d.cons.length && !d.verdict) return '';
+  if(!d.list && !d.pros.length && !d.cons.length && !d.verdict) return '';
   var h='<div class="aicard"><div class="aicard-h"><div class="t">✨ 사라마라 분석 결과</div>'+
     '<button class="e" type="button" id="npEdit">직접 수정</button></div>';
-  if(d.price||d.list) h+='<div class="price2">'+(d.price?fmtWon(d.price):'')+(d.list?' <s>'+fmtWon(d.list)+'</s>':'')+'</div>';
+  /* 가격은 기본 노출 입력칸이라 카드에 또 쓰지 않아요. 정가가 있을 때만 비교용으로 같이 보여 줍니다. */
+  if(d.list) h+='<div class="price2">'+(d.price?fmtWon(d.price):'')+' <s>'+fmtWon(d.list)+'</s></div>';
   if(d.pros.length||d.cons.length){
     h+='<div class="chips2">'+d.pros.map(function(t){ return '<span class="chip2 plus">+ '+esc(t)+'</span>'; }).join('')+
       d.cons.map(function(t){ return '<span class="chip2 minus">− '+esc(t)+'</span>'; }).join('')+'</div>';
@@ -911,13 +910,13 @@ function paintNpSummary(){
   var e=$('#npEdit',box);
   if(e) e.onclick=function(){ openNpFields(true); };
   var f=$('#npFields'), mb=$('#npMoreBtn');
-  if(mb && f && f.hidden) mb.textContent=(h?'가격·장단점 직접 수정':'+ 가격·장단점 직접 입력');
+  if(mb && f && f.hidden) mb.textContent=(h?'정가·장단점 직접 수정':'+ 정가·장단점 직접 입력');
 }
 function openNpFields(open){
   var f=$('#npFields'), b=$('#npMoreBtn');
   if(!f) return;
   f.hidden=!open;
-  if(b) b.textContent = open ? '– 접기' : (($('#npSummary')&&!$('#npSummary').hidden)?'가격·장단점 직접 수정':'+ 가격·장단점 직접 입력');
+  if(b) b.textContent = open ? '– 접기' : (($('#npSummary')&&!$('#npSummary').hidden)?'정가·장단점 직접 수정':'+ 정가·장단점 직접 입력');
 }
 function bindNewPoll(){
   function onPick(input){
@@ -939,6 +938,8 @@ function bindNewPoll(){
   if(mb) mb.onclick=function(){ var f=$('#npFields'); openNpFields(!!(f&&f.hidden)); };
   var fields=$('#npFields');
   if(fields) fields.addEventListener('input',function(){ var s=$('#npSummary'); if(s&&!s.hidden) paintNpSummary(); });
+  var priceEl=$('#npPrice');
+  if(priceEl) priceEl.addEventListener('input',function(){ var s=$('#npSummary'); if(s&&!s.hidden) paintNpSummary(); });
   if(state.npImage) paintThumb(state.npImage);
   paintNpSummary();
 }
