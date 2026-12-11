@@ -310,6 +310,11 @@ main[hidden]{display:none}
 .setrow .btn{flex:1;height:40px;font-size:12.5px;border-radius:10px}
 .saved{font-size:10.5px;font-weight:800;color:var(--green);margin-left:6px;opacity:0;transition:opacity .2s}
 .saved.on{opacity:1}
+/* 카톡 인앱 → 외부 브라우저 안내 시트 */
+.kx-body{font-size:13px;line-height:1.6;color:#3D434B;letter-spacing:-.01em}
+.kx-tip{margin-top:11px;font-size:11.5px;line-height:1.45;font-weight:700;color:var(--green-d);background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:9px 11px;letter-spacing:-.01em}
+.kxs .sfoot{flex-direction:column-reverse;gap:7px}
+.kxs .sfoot .btn{width:100%;flex:none}
 
 /* 선택 시트 */
 .pick{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #F5F6F8;width:100%;text-align:left}
@@ -1887,6 +1892,60 @@ function askConfirm(msg,okLabel,danger){
   });
 }
 
+/* ---------- 7-1. 카카오톡 인앱 브라우저 → 외부 브라우저 안내 ---------- */
+/* 카톡 인앱에서는 사진 업로드·기기 저장이 막히거나 따로 저장돼요. 그래서 인앱으로 들어오면
+   한 번만 안내하고, 공유 코드(#c=)·투표 쿼리(?poll=)가 붙은 주소를 그대로 크롬/사파리로 넘겨요. */
+var KX_HREF_BOOT=location.href;           /* init이 #c=를 지우기 전 주소를 먼저 붙잡아 둬요 */
+var KX_KEY='saramara.kakaotalk.dismissed';
+var kxLastScheme='';
+function kxInApp(){ return /kakaotalk/i.test(navigator.userAgent||''); }
+function kxDismissed(){ try{ return sessionStorage.getItem(KX_KEY)==='1'; }catch(e){ return false; } }
+function kxMarkDismissed(){ try{ sessionStorage.setItem(KX_KEY,'1'); }catch(e){} }
+/* 외부로 넘길 주소 = 처음 들어온 주소 그대로(#c=·?poll= 포함). 없으면 현재 주소 */
+function kxTargetUrl(){ return (KX_HREF_BOOT && KX_HREF_BOOT.indexOf('#c=')>=0) ? KX_HREF_BOOT : (KX_HREF_BOOT||location.href); }
+function kxScheme(){ return 'kakaotalk://web/openExternal?url='+encodeURIComponent(kxTargetUrl()); }
+function kxIsIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent||''); }
+function kxOpenExternal(){
+  var scheme=kxScheme();
+  kxLastScheme=scheme;                    /* 검수·진단용 기록 */
+  kxMarkDismissed();
+  try{ location.href=scheme; }catch(e){}
+  /* 기기·카톡 버전에 따라 스킴이 막히면 800ms 뒤 안내 토스트로 대체 */
+  setTimeout(function(){
+    if(document.hidden) return;
+    toast(kxIsIOS()?'안 열리면 오른쪽 위/아래 ⋯ → 다른 브라우저로 열기를 눌러 주세요'
+                  :'안 열리면 오른쪽 아래 ⋮ → 다른 브라우저로 열기를 눌러 주세요');
+  },800);
+}
+function openKakaoSheet(){
+  if(!kxInApp()||kxDismissed()||sheetHost) return;
+  var host=openSheet('🌐 외부 브라우저로 열까요?',
+    '<p class="kx-body">카카오톡 안에서는 사진 업로드가 막히거나 내 기기 설정과 따로 저장될 수 있어요. 크롬·사파리로 열면 바로 편하게 쓸 수 있어요.</p>'+
+    '<p class="kx-tip">연결 상태(공유 코드·투표 링크)는 그대로 이어져요.</p>',
+    '<button class="btn ghost" type="button" data-kx="stay">여기서 그냥 볼게요</button>'+
+    '<button class="btn green" type="button" data-kx="out">🌐 외부 브라우저로 열기</button>',
+    function(h){
+      $$('[data-kx]',h).forEach(function(b){
+        b.onclick=function(){
+          if(b.dataset.kx==='out'){ kxOpenExternal(); closeSheet(); }
+          else { kxMarkDismissed(); closeSheet(); }
+        };
+      });
+    },
+    function(){ kxMarkDismissed(); });   /* ✕·배경으로 닫아도 다시 띄우지 않아요 */
+  if(host) host.classList.add('kxs');
+}
+/* #c= 적용(applyCode)이 먼저 끝난 뒤에 안내를 띄워요. 안 되면 2.5초 뒤 그냥 띄워요. */
+function kxBootAfterApply(codePromise){
+  if(!kxInApp()||kxDismissed()) return;
+  var done=false;
+  function go(){ if(done) return; done=true; openKakaoSheet(); }
+  if(codePromise && codePromise.then){
+    codePromise.then(function(){ setTimeout(go,120); }, function(){ setTimeout(go,120); });
+    setTimeout(go,2500);
+  } else setTimeout(go,450);
+}
+
 /* ---------- 8. 라우팅/이벤트 ---------- */
 function setUrl(param,id){
   try{
@@ -1947,8 +2006,9 @@ function init(){
   var code=m?decodeURIComponent(m[1]):(qc||null);
   var routePoll=new URLSearchParams(location.search).get('poll');
   var routeCamp=new URLSearchParams(location.search).get('camp');
+  var codeReady=null;
   if(code){
-    applyCode(code);
+    codeReady=applyCode(code);
     try{ history.replaceState(null,'',pagePath()+(routePoll?('?poll='+encodeURIComponent(routePoll)):'')); }catch(e){}
   }
   if(routePoll){ state.tab='vote'; state.currentPollId=routePoll; state.voteMode='detail'; }
@@ -1984,13 +2044,16 @@ function init(){
   setInterval(function(){ if(sbReady()) syncTick(); },5000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && sbReady()) pull(true); });
   window.addEventListener('online',function(){ if(sbReady()) pull(true); });
+  /* 카톡 인앱이면 외부 브라우저 안내 — #c= 적용이 먼저, 안내는 그다음 */
+  kxBootAfterApply(codeReady);
 }
 init();
 
 /* 디버그용 (검수 스크립트에서 상태 확인) */
 window.__saramara={state:state,render:render,pull:pull,saveNewPoll:saveNewPoll,siteEditOpen:siteEditOpen,shareLink:shareLink,campShareText:campShareText,shareCurrent:shareCurrent,pollShareText:pollShareText,cfgCode:cfgCode,applyCode:applyCode,aiAnalyze:aiAnalyze,workerAnalyzeUrl:workerAnalyzeUrl,
   doVote:doVote,delPoll:delPoll,defaultVoteMode:defaultVoteMode,listCardHTML:listCardHTML,paintNpSummary:paintNpSummary,
-  adminRecord:adminRecord,adminSetPin:adminSetPin,adminVerifyPin:adminVerifyPin,adminIsUnlocked:adminIsUnlocked,canDeletePoll:canDeletePoll,adminDigest:adminDigest,sha256Hex:sha256Hex};
+  adminRecord:adminRecord,adminSetPin:adminSetPin,adminVerifyPin:adminVerifyPin,adminIsUnlocked:adminIsUnlocked,canDeletePoll:canDeletePoll,adminDigest:adminDigest,sha256Hex:sha256Hex,
+  kx:{inApp:kxInApp,dismissed:kxDismissed,target:kxTargetUrl,scheme:kxScheme,show:openKakaoSheet,last:function(){ return kxLastScheme; }}};
 })();
 </script>
 </body>
