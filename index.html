@@ -104,6 +104,50 @@ main[hidden]{display:none}
 .pchip{flex:0 0 auto;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;color:#4A5058;background:var(--soft);border-radius:999px;padding:7px 11px;border:1px solid transparent}
 .pchip.on{background:var(--green-soft);border-color:var(--green-line);color:var(--green-d);font-weight:800}
 
+/* ---- 목록형 화면 ---- */
+.vlist{display:flex;flex-direction:column;gap:9px;padding-top:11px}
+.lcard{display:flex;gap:11px;border:1px solid var(--line);border-radius:16px;padding:11px;background:#fff;text-align:left;width:100%;cursor:pointer}
+.lcard:active{transform:scale(.995)}
+.lthumb{width:80px;height:80px;flex:0 0 80px;border-radius:12px;overflow:hidden;background:#F5F3F0;position:relative}
+.lthumb img{width:100%;height:100%;object-fit:cover}
+.lthumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.4}
+.lbody{flex:1;min-width:0;display:flex;flex-direction:column}
+.lname{font-size:13.5px;font-weight:800;line-height:1.3;letter-spacing:-.03em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.lprice{font-size:11.5px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
+.lprice s{font-size:10.5px;font-weight:600;color:#B0B5BC;margin-left:3px;text-decoration-color:#C9CDD3}
+.lmeter{margin-top:auto;padding-top:9px}
+.lbar{height:5px;border-radius:999px;background:#EDEFF2;overflow:hidden;display:flex}
+.lbar .y{background:var(--green)}
+.lbar .n{background:#D5D8DE;flex:1}
+.lcnt{margin-top:5px;font-size:10.5px;font-weight:700;color:var(--gray);letter-spacing:0}
+.lcnt b{color:var(--green-d);font-weight:800}
+.lcnt b.m{color:#4A5058}
+.lmini{display:flex;gap:6px;margin-top:8px}
+.lmini button{flex:1;min-width:0;height:33px;border-radius:9px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid transparent;white-space:nowrap}
+.lmini .s{background:var(--green-soft);color:var(--green-d);border-color:var(--green-line)}
+.lmini .m{background:#F5F6F8;color:#2B3037;border-color:#E7E9ED}
+.lmini .on.s{box-shadow:0 0 0 2px rgba(15,122,77,.35) inset}
+.lmini .on.m{box-shadow:0 0 0 2px rgba(43,48,55,.25) inset}
+.lmini button:active{transform:scale(.97)}
+.backlist{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:var(--green-d);background:var(--green-soft);border:1px solid var(--green-line);border-radius:999px;padding:7px 11px;letter-spacing:-.02em}
+.vlist-hint{padding:11px 2px 2px;font-size:10.5px;color:var(--light);text-align:center;letter-spacing:-.02em}
+
+/* ---- 새 투표: 분석 결과 요약 ---- */
+.morelink{display:inline-block;font-size:11.5px;font-weight:800;color:var(--gray);padding:10px 2px 2px;letter-spacing:-.02em}
+#npFields{margin-top:8px;border-top:1px solid var(--line);padding-top:2px}
+.aicard{margin-top:12px;border:1px solid var(--green-line);background:var(--green-soft);border-radius:14px;padding:12px 13px}
+.aicard-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.aicard-h .t{font-size:11.5px;font-weight:800;color:var(--green-d);letter-spacing:-.01em}
+.aicard-h .e{font-size:10.5px;font-weight:800;color:var(--green-d);border:1px solid var(--green-line);background:#fff;border-radius:999px;padding:4px 9px}
+.aicard .price2{font-size:18px;font-weight:800;letter-spacing:-.04em;color:#0B3F2A}
+.aicard .price2 s{font-size:11px;font-weight:600;color:#7C9186;margin-left:3px;text-decoration-color:#A9C4B6}
+.aicard .chips2{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.aicard .chip2{font-size:11px;font-weight:700;background:#fff;border-radius:7px;padding:5px 7px;color:#3D434B;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aicard .chip2.plus{color:var(--green-d)}
+.aicard .chip2.minus{color:#6B5B5B}
+.aicard .verdict2{font-size:11.5px;line-height:1.45;color:#274438;margin-top:8px;display:flex;gap:6px}
+.aicard .verdict2 b{flex:0 0 auto;color:#0B3F2A;font-weight:800}
+
 .detail{padding-top:10px}
 .prod{height:210px;border-radius:18px;background:#F5F3F0;overflow:hidden;position:relative}
 .prod img{width:100%;height:100%;object-fit:cover;object-position:50% 46%}
@@ -338,7 +382,7 @@ function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on')
 /* ---------- 1. 저장 ---------- */
 /* 저장 키는 v2부터 시작해요. v1에 남아 있던 데모 데이터(헤드폰 투표·가평 캠핑)는
    아래 migrate()에서 한 번 지우고 빈 상태로 시작합니다. 설정(cfg)만 v1 그대로 이어받아요. */
-var LS={polls:'saramara.polls.v2', plan:'saramara.plan.v2', cfg:'saramara.cfg.v1', token:'saramara.token.v1', proxyOff:'saramara.proxyoff.v1'};
+var LS={polls:'saramara.polls.v2', plan:'saramara.plan.v2', cfg:'saramara.cfg.v1', token:'saramara.token.v1', proxyOff:'saramara.proxyoff.v1', admin:'saramara.admin.v1'};
 /* 기본 Worker 주소 — 처음 열거나 공유 링크로 들어오면 이 주소가 미리 채워져 있어요.
    설정에서 지우면 꺼지고(LS.proxyOff), 다른 주소로 덮어쓰면 그 주소를 써요. */
 var DEFAULT_PROXY='https://saramara-ai.wonies86.workers.dev';
@@ -349,7 +393,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ 
 
 var state={
   polls:[], plan:null, cfg:{sbUrl:'',sbKey:'',gemini:'',kakao:'',proxy:''},
-  token:'', tab:'home', currentPollId:null, voteMode:'detail',
+  token:'', tab:'home', currentPollId:null, voteMode:'detail', adminUnlocked:false,
   npImage:'', itemTag:'장보기', draftItem:'',
   pulling:false, syncOk:false, syncErr:'', lastPollPull:0, syncWarned:false,
   sig:'', picked:{}
@@ -379,6 +423,80 @@ function loadLocal(){
 function savePolls(){ lsSet(LS.polls,state.polls); }
 function savePlan(){ lsSet(LS.plan,state.plan); }
 function saveCfg(){ lsSet(LS.cfg,state.cfg); }
+
+/* ---------- 1-1. 관리자(방장) 삭제 잠금 ----------
+   암호 원문은 어디에도 저장하지 않고, 기기에는 솔트+해시만(saramara.admin.v1) 둡니다.
+   공유 코드/공유 링크에는 이 해시만 담겨서 PC·친구 폰에서도 같은 암호로 검증할 수 있어요.
+   잠금 해제 상태(adminUnlocked)는 메모리에만 있고 공유 데이터에는 절대 들어가지 않습니다. */
+var ADMIN_ITER=20000;
+function sha256Hex(ascii){
+  function rightRotate(v,a){ return (v>>>a)|(v<<(32-a)); }
+  var maxWord=Math.pow(2,32), result='', words=[], asciiBitLength=ascii.length*8;
+  var hash=sha256Hex.h=sha256Hex.h||[], k=sha256Hex.k=sha256Hex.k||[];
+  var primeCounter=k.length, isComposite={};
+  for(var candidate=2; primeCounter<64; candidate++){
+    if(!isComposite[candidate]){
+      for(var i=0;i<313;i+=candidate) isComposite[i]=candidate;
+      hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii+='\x80';
+  while(ascii.length%64-56) ascii+='\x00';
+  for(i=0;i<ascii.length;i++){
+    var j=ascii.charCodeAt(i);
+    if(j>>8) return '';
+    words[i>>2]|=j<<((3-i)%4)*8;
+  }
+  words[words.length]=(asciiBitLength/8/Math.pow(2,32))|0;
+  words[words.length]=asciiBitLength;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16), oldHash=hash;
+    hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15], w2=w[i-2];
+      var a=hash[0], e=hash[4];
+      var temp1=hash[7]+(rightRotate(e,6)^rightRotate(e,11)^rightRotate(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]
+        +(w[i]=(i<16)?w[i]:(w[i-16]+(rightRotate(w15,7)^rightRotate(w15,18)^(w15>>>3))+w[i-7]+(rightRotate(w2,17)^rightRotate(w2,19)^(w2>>>10))|0));
+      var temp2=(rightRotate(a,2)^rightRotate(a,13)^rightRotate(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(i=0;i<8;i++) hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(i=0;i<8;i++){ for(j=3;j+1;j--){ var b=(hash[i]>>(j*8))&255; result+=((b<16)?'0':'')+b.toString(16); } }
+  return result;
+}
+function utf8Str(s){ try{ return unescape(encodeURIComponent(String(s))); }catch(e){ return String(s); } }
+function adminDigest(pin,salt,iter){
+  var n=iter||ADMIN_ITER, h=utf8Str(salt+':'+pin);
+  for(var i=0;i<n;i++) h=sha256Hex(utf8Str(h+salt));
+  return h;
+}
+function randHex(n){
+  var a=new Uint8Array(n), i, s='';
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(i=0;i<n;i++) a[i]=Math.floor(Math.random()*256);
+  for(i=0;i<n;i++) s+=('0'+a[i].toString(16)).slice(-2);
+  return s;
+}
+function adminRecord(){ return lsGet(LS.admin,null); }
+function adminSave(rec){ lsSet(LS.admin,rec); }
+function adminIsUnlocked(){ return state.adminUnlocked===true; }
+function adminSetPin(pin){
+  var salt=randHex(16), rec={s:salt,h:adminDigest(pin,salt,ADMIN_ITER),it:ADMIN_ITER,at:nowISO()};
+  adminSave(rec); return rec;
+}
+function adminVerifyPin(pin){
+  var r=adminRecord(); if(!r||!r.s||!r.h) return false;
+  return adminDigest(pin,r.s,r.it||ADMIN_ITER)===r.h;
+}
+/* 내가 올린 투표이거나 관리자 모드가 켜져 있을 때만 삭제할 수 있어요. */
+function canDeletePoll(p){
+  if(!p) return false;
+  if(adminIsUnlocked()) return true;
+  return !!(p.authorToken && p.authorToken===state.token);
+}
 
 /* ---------- 2. 빈 상태 도우미 ---------- */
 function ensurePlan(){
@@ -572,7 +690,7 @@ function render(){
   $('#homeView').hidden = state.tab!=='home';
   $('#voteView').hidden = state.tab!=='vote';
   $('#campView').hidden = state.tab!=='camp';
-  $('#btnShare').hidden = state.tab==='home' || (state.tab==='vote' && !state.polls.length) || (state.tab==='camp' && planIsBlank(state.plan));
+  $('#btnShare').hidden = state.tab==='home' || (state.tab==='vote' && !state.polls.length) || (state.tab==='vote' && state.voteMode==='list' && state.polls.length>1) || (state.tab==='camp' && planIsBlank(state.plan));
   $('#voteBar').hidden = state.tab!=='vote';
   $('#campBar').hidden = state.tab!=='camp' || planIsBlank(state.plan);
   if(state.tab==='home') renderHome();
@@ -627,6 +745,8 @@ function renderHome(){
 }
 
 /* ---- 사라마라 ---- */
+function defaultVoteMode(){ return state.polls.length>1?'list':'detail'; }
+function pollById(id){ return state.polls.filter(function(p){ return p.id===id; })[0] || null; }
 function renderVote(){
   var host=$('#voteView');
   if(state.voteMode==='new'){ host.innerHTML=newPollHTML(); bindNewPoll(); renderVoteBar(); return; }
@@ -638,16 +758,42 @@ function renderVote(){
       '<button class="btn pri main" type="button" data-act="new">+ 새 투표 만들기</button></div>';
     renderVoteBar(); return;
   }
-  var p=currentPoll();
-  var head='<div class="vhead"><div class="vhead-l">'+(polls.length>1?('<b>'+polls.length+'</b>개 고민 중'):'지금 고민 중')+'</div><button class="mini pri" data-act="new" type="button">+ 새 투표</button></div>';
-  var strip='';
-  if(polls.length>1){
-    strip='<div class="strip">'+polls.map(function(x){
-      return '<button class="pchip'+(x.id===p.id?' on':'')+'" type="button" data-act="open-poll" data-id="'+esc(x.id)+'">'+esc(trunc(x.name||'이름 없음',18))+'</button>';
-    }).join('')+'</div>';
+  if(state.voteMode==='list' && polls.length>1){
+    host.innerHTML='<div class="vhead"><div class="vhead-l"><b>'+polls.length+'</b>개 고민 중</div>'+
+      '<button class="mini pri" data-act="new" type="button">+ 새 투표</button></div>'+
+      '<div class="vlist">'+polls.map(listCardHTML).join('')+'</div>'+
+      '<p class="vlist-hint">카드를 누르면 자세히 · 사라/마라 버튼은 여기서 바로 한 표</p>';
+    renderVoteBar(); return;
   }
-  host.innerHTML=head+strip+'<div class="detail">'+pollHTML(p)+'</div>';
+  var p=currentPoll();
+  if(!p){ state.voteMode='list'; renderVote(); return; }
+  var head = polls.length>1
+    ? '<div class="vhead"><button class="backlist" type="button" data-act="back-list">‹ 전체 목록 ('+polls.length+')</button><button class="mini pri" data-act="new" type="button">+ 새 투표</button></div>'
+    : '<div class="vhead"><div class="vhead-l">지금 고민 중</div><button class="mini pri" data-act="new" type="button">+ 새 투표</button></div>';
+  host.innerHTML=head+'<div class="detail">'+pollHTML(p)+'</div>';
   renderVoteBar();
+}
+/* 목록 카드: 썸네일 + 상품명(2줄) + 가격 + 집계 + 카드 안 1초 투표 */
+function listCardHTML(p){
+  var c=voteCount(p), mine=(p.votes||{})[state.token];
+  var thumb = p.image
+    ? '<div class="lthumb"><img src="'+esc(p.image)+'" alt="'+esc(p.name||'상품 사진')+'" loading="lazy"></div>'
+    : '<div class="lthumb"><div class="ph">🛍️</div></div>';
+  var price = (p.price||p.list)
+    ? '<div class="lprice">'+(p.price?fmtWon(p.price):'')+(p.list?' <s>'+fmtWon(p.list)+'</s>':'')+'</div>'
+    : '';
+  var bar = c.total
+    ? '<div class="y" style="width:'+((c.sara/Math.max(1,c.total))*100)+'%"></div><div class="n"></div>'
+    : '<div class="y" style="width:0"></div><div class="n"></div>';
+  var sOn = mine&&mine.choice==='sara', mOn = mine&&mine.choice==='mara';
+  return '<div class="lcard" data-act="open-poll" data-id="'+esc(p.id)+'">'+thumb+
+    '<div class="lbody"><div class="lname">'+esc(p.name||'상품')+'</div>'+price+
+      '<div class="lmeter"><div class="lbar">'+bar+'</div>'+
+        '<div class="lcnt">사라 <b>'+c.sara+'</b> · 마라 <b class="m">'+c.mara+'</b>'+(c.total?'':' · 아직 표 없음')+'</div></div>'+
+      '<div class="lmini">'+
+        '<button class="s'+(sOn?' on':'')+'" type="button" data-act="vote-mini" data-id="'+esc(p.id)+'" data-choice="sara">🛍️ 사라</button>'+
+        '<button class="m'+(mOn?' on':'')+'" type="button" data-act="vote-mini" data-id="'+esc(p.id)+'" data-choice="mara">✋ 마라</button>'+
+      '</div></div></div>';
 }
 function pollHTML(p){
   var c=voteCount(p), list=comments(p), mine=(p.votes||{})[state.token];
@@ -682,10 +828,12 @@ function pollHTML(p){
       '<div class="hint">로그인 없이 탭 한 번 · 같은 걸 다시 누르면 취소</div>'+
     '</div>'+
     '<div class="cm"><div class="cm-head"><div class="t">친구 한줄평<i>'+list.length+'</i></div></div>'+cm+'</div>'+
-    '<div class="pdel"><button type="button" data-act="del-poll" data-id="'+esc(p.id)+'">이 투표 삭제</button></div>';
+    (canDeletePoll(p)?('<div class="pdel"><button type="button" data-act="del-poll" data-id="'+esc(p.id)+'">'+(adminIsUnlocked()?'이 투표 삭제 (관리자)':'이 투표 삭제')+'</button></div>'):'');
 }
 function renderVoteBar(){
   var bar=$('#voteBar');
+  /* 목록 화면에서는 한줄평 입력 바를 숨겨요 (카드 안 1초 투표만) */
+  if(state.tab==='vote' && state.voteMode==='list'){ bar.innerHTML=''; bar.hidden=true; return; }
   if(state.tab!=='vote'||state.voteMode==='new'){
     bar.innerHTML='<button class="btn ghost" style="flex:1" type="button" data-act="cancel-new">취소</button><button class="btn pri" style="flex:2" type="button" data-act="save-poll">투표 만들기</button>';
     bar.hidden = state.tab!=='vote';
@@ -700,6 +848,8 @@ function renderVoteBar(){
 }
 
 /* ---- 새 투표 폼 ---- */
+/* 기본은 상품명+사진만. 가격·장단점·판정 칸은 숨겨 두고(값은 그대로 살아 있음),
+   ✨ 사라마라 분석을 누르면 정리된 결과를 카드로 보여 줘요. */
 function newPollHTML(){
   return '<div class="nhead"><button class="back" type="button" data-act="cancel-new">‹ 취소</button><b>새 투표 만들기</b></div>'+
   '<form class="np" id="npForm" autocomplete="off" novalidate>'+
@@ -712,17 +862,56 @@ function newPollHTML(){
       '<input id="npCam" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
       '<input id="npFile" type="file" accept="image/*" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0">'+
     '</div><p class="tinynote" style="margin-top:7px">찍거나 고른 사진은 긴 변 1000px로 줄여서 이 기기에 저장해요.</p></div>'+
-    '<div class="grid2">'+
-      '<div class="fld"><label for="npPrice">가격</label><input id="npPrice" inputmode="numeric" placeholder="719000"></div>'+
-      '<div class="fld"><label for="npList">정가</label><input id="npList" inputmode="numeric" placeholder="899000"></div>'+
+    '<button class="btn ai" type="button" id="npAi">✨ 사라마라 분석</button>'+
+    '<p class="tinynote" id="npHelp">사진과 상품명만 넣고 <b>✨ 사라마라 분석</b>을 누르면 가격·장점·단점·한 줄 판정을 알아서 정리해요. 기본 Worker로 각자 키 없이 바로 되고, ⚙️ 설정에서 주소를 바꿀 수 있어요.</p>'+
+    '<div id="npSummary" hidden></div>'+
+    '<button class="morelink" type="button" id="npMoreBtn">+ 가격·장단점 직접 입력</button>'+
+    '<div id="npFields" hidden>'+
+      '<div class="grid2">'+
+        '<div class="fld"><label for="npPrice">가격</label><input id="npPrice" inputmode="numeric" placeholder="719000"></div>'+
+        '<div class="fld"><label for="npList">정가</label><input id="npList" inputmode="numeric" placeholder="899000"></div>'+
+      '</div>'+
+      '<div class="fld"><label for="npShip">배송 메모</label><input id="npShip" maxlength="40" placeholder="무료배송 · 내일 도착"></div>'+
+      '<div class="fld"><label for="npPro1">장점 <em>최대 2개</em></label><input id="npPro1" maxlength="30" placeholder="예: 노캔·음질 최상"><input id="npPro2" maxlength="30" placeholder="예: 30시간 재생"></div>'+
+      '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
+      '<div class="fld"><label for="npVerdict">한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
     '</div>'+
-    '<div class="fld"><label for="npShip">배송 메모</label><input id="npShip" maxlength="40" placeholder="무료배송 · 내일 도착"></div>'+
-    '<div class="fld"><label for="npPro1">장점 <em>최대 2개</em></label><input id="npPro1" maxlength="30" placeholder="예: 노캔·음질 최상"><input id="npPro2" maxlength="30" placeholder="예: 30시간 재생"></div>'+
-    '<div class="fld"><label for="npCon1">단점 <em>최대 2개</em></label><input id="npCon1" maxlength="30" placeholder="예: 385g 무게"><input id="npCon2" maxlength="30" placeholder="예: 리셀 반값"></div>'+
-    '<div class="fld"><label for="npVerdict">AI 한 줄 판정</label><input id="npVerdict" maxlength="80" placeholder="한 줄로 정리해 주세요"></div>'+
-    '<button class="btn ai" type="button" id="npAi">✨ AI 장단점 분석</button>'+
-    '<p class="tinynote">사진과 상품명만 넣고 <b>✨ AI 장단점 분석</b>을 누르면 가격·장점·단점·판정을 채워 줘요. 기본 Worker로 각자 키 없이 바로 되고, ⚙️ 설정에서 주소를 바꾸거나 끌 수 있어요. 결과는 한 번 더 보고 고칠 수 있어요.</p>'+
   '</form>';
+}
+function npVal(sel){ var el=$(sel); return el?String(el.value||'').trim():''; }
+function npSummaryData(){
+  return {price:num(npVal('#npPrice')), list:num(npVal('#npList')),
+    pros:[npVal('#npPro1'),npVal('#npPro2')].filter(Boolean),
+    cons:[npVal('#npCon1'),npVal('#npCon2')].filter(Boolean),
+    verdict:npVal('#npVerdict')};
+}
+function npSummaryHTML(){
+  var d=npSummaryData();
+  if(!d.price && !d.list && !d.pros.length && !d.cons.length && !d.verdict) return '';
+  var h='<div class="aicard"><div class="aicard-h"><div class="t">✨ 사라마라 분석 결과</div>'+
+    '<button class="e" type="button" id="npEdit">직접 수정</button></div>';
+  if(d.price||d.list) h+='<div class="price2">'+(d.price?fmtWon(d.price):'')+(d.list?' <s>'+fmtWon(d.list)+'</s>':'')+'</div>';
+  if(d.pros.length||d.cons.length){
+    h+='<div class="chips2">'+d.pros.map(function(t){ return '<span class="chip2 plus">+ '+esc(t)+'</span>'; }).join('')+
+      d.cons.map(function(t){ return '<span class="chip2 minus">− '+esc(t)+'</span>'; }).join('')+'</div>';
+  }
+  if(d.verdict) h+='<div class="verdict2"><b>한 줄 판정</b><span>'+esc(d.verdict)+'</span></div>';
+  return h+'</div>';
+}
+function paintNpSummary(){
+  var box=$('#npSummary'); if(!box) return;
+  var h=npSummaryHTML();
+  box.innerHTML=h; box.hidden=!h;
+  var e=$('#npEdit',box);
+  if(e) e.onclick=function(){ openNpFields(true); };
+  var f=$('#npFields'), mb=$('#npMoreBtn');
+  if(mb && f && f.hidden) mb.textContent=(h?'가격·장단점 직접 수정':'+ 가격·장단점 직접 입력');
+}
+function openNpFields(open){
+  var f=$('#npFields'), b=$('#npMoreBtn');
+  if(!f) return;
+  f.hidden=!open;
+  if(b) b.textContent = open ? '– 접기' : (($('#npSummary')&&!$('#npSummary').hidden)?'가격·장단점 직접 수정':'+ 가격·장단점 직접 입력');
 }
 function bindNewPoll(){
   function onPick(input){
@@ -740,7 +929,12 @@ function bindNewPoll(){
   onPick($('#npCam'));
   var ai=$('#npAi');
   if(ai) ai.onclick=aiAnalyze;
+  var mb=$('#npMoreBtn');
+  if(mb) mb.onclick=function(){ var f=$('#npFields'); openNpFields(!!(f&&f.hidden)); };
+  var fields=$('#npFields');
+  if(fields) fields.addEventListener('input',function(){ var s=$('#npSummary'); if(s&&!s.hidden) paintNpSummary(); });
   if(state.npImage) paintThumb(state.npImage);
+  paintNpSummary();
 }
 function paintThumb(src){
   var t=$('#npThumb'); if(!t) return;
@@ -899,14 +1093,14 @@ function aiAnalyze(){
   }
   var price=num(priceEl?priceEl.value:''), list=num($('#npList')?$('#npList').value:'');
   var label=btn.innerHTML;
-  btn.disabled=true; btn.innerHTML='🤖 AI가 사진 보는 중…';
+  btn.disabled=true; btn.innerHTML='✨ 사라마라 분석 중…';
   var job;
   if(wurl){
     job=workerAnalyze({link:'',name:name,price:price,listPrice:list,img:img});
     if(key){
       /* Worker가 잠깐 막혀도 개인 키가 있으면 기존 방식으로 한 번 더 시도해요. */
       job=job.catch(function(err){
-        btn.innerHTML='🤖 AI가 사진 보는 중…';
+        btn.innerHTML='✨ 사라마라 분석 중…';
         return legacyAnalyze(name,img,price,list,key).catch(function(){ throw err; });
       });
     }
@@ -931,8 +1125,9 @@ function aiAnalyze(){
     var g2=out.cons?setIfEmpty('#npCon2',out.cons[1]):false;
     if(g1||g2) filled.push('단점');
     if(setIfEmpty('#npVerdict',out.verdict)) filled.push('판정');
-    if(filled.length) toast('AI가 '+filled.join('·')+' 칸을 채웠어요 · 확인하고 고치세요');
-    else toast('AI가 채울 새 칸이 없어요 · 이미 적은 값은 그대로 뒀어요');
+    paintNpSummary();
+    if(filled.length) toast('✨ 사라마라 분석으로 정리했어요 · 직접 수정할 수 있어요');
+    else toast('새로 채울 값은 없었어요 · 이미 적은 값은 그대로 뒀어요');
   }).catch(function(e){
     toast(e&&e.userMsg ? e.userMsg : 'AI 분석에 실패했어요 · 잠시 뒤 다시');
   }).then(function(){ btn.disabled=false; btn.innerHTML=label; });
@@ -1010,8 +1205,8 @@ function parseAI(s){
 }
 
 /* ---- 투표/한줄평 ---- */
-function doVote(choice){
-  var p=currentPoll(); if(!p) return;
+function doVote(choice,id){
+  var p = id ? pollById(id) : currentPoll(); if(!p) return;
   var v=p.votes[state.token];
   if(v && v.choice===choice){ v.choice=null; }
   else { v=p.votes[state.token]=v||{nick:'',reason:'',at:nowISO()}; v.choice=choice; v.at=nowISO(); }
@@ -1031,11 +1226,16 @@ function doComment(){
   toast('한줄평을 남겼어요');
 }
 function delPoll(id){
-  var p=state.polls.filter(function(x){ return x.id===id; })[0]; if(!p) return;
+  var p=pollById(id); if(!p) return;
+  if(!canDeletePoll(p)){ toast('내가 올린 투표만 지울 수 있어요 · 관리자 모드는 ⚙️ 설정에서 켜요'); return; }
   askConfirm('“'+trunc(p.name,20)+'” 투표를 지울까요? 친구들이 남긴 표와 한줄평도 함께 사라져요.','삭제').then(function(ok){
     if(!ok) return;
     state.polls=state.polls.filter(function(x){ return x.id!==id; });
-    savePolls(); state.currentPollId=(state.polls[0]||{}).id||null;
+    savePolls();
+    /* 남은 개수에 따라 목록/상세로 자연스럽게 */
+    if(!state.polls.length){ state.voteMode='detail'; state.currentPollId=null; }
+    else if(state.polls.length===1){ state.voteMode='detail'; state.currentPollId=state.polls[0].id; }
+    else { state.voteMode='list'; if(!pollById(state.currentPollId)) state.currentPollId=state.polls[0].id; }
     if(sbReady()){
       sbReq('saramara_votes?poll_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}})
         .then(function(){ return sbReq('saramara_polls?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}}); })
@@ -1313,11 +1513,15 @@ function sendShoppingOpen(){
 function pagePath(){ return location.pathname.replace(/index\.html$/,''); }
 function baseUrl(){ return location.origin+pagePath(); }
 function cfgCode(){
-  /* Worker 주소(proxy)는 공개 엔드포인트라 함께 담고, Gemini·카카오 개인 키는 절대 담지 않아요. */
+  /* Worker 주소(proxy)는 공개 엔드포인트라 함께 담고, Gemini·카카오 개인 키는 절대 담지 않아요.
+     관리자 잠금은 암호 대신 솔트+해시만 담아서 같은 방의 다른 기기에서도 같은 암호로 검증되게 해요.
+     암호 원문과 잠금 해제 상태는 어떤 경우에도 담기지 않습니다. */
   var raw={u:sbTrimUrl(state.cfg.sbUrl),k:state.cfg.sbKey||''};
   var p=(state.cfg.proxy||'').trim();
   if(p) raw.p=p;
-  if(!p && (!raw.u||!raw.k)) return '';
+  var a=adminRecord();
+  if(a && a.s && a.h) raw.a={s:a.s,h:a.h,it:a.it||ADMIN_ITER};
+  if(!raw.a && !p && (!raw.u||!raw.k)) return '';
   return 'SARAMARA1:'+b64enc(JSON.stringify(raw));
 }
 function b64enc(s){ return btoa(unescape(encodeURIComponent(s))); }
@@ -1523,11 +1727,13 @@ function openSettings(){
       '<input id="stKakao" type="password" placeholder="카카오 JavaScript 키" spellcheck="false" value="'+esc(c.kakao||'')+'">'+
       '<p class="note">developers.kakao.com → 내 애플리케이션 → JavaScript 키. 앱 설정 → 플랫폼에 이 사이트 도메인을 등록해야 카드가 뜹니다. 없으면 휴대폰 공유창이나 링크 복사로 보내요.<span class="saved" id="svKakao">저장됨</span></p>'+
     '</div></details>'+
+    '<details class="acc" id="adAcc"><summary>🔐 관리자(방장) 삭제 모드</summary><div class="inner" id="adBox">'+adminInnerHTML()+'</div></details>'+
     '<details class="acc"><summary>ℹ️ 이 앱</summary><div class="inner">'+
       '<p class="note">사라마라 · 캠핑 플래너<br>· 살까 말까 투표는 링크를 받은 사람 누구나, 로그인 없이 한 표<br>· 표와 한줄평은 Supabase를 연결하면 친구 폰과 5초마다 맞춰져요<br>· 사진은 올릴 때 이 기기에서 줄여서 저장해요<br>· 입력한 키와 데이터는 이 브라우저에 남고, 지우면 함께 지워져요</p>'+
     '</div></details>';
   var sec=openSheet('설정',body,'<button class="btn pri" type="button" data-x="close">닫기</button>',function(sec){
     $('[data-x="close"]',sec).onclick=closeSheet;
+    bindAdmin(sec);
     var stGem=$('#stGem'), stKakao=$('#stKakao'), stProxy=$('#stProxy');
     stGem.oninput=function(){ state.cfg.gemini=stGem.value.trim(); saveCfg(); flash($('#svGem')); };
     stProxy.oninput=function(){ var v=stProxy.value.trim(); state.cfg.proxy=v; setProxyOff(!v); saveCfg(); flash($('#svProxy')); };
@@ -1565,17 +1771,79 @@ function openSettings(){
   function setState(msg,cls){ var e=$('#stState',sec); if(e){ e.textContent=msg; e.className='state '+(cls||''); } }
   function flash(e){ if(!e) return; e.classList.add('on'); setTimeout(function(){ e.classList.remove('on'); },1400); }
 }
+/* ---- 관리자(방장) 삭제 모드 ---- */
+function adminInnerHTML(){
+  var rec=adminRecord(), on=adminIsUnlocked();
+  var h='<div class="state '+(on?'ok':'')+'" id="adState">'+
+    (on?'관리자 모드 켜짐 · 모든 투표에 삭제 버튼이 보여요':
+     (rec?'잠겨 있어요 · 암호를 넣으면 모든 투표를 지울 수 있어요':
+      '아직 관리자 암호가 없어요 · 처음 정하는 사람이 이 방의 관리자가 돼요'))+'</div>';
+  if(on){
+    h+='<div class="setrow"><button class="btn ghost" type="button" id="adLock">🔒 관리자 모드 끄기</button><button class="btn ghost" type="button" id="adClear">암호 삭제</button></div>';
+    h+='<input id="adPin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="새 관리자 암호 (4자 이상)">';
+    h+='<div class="setrow"><button class="btn pri" type="button" id="adChange">암호 변경</button></div>';
+    h+='<p class="note">암호를 바꾸면 공유 링크의 잠금도 새로 바뀌어요. 이미 링크를 받은 친구에게는 새 링크를 다시 보내 주세요.</p>';
+  } else {
+    h+='<input id="adPin" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 암호 (4자 이상)">';
+    h+='<div class="setrow"><button class="btn pri" type="button" id="adGo">'+(rec?'🔓 잠금 해제':'🔐 관리자 암호로 설정')+'</button></div>';
+    h+='<p class="note">'+(rec?'이 방에는 이미 관리자 암호가 있어요. 모르는 사람은 켤 수도, 새 암호로 덮어쓸 수도 없어요.':'정한 암호는 이 기기에만 저장되고, 친구에게 가는 공유 링크·공유 코드에는 암호 대신 잠금 해시만 담겨요.')+'</p>';
+  }
+  h+='<p class="note" style="margin-top:5px">삭제 버튼은 내가 올린 투표에 보이고, 관리자 모드를 켜면 모든 투표에 보여요. 앱을 새로 열면 다시 잠겨요.</p>';
+  return h;
+}
+function bindAdmin(scope){
+  var box=$('#adBox',scope||document); if(!box) return;
+  var rec=adminRecord();
+  function paint(){ box.innerHTML=adminInnerHTML(); bindAdmin(scope); }
+  function pinOf(sel){
+    var el=$('#'+sel,box); return {el:el, v:el?String(el.value||'').trim():''};
+  }
+  var go=$('#adGo',box);
+  if(go) go.onclick=function(){
+    var p=pinOf('adPin');
+    if(p.v.length<4){ toast('관리자 암호를 4자 이상 넣어 주세요'); if(p.el) p.el.focus(); return; }
+    if(rec){
+      if(adminVerifyPin(p.v)){ state.adminUnlocked=true; paint(); render(); toast('관리자 모드를 켰어요 · 모든 투표를 지울 수 있어요'); }
+      else toast('암호가 맞지 않아요');
+    } else {
+      adminSetPin(p.v); state.adminUnlocked=true; paint(); render();
+      toast('관리자 암호를 정했어요 · 공유 링크로 PC에서도 같은 암호로 열려요');
+    }
+  };
+  var lk=$('#adLock',box);
+  if(lk) lk.onclick=function(){ state.adminUnlocked=false; paint(); render(); toast('관리자 모드를 껐어요'); };
+  var ch=$('#adChange',box);
+  if(ch) ch.onclick=function(){
+    var p=pinOf('adPin2');
+    if(p.v.length<4){ toast('새 암호를 4자 이상 넣어 주세요'); if(p.el) p.el.focus(); return; }
+    adminSetPin(p.v); paint(); toast('암호를 바꿨어요 · 공유 링크를 새로 보내 주세요');
+  };
+  var cl=$('#adClear',box);
+  if(cl) cl.onclick=function(){
+    if(cl.dataset.arm!=='1'){
+      cl.dataset.arm='1'; cl.textContent='정말 삭제할까요?';
+      setTimeout(function(){ if(cl.isConnected){ cl.dataset.arm='0'; cl.textContent='암호 삭제'; } },2600);
+      return;
+    }
+    try{ localStorage.removeItem(LS.admin); }catch(e){}
+    state.adminUnlocked=false; paint(); render(); toast('관리자 암호를 지웠어요 · 다음에 새로 정할 수 있어요');
+  };
+}
 function applyCode(raw){
   return new Promise(function(res){
     try{
       var v=String(raw).trim();
       if(/^SARAMARA1:/.test(v)) v=v.slice('SARAMARA1:'.length);
       var o=JSON.parse(b64dec(decodeURIComponent(v)));
-      var hasSb=!!(o.u&&o.k), hasP=!!(o.p&&/^https?:\/\//i.test(String(o.p)));
-      if(!hasSb && !hasP) return res(false);
+      var hasSb=!!(o.u&&o.k), hasP=!!(o.p&&/^https?:\/\//i.test(String(o.p))), hasA=!!(o.a&&o.a.s&&o.a.h);
+      if(!hasSb && !hasP && !hasA) return res(false);
       if(hasSb){ state.cfg.sbUrl=sbTrimUrl(o.u); state.cfg.sbKey=String(o.k); }
       if(hasP) state.cfg.proxy=String(o.p).trim();
       saveCfg();
+      /* 방의 관리자 잠금을 이 기기로 가져와요. 잠금 해제 상태는 따라오지 않아요. */
+      if(hasA && !state.adminUnlocked){
+        adminSave({s:String(o.a.s),h:String(o.a.h),it:+(o.a.it||ADMIN_ITER),at:nowISO()});
+      }
       state.lastPollPull=0; state.syncWarned=false;
       if(!sbReady()){ render(); return res(true); }
       pull(true).then(function(){ res(true); render(); });
@@ -1628,7 +1896,8 @@ function setUrl(param,id){
   }catch(e){}
 }
 function switchTab(tab){
-  state.tab=tab; state.voteMode='detail';
+  state.tab=tab;
+  state.voteMode = (tab==='vote') ? defaultVoteMode() : 'detail';
   setUrl(null); render();
   window.scrollTo(0,0);
 }
@@ -1638,9 +1907,11 @@ document.addEventListener('click',function(e){
   var act=t.dataset.act;
   if(act==='go'){ switchTab(t.dataset.view==='camp'?'camp':'vote'); }
   else if(act==='new'){ state.voteMode='new'; state.npImage=''; state.currentPollId=null; setUrl(null); render(); window.scrollTo(0,0); }
-  else if(act==='cancel-new'){ state.voteMode='detail'; state.npImage=''; render(); }
+  else if(act==='cancel-new'){ state.voteMode=defaultVoteMode(); state.npImage=''; if(!state.currentPollId) state.currentPollId=(state.polls[0]||{}).id||null; render(); }
   else if(act==='save-poll'){ saveNewPoll(); }
   else if(act==='open-poll'){ state.currentPollId=t.dataset.id; state.voteMode='detail'; setUrl('poll',t.dataset.id); render(); window.scrollTo(0,0); }
+  else if(act==='back-list'){ state.voteMode='list'; setUrl(null); render(); window.scrollTo(0,0); }
+  else if(act==='vote-mini'){ e.stopPropagation(); doVote(t.dataset.choice, t.dataset.id); }
   else if(act==='vote'){ doVote(t.dataset.choice); }
   else if(act==='comment'){ doComment(); }
   else if(act==='del-poll'){ delPoll(t.dataset.id); }
@@ -1679,7 +1950,7 @@ function init(){
     applyCode(code);
     try{ history.replaceState(null,'',pagePath()+(routePoll?('?poll='+encodeURIComponent(routePoll)):'')); }catch(e){}
   }
-  if(routePoll){ state.tab='vote'; state.currentPollId=routePoll; }
+  if(routePoll){ state.tab='vote'; state.currentPollId=routePoll; state.voteMode='detail'; }
   else if(routeCamp){ state.tab='camp'; }
   else { state.tab='home'; }
   if(!state.currentPollId) state.currentPollId=(state.polls[0]||{}).id||null;
@@ -1716,7 +1987,9 @@ function init(){
 init();
 
 /* 디버그용 (검수 스크립트에서 상태 확인) */
-window.__saramara={state:state,render:render,pull:pull,saveNewPoll:saveNewPoll,siteEditOpen:siteEditOpen,shareLink:shareLink,campShareText:campShareText,shareCurrent:shareCurrent,pollShareText:pollShareText,cfgCode:cfgCode,applyCode:applyCode,aiAnalyze:aiAnalyze,workerAnalyzeUrl:workerAnalyzeUrl};
+window.__saramara={state:state,render:render,pull:pull,saveNewPoll:saveNewPoll,siteEditOpen:siteEditOpen,shareLink:shareLink,campShareText:campShareText,shareCurrent:shareCurrent,pollShareText:pollShareText,cfgCode:cfgCode,applyCode:applyCode,aiAnalyze:aiAnalyze,workerAnalyzeUrl:workerAnalyzeUrl,
+  doVote:doVote,delPoll:delPoll,defaultVoteMode:defaultVoteMode,listCardHTML:listCardHTML,paintNpSummary:paintNpSummary,
+  adminRecord:adminRecord,adminSetPin:adminSetPin,adminVerifyPin:adminVerifyPin,adminIsUnlocked:adminIsUnlocked,canDeletePoll:canDeletePoll,adminDigest:adminDigest,sha256Hex:sha256Hex};
 })();
 </script>
 </body>
