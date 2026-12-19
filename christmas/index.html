@@ -1266,8 +1266,10 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
 .choice-grid.many button{min-height:66px}
 .order-items.many .order-item{min-height:90px}
 .order-items.many .oi-emoji{font-size:42px}
-/* 난이도는 게임 고르기 위, 봇 패널은 버튼을 눌러야 펼쳐져요 */
-.difficulty-box{background:var(--gold-soft);border:2px solid var(--gold);border-radius:18px;padding:14px;margin-bottom:12px}
+/* 난이도는 로비 맨 위(캐릭터·친구 목록·게임 목록보다 위), 봇 패널은 버튼을 눌러야 펼쳐져요 */
+.difficulty-panel{border:2.5px solid var(--gold);background:linear-gradient(170deg,var(--gold-soft),var(--surface))}
+.difficulty-panel h3{margin-bottom:10px}
+.difficulty-box{background:var(--surface);border:2px solid var(--gold);border-radius:18px;padding:14px;margin-bottom:0}
 .difficulty-box .flabel{margin-top:0}
 .bot-toggle-row{display:flex;justify-content:flex-end;margin:-2px 0 12px}
 .bot-toggle-btn{min-height:48px;border-radius:999px;border:2px dashed #8e5bb5;background:var(--surface);color:var(--ink);font-weight:900;font-size:15px;padding:8px 18px;box-shadow:var(--shadow)}
@@ -1316,6 +1318,12 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
         <button class="ghost-btn hidden" id="connRetryBtn">다시 연결</button><button class="ghost-btn fs-btn" type="button" style="margin-left:auto">⛶ 전체화면</button><button class="ghost-btn" id="soundBtn2" aria-label="소리 켜고 끄기">🔊 소리</button>
       </div>
 
+      <!-- 난이도: 로비 맨 위에서 먼저 골라요 -->
+      <div class="panel lobby-panel difficulty-panel" id="difficultyPanel">
+        <h3>⭐ 난이도 먼저 고르기</h3>
+        <div class="difficulty-box" id="difficultyBox"></div>
+      </div>
+
       <!-- 테스트 봇: 평소에는 숨기고, 방장이 버튼을 눌렀을 때만 펼쳐져요 -->
       <div class="bot-toggle-row hidden" id="botToggleRow">
         <button class="bot-toggle-btn" id="botToggleBtn" type="button" aria-expanded="false" aria-controls="botControls">🤖 테스트 봇 <span aria-hidden="true">▾</span></button>
@@ -1350,8 +1358,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
 
       <div class="panel lobby-panel">
         <h3 id="gamePickTitle">🎮 게임 고르기</h3>
-        <p class="desc" id="gamePickDesc" style="margin-bottom:12px">먼저 난이도를 고르고, 그다음 게임을 골라요. 참여자 화면에도 똑같이 보여요.</p>
-        <div class="difficulty-box" id="difficultyBox"></div>
+        <p class="desc" id="gamePickDesc" style="margin-bottom:12px">난이도는 로비 맨 위에서 골라요. 여기서는 게임을 골라요. 참여자 화면에도 똑같이 보여요.</p>
         <div class="lobby-games" id="lobbyGames"></div>
         <div class="settings-box" id="gameSettingsBox"></div>
 
@@ -6845,7 +6852,7 @@ function lobbyRenderGames(){
   });
   $("gamePickTitle").textContent=lobby.isHost?"🎮 게임 고르기 (맵 선택)":"🎮 방장이 고른 게임";
   $("gamePickDesc").textContent=lobby.isHost
-    ?"먼저 난이도를 고르고, 그다음 게임을 골라요. 다 들어오면 시작을 눌러요."
+    ?"난이도는 로비 맨 위에서 골라요. 여기서는 게임을 골라요. 다 들어오면 시작을 눌러요."
     :"방장이 게임이나 난이도를 바꾸면 이 화면도 같이 바뀌어요.";
 }
 function lobbyRenderSettings(){
