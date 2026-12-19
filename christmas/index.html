@@ -1266,6 +1266,45 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
 .choice-grid.many button{min-height:66px}
 .order-items.many .order-item{min-height:90px}
 .order-items.many .oi-emoji{font-size:42px}
+/* 헬: 보기 8개·물건 12개·순서 8개·카드 30장이 한 화면에 들어오게 촘촘히 */
+.choice-grid.hell{gap:8px}
+.choice-grid.hell button{min-height:56px;font-size:clamp(20px,5.6vw,26px);padding:8px 4px;border-radius:16px}
+.missing-grid.hell{grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.missing-grid.hell .missing-item{padding:7px 2px;border-radius:15px}
+.missing-grid.hell .mi-emoji{font-size:32px}
+.missing-grid.hell .mi-name{font-size:13px}
+.order-items.hell{grid-template-columns:repeat(3,1fr);gap:8px}
+.order-items.hell .order-item{min-height:86px;font-size:16px;padding:8px 3px;border-radius:17px}
+.order-items.hell .oi-emoji{font-size:36px}
+.pairs-grid.hell{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.pairs-grid.hell .pair-card{min-height:0;aspect-ratio:.92;font-size:clamp(30px,9vw,42px);border-radius:15px}
+.pairs-grid.hell .pair-card .pc-back{font-size:28px}
+.react-decoy{width:calc(clamp(84px,24vw,108px)*var(--decoy-scale,1));height:calc(clamp(84px,24vw,108px)*var(--decoy-scale,1));font-size:calc(clamp(58px,17vw,76px)*var(--decoy-scale,1))}
+/* 헬 퀴즈·맞히기: 3초 안에 보기 8개까지 한 화면에서 눌러야 해서 장면을 줄여요 */
+#quizPlay.hell .scoreboard{margin-bottom:8px}
+#quizPlay.hell .score-chip{padding:6px 4px}
+#quizPlay.hell .score-chip .tscore{font-size:22px!important}
+#quizPlay.hell .classroom .desks,#quizPlay.hell .garland{display:none}
+#quizPlay.hell .classroom{margin-bottom:8px}
+#quizPlay.hell .board{margin:8px 10px;padding:8px 10px 10px;border-width:7px}
+#quizPlay.hell .board-main{font-size:46px;line-height:1.15}
+#quizPlay.hell .board-sub{min-height:22px;font-size:15px}
+#quizPlay.hell .panel{padding:12px}
+#quizPlay.hell .quiz-hint{min-height:22px;font-size:14.5px;margin-top:6px!important}
+#quizPlay.hell .feedback{min-height:0;margin-top:6px}
+#screen-guess.hell .scoreboard{margin-bottom:8px}
+#screen-guess.hell .score-chip{padding:6px 4px}
+#screen-guess.hell .score-chip .tscore{font-size:22px}
+#screen-guess.hell .char-reaction{display:none}
+#screen-guess.hell .guess-prompt{padding:12px 10px 10px;margin-bottom:8px}
+#screen-guess.hell .guess-big{font-size:92px;line-height:1.05}
+#screen-guess.hell .guess-question{font-size:25px;margin-top:2px}
+#screen-guess.hell .zoom-box{width:min(54vw,224px)}
+#screen-guess.hell .guess-msg{min-height:24px;font-size:15px}
+.missing-grid.hell .missing-item{padding:5px 2px}
+.missing-grid.hell .mi-emoji{font-size:28px}
+.missing-grid.hell .mi-name{font-size:12px}
+.choice-grid.hell button{min-height:52px}
 /* 난이도는 로비 맨 위(캐릭터·친구 목록·게임 목록보다 위), 봇 패널은 버튼을 눌러야 펼쳐져요 */
 .difficulty-panel{border:2.5px solid var(--gold);background:linear-gradient(170deg,var(--gold-soft),var(--surface))}
 .difficulty-panel h3{margin-bottom:10px}
@@ -2948,6 +2987,15 @@ var DRAW_HELL_PAIRS={
   food:[["붕어빵","호떡"],["김밥","주먹밥"],["떡볶이","라면"],["핫도그","샌드위치"]],
   vehicle:[["자동차","택시"],["기차","지하철"],["소방차","구급차"],["킥보드","스케이트보드"]]
 };
+/* 헬 전용: 그림만 봐서는 거의 구분이 안 되는 제시어 쌍이에요 */
+var DRAW_ULTRA_PAIRS={
+  fruit:[["귤","한라봉"],["감","홍시"],["복숭아","천도복숭아"],["참외","멜론"],["레몬","라임"]],
+  animal:[["여우","늑대"],["양","염소"],["오리","거위"],["말","당나귀"],["곰","판다"]],
+  christmas:[["눈송이","서리"],["촛불","랜턴"],["사탕지팡이","막대사탕"],["선물상자","선물봉투"],["산타 모자","루돌프 머리띠"]],
+  camping:[["모닥불","화로"],["손전등","랜턴"],["텐트","타프"],["침낭","이불"],["지도","내비게이션"]],
+  food:[["붕어빵","잉어빵"],["김밥","충무김밥"],["떡볶이","라볶이"],["핫도그","콘도그"],["호떡","꿀떡"]],
+  vehicle:[["택시","자동차"],["기차","전철"],["소방차","구급차"],["킥보드","전동킥보드"],["버스","마을버스"]]
+};
 var draw={
   mode:"player",
   adminCount:10, adminTopic:"random", resolvedTopic:null, code:"", started:false,
@@ -3014,7 +3062,8 @@ function drawCompute(code, topicKey, count){
   var rng=drawSeededRng(String(code).trim().toLowerCase()+"|"+topicKey+"|"+count);
   var dIdx=diffIdx("mafia");
   var pairList=dIdx<=1?(DRAW_EASY_PAIRS[topicKey]||topic.pairs)
-    :dIdx>=4?(DRAW_HELL_PAIRS[topicKey]||topic.pairs):topic.pairs;
+    :dIdx>=5?(DRAW_ULTRA_PAIRS[topicKey]||topic.pairs)
+    :dIdx===4?(DRAW_HELL_PAIRS[topicKey]||topic.pairs):topic.pairs;
   var pair=pairList[Math.floor(rng()*pairList.length)];
   var swapped=rng()<0.5;
   var mafiaNum=1+Math.floor(rng()*count);
@@ -3656,6 +3705,15 @@ function quizStartGame(){
       if(x[0].length===w[0].length) sim+=2;
       if(cx[0]===cw[0]) sim+=3;
       for(var i=0;i<cx.length;i++) if(cw.indexOf(cx[i])>=0){ sim+=1; break; }
+      if(qIdx>=5){
+        /* 헬: 글자 수·초성 위치·첫/끝 글자까지 닮은 단어로만 보기를 채워요 */
+        if(x[0].length===w[0].length) sim+=8;
+        else if(Math.abs(x[0].length-w[0].length)===1) sim+=2;
+        for(var j=0;j<Math.min(cx.length,cw.length);j++) if(cx[j]===cw[j]) sim+=5;
+        for(var k=0;k<x[0].length;k++) if(w[0].indexOf(x[0][k])>=0) sim+=4;
+        if(x[0][0]===w[0][0]) sim+=6;
+        if(x[0][x[0].length-1]===w[0][w[0].length-1]) sim+=6;
+      }
       return {word:x[0],sim:sim,tie:rng()};
     });
     if(qIdx<=1) others.sort(function(a,b){ return (a.sim-b.sim)||(a.tie-b.tie); });
@@ -3687,6 +3745,9 @@ function quizShowQuestion(){
     chosung(quiz.current.word), quiz.name+" 친구, 이 단어는 뭘까요?",
     quiz.charIdx, quiz.name, "quizCho");
   var qIdx=diffIdx("quiz");
+  $("quizPlay").classList.toggle("hell",qIdx>=5);
+  /* 매우어려움·헬은 힌트 버튼 자체를 숨겨요 */
+  $("quizHintBtn").classList.toggle("hidden",qIdx>=4);
   if(qIdx<=1){
     $("quizHintText").textContent="힌트: "+quiz.current.hint;
     $("quizHintBtn").textContent="힌트 보기"; $("quizHintBtn").disabled=true;
@@ -3699,7 +3760,7 @@ function quizShowQuestion(){
   }
   $("quizFeedback").innerHTML="";
   $("quizNextBtn").classList.add("hidden");
-  $("quizChoices").className="choice-grid"+(quiz.current.choices.length>4?" many":"");
+  $("quizChoices").className="choice-grid"+(quiz.current.choices.length>=8?" hell":quiz.current.choices.length>4?" many":"");
   var box=$("quizChoices"); box.innerHTML="";
   quiz.current.choices.forEach(function(choice){
     var b=document.createElement("button");
@@ -3770,6 +3831,7 @@ function quizFinishQuestion(choice,btn){
   next.classList.remove("hidden");
 }
 $("quizHintBtn").addEventListener("click",function(){
+  if(diffIdx("quiz")>=4) return; /* 매우어려움·헬은 힌트 없음 */
   if(quiz.current && !quiz.answered) $("quizHintText").textContent="힌트: "+quiz.current.hint;
 });
 $("quizNextBtn").addEventListener("click",function(){
@@ -3843,7 +3905,7 @@ var TREASURE_POOLS=[
   null, /* 보통은 전체에서 */
   [5,6,9,10,11,13,15,17,18,20,21,22],
   [5,6,9,15,17,18,20,21],
-  [5,6,9,15,18,21]
+  [5,6,9] /* 헬: 하트·별 모양, 동전보다 작은 것만 35초 안에 */
 ];
 function treasureMissionPool(){
   var pool=TREASURE_POOLS[diffIdx("treasure")];
@@ -4063,6 +4125,7 @@ function reactStageSet(cls,main,sub,target,pos,decoys){
   var stage=$("reactStage");
   stage.className="react-stage"+(cls?" "+cls:"");
   stage.style.setProperty("--target-scale",diffPick("react","targetScale")||1);
+  stage.style.setProperty("--decoy-scale",diffPick("react","decoyScale")||1);
   var posStyle=pos?' style="left:'+pos.x+'%;top:'+pos.y+'%"':"";
   var decoyHTML=(decoys||[]).map(function(d){
     return '<span class="react-decoy" aria-hidden="true" style="left:'+d.x+'%;top:'+d.y+'%">'+d.emoji+"</span>";
@@ -4086,22 +4149,42 @@ function reactStartGame(){
   react.rounds=[];
   var totalRounds=diffPick("react","rounds")||3;
   var decoyCount=diffPick("react","decoys")||0;
-  var decoyEmojis=["⛄","🎄","🦌","⭐","🧦"];
+  var rIdx=diffIdx("react");
+  /* 헬: 진짜 선물과 똑같이 생긴 가짜 선물이 잔뜩 섞여요.
+     진짜만 밝게 반짝이는 빛이 있어요. */
+  var decoyEmojis=rIdx>=5
+    ?["🎁","🎁","🎁","📦","🛍️","🎀","🧧"]
+    :["⛄","🎄","🦌","⭐","🧦"];
   for(var i=0;i<totalRounds;i++){
-    var pos={x:24+Math.floor(rng()*53),y:36+Math.floor(rng()*33)};
-    if(i>0&&Math.abs(pos.x-react.rounds[i-1].x)<22&&Math.abs(pos.y-react.rounds[i-1].y)<22)
-      pos.x=pos.x<50?pos.x+38:pos.x-38;
-    var decoys=[];
-    for(var d=0;d<decoyCount;d++){
-      var dp={x:18+Math.floor(rng()*65),y:34+Math.floor(rng()*38),
-        emoji:decoyEmojis[Math.floor(rng()*decoyEmojis.length)]};
-      if(Math.abs(dp.x-pos.x)<26&&Math.abs(dp.y-pos.y)<26)
-        dp.x=dp.x<50?Math.min(84,dp.x+42):Math.max(16,dp.x-42);
-      decoys.push(dp);
+    var pos,decoys=[];
+    if(rIdx>=5){
+      /* 겹치지 않게 격자 칸을 섞어 진짜 1개+가짜 7개를 흩뿌려요 */
+      var slots=[];
+      [16,38,60,82].forEach(function(sx){
+        [36,55,74].forEach(function(sy){ slots.push({x:sx,y:sy}); });
+      });
+      slots=seededShuffle(slots,rng);
+      var jitter=function(v){ return Math.max(10,Math.min(90,v+Math.floor(rng()*9)-4)); };
+      pos={x:jitter(slots[0].x),y:jitter(slots[0].y)};
+      for(var hd=0;hd<decoyCount;hd++){
+        decoys.push({x:jitter(slots[hd+1].x),y:jitter(slots[hd+1].y),
+          emoji:decoyEmojis[Math.floor(rng()*decoyEmojis.length)]});
+      }
+    }else{
+      pos={x:24+Math.floor(rng()*53),y:36+Math.floor(rng()*33)};
+      if(i>0&&Math.abs(pos.x-react.rounds[i-1].x)<22&&Math.abs(pos.y-react.rounds[i-1].y)<22)
+        pos.x=pos.x<50?pos.x+38:pos.x-38;
+      for(var d=0;d<decoyCount;d++){
+        var dp={x:18+Math.floor(rng()*65),y:34+Math.floor(rng()*38),
+          emoji:decoyEmojis[Math.floor(rng()*decoyEmojis.length)]};
+        if(Math.abs(dp.x-pos.x)<26&&Math.abs(dp.y-pos.y)<26)
+          dp.x=dp.x<50?Math.min(84,dp.x+42):Math.max(16,dp.x-42);
+        decoys.push(dp);
+      }
     }
     react.rounds.push({
       delay:(diffPick("react","delayMin")||1400)+Math.floor(rng()*(diffPick("react","delaySpan")||3000)),
-      target:rng()<0.5?"🎁":"🎅",
+      target:rIdx>=5?"🎁":(rng()<0.5?"🎁":"🎅"),
       label:"",x:pos.x,y:pos.y,decoys:decoys
     });
     react.rounds[i].label=react.rounds[i].target==="🎁"?"선물":"산타";
@@ -4119,7 +4202,9 @@ function reactReadyRound(){
   react.state="ready";
   reactRenderHud();
   reactStageSet("",(react.idx+1)+"번째 도전, 준비…",
-    QUIZ_CHARS[react.charIdx].emoji+" "+react.name+" · 곧 자동으로 시작돼요. 랜덤한 위치에 나타나는 선물을 정확히 눌러요!");
+    QUIZ_CHARS[react.charIdx].emoji+" "+react.name+" · 곧 자동으로 시작돼요. "
+    +(diffIdx("react")>=5?"가짜 선물 7개 속에 반짝이는 진짜 선물만 눌러요! 1초 안에요!"
+      :"랜덤한 위치에 나타나는 선물을 정확히 눌러요!"));
 }
 function reactCancelTimers(){
   if(react.timeout){ clearTimeout(react.timeout); react.timeout=null; }
@@ -4137,7 +4222,8 @@ function reactBeginRound(){
     react.state="go";
     react.shownAt=performance.now();
     reactStageSet("go","지금이에요!",round.label+" 등장! 정확히 눌러요!"
-      +(round.decoys&&round.decoys.length?" 가짜를 조심해요!":""),round.target,round,round.decoys);
+      +(diffIdx("react")>=5?" 반짝이는 진짜만 눌러요!"
+        :round.decoys&&round.decoys.length?" 가짜를 조심해요!":""),round.target,round,round.decoys);
     sfx("appear"); buzz(30);
     react.missTimeout=setTimeout(function(){
       if(react.state!=="go") return;
@@ -4817,26 +4903,31 @@ var DIFF_LEVELS=[
   {id:"normal",label:"보통",icon:"⭐",desc:"기본 난이도예요. 다 같이 놀기 좋아요."},
   {id:"hard",label:"어려움",icon:"🔥",desc:"시간이 짧고 보기가 헷갈려요. 순서와 문제도 길어져요."},
   {id:"veryHard",label:"매우어려움",icon:"🌋",desc:"시간이 아주 짧고 보기가 많이 헷갈려요."},
-  {id:"hell",label:"헬",icon:"👹",desc:"어른도 어려워요! 시간 아주 짧고 보기 아주 헷갈려요."}
+  {id:"hell",label:"헬",icon:"👹",desc:"어른도 진짜 어려워요! 퀴즈 3초·보기 8개·힌트 없음, 가짜 선물 잔뜩, 순서도 길고 빨라요."}
 ];
+/* 헬(5)은 매우어려움(4)과 확실히 달라요: 퀴즈류는 3초·보기 8개·힌트 없음,
+   기억력은 9개부터 빠르게, 반응속도는 작은 선물+가짜 선물 7개,
+   그림자는 작고 돌아가고, 확대는 9.5배 이상, 짝맞추기는 30장,
+   순서 맞히기는 비슷한 크기 8개예요. */
 var DIFF_CFG={
-  dice:{flips:[6,7,9,11,13,15],flipMs:[175,150,120,95,75,55]},
-  mafia:{turnSeconds:[60,45,30,20,15,10],voteSeconds:[180,150,120,90,60,45]},
-  treasure:{seconds:[300,240,180,120,90,60]},
-  quiz:{rounds:[6,8,10,10,12,12],seconds:[30,20,15,10,7,5],choices:[3,3,4,4,5,6]},
-  react:{rounds:[3,3,3,4,5,5],missMs:[6000,5000,4000,3000,2200,1600],
-    targetScale:[1.28,1.14,1,0.86,0.72,0.56],decoys:[0,0,0,1,1,2],
-    delayMin:[1800,1600,1400,1000,700,450],delaySpan:[1800,2400,3000,2800,2500,2150]},
-  memory:{startLen:[2,3,3,4,5,6],maxStage:[6,8,10,10,12,12],gapMs:[980,820,680,560,460,370]},
-  shadow:{rounds:[6,7,8,8,10,10],seconds:[25,20,15,10,7,5],choices:[3,3,4,4,5,6],scale:[1.12,1.05,1,0.86,0.72,0.58]},
-  missing:{rounds:[5,5,6,7,8,8],seconds:[25,20,15,10,7,5],choices:[3,3,4,4,5,6],
-    shown:[4,5,6,7,8,9],memorize:[7,6,4,3,2,2]},
-  sound:{rounds:[6,7,8,8,10,10],seconds:[25,20,15,10,7,5],choices:[3,3,4,4,5,6],replays:[99,99,99,1,1,0]},
-  zoom:{rounds:[6,7,8,8,10,10],seconds:[25,20,15,10,7,5],choices:[3,3,4,4,5,6],
-    zoomBase:[1.7,2.1,2.7,3.7,4.9,6.3],zoomSpan:[0.5,0.6,0.9,0.9,1.1,1.7]},
-  order:{rounds:[4,5,5,5,6,6],items:[3,3,4,5,5,6],penalty:[0,10,20,30,40,50]},
-  pairs:{pairs:[4,5,6,8,9,10],previewMs:[4500,2800,0,0,0,0],
-    flipBackMs:[1500,1150,850,650,500,380],penalty:[0,5,10,15,20,30]}
+  dice:{flips:[6,7,9,11,13,19],flipMs:[175,150,120,95,75,38]},
+  mafia:{turnSeconds:[60,45,30,20,15,6],voteSeconds:[180,150,120,90,60,30]},
+  treasure:{seconds:[300,240,180,120,90,35]},
+  quiz:{rounds:[6,8,10,10,12,15],seconds:[30,20,15,10,7,3],choices:[3,3,4,4,5,8]},
+  react:{rounds:[3,3,3,4,5,7],missMs:[6000,5000,4000,3000,2200,1000],
+    targetScale:[1.28,1.14,1,0.86,0.72,0.36],decoys:[0,0,0,1,1,7],
+    decoyScale:[1,1,1,0.95,0.85,0.62],
+    delayMin:[1800,1600,1400,1000,700,250],delaySpan:[1800,2400,3000,2800,2500,1250]},
+  memory:{startLen:[2,3,3,4,5,9],maxStage:[6,8,10,10,12,14],gapMs:[980,820,680,560,460,240]},
+  shadow:{rounds:[6,7,8,8,10,12],seconds:[25,20,15,10,7,3],choices:[3,3,4,4,5,8],scale:[1.12,1.05,1,0.86,0.72,0.34]},
+  missing:{rounds:[5,5,6,7,8,10],seconds:[25,20,15,10,7,3],choices:[3,3,4,4,5,8],
+    shown:[4,5,6,7,8,12],memorize:[7,6,4,3,2,1]},
+  sound:{rounds:[6,7,8,8,10,12],seconds:[25,20,15,10,7,3],choices:[3,3,4,4,5,8],replays:[99,99,99,1,1,0]},
+  zoom:{rounds:[6,7,8,8,10,12],seconds:[25,20,15,10,7,3],choices:[3,3,4,4,5,8],
+    zoomBase:[1.7,2.1,2.7,3.7,4.9,9.5],zoomSpan:[0.5,0.6,0.9,0.9,1.1,3.5]},
+  order:{rounds:[4,5,5,5,6,8],items:[3,3,4,5,5,8],penalty:[0,10,20,30,40,80]},
+  pairs:{pairs:[4,5,6,8,9,15],previewMs:[4500,2800,0,0,0,0],
+    flipBackMs:[1500,1150,850,650,500,220],penalty:[0,5,10,15,20,50]}
 };
 function diffIdx(gameId){
   var id=gameId||(typeof lobby!=="undefined"&&lobby?lobby.gameId:null);
@@ -5500,10 +5591,12 @@ function memoryPlaySequence(){
   $("memoryMsg").textContent="👀 반짝이는 순서를 잘 봐요! ("+memorySeqLength(memory.stage)+"개)";
   memoryRenderHud();
   var len=memorySeqLength(memory.stage);
-  var gap=Math.max(320,(diffPick("memory","gapMs")||680)-(memory.stage-1)*14);
+  /* 헬은 간격이 170ms까지 줄어요. 매우어려움은 300ms 아래로 안 내려가요 */
+  var gapFloor=diffIdx("memory")>=5?170:diffIdx("memory")===4?300:320;
+  var gap=Math.max(gapFloor,(diffPick("memory","gapMs")||680)-(memory.stage-1)*(diffIdx("memory")>=5?8:14));
   for(var i=0;i<len;i++){
     (function(i){
-      memoryLater(function(){ memoryFlashPad(memory.seq[i],Math.max(160,gap-230)); },700+i*gap);
+      memoryLater(function(){ memoryFlashPad(memory.seq[i],Math.max(90,Math.round(gap*0.62))); },700+i*gap);
     })(i);
   }
   memoryLater(function(){
@@ -5636,7 +5729,8 @@ function setReaction(id,mood,text){
 var SHADOW_ITEMS=[
   ["🦌","사슴"],["🐰","토끼"],["🦉","부엉이"],["🐧","펭귄"],["🐻","곰"],["🦊","여우"],
   ["🎄","크리스마스트리"],["⛺","텐트"],["🎁","선물상자"],["🔔","종"],["🛷","썰매"],
-  ["⛄","눈사람"],["🍄","버섯"],["🚀","로켓"],["🎸","기타"],["🐢","거북이"]
+  ["⛄","눈사람"],["🍄","버섯"],["🚀","로켓"],["🎸","기타"],["🐢","거북이"],
+  ["🐴","말"],["🐷","돼지"],["🐸","개구리"],["🦁","사자"]
 ];
 var MISSING_ITEMS=[
   ["🎁","선물"],["🧦","양말"],["🔔","종"],["⭐","별"],["🎄","트리"],["🦌","루돌프"],
@@ -5700,9 +5794,59 @@ function guessLater(fn,ms){
   guess.timers.push(setTimeout(function(){ if(token===guess.token) fn(); },ms));
 }
 function guessRoundsFor(game){ return diffPick(game,"rounds")||GUESS_META[game].rounds; }
-function guessChoices(rng,pool,answerName,count){
+/* 헬 보기: 정답과 같은 무리(동물끼리, 악기끼리, 둥근 음식끼리…)로만 채워요 */
+var GUESS_SIMILAR={
+  "사슴":["토끼","여우","곰","거북이","부엉이","펭귄","말","돼지","사자"],
+  "토끼":["사슴","여우","곰","거북이","부엉이","펭귄","말","돼지","개구리"],
+  "부엉이":["펭귄","토끼","여우","사슴","곰","거북이","새","고양이","종","피아노","오리","루돌프","나비","물고기","무당벌레","눈사람","크리스마스트리","기타","트럼펫"],
+  "펭귄":["부엉이","곰","토끼","사슴","여우","거북이","눈사람","돼지","개구리"],
+  "곰":["여우","사슴","토끼","거북이","펭귄","부엉이","돼지","사자","말"],
+  "여우":["곰","사슴","토끼","거북이","부엉이","펭귄","말","돼지","사자"],
+  "거북이":["토끼","여우","곰","사슴","부엉이","펭귄","물고기","나비","개구리","말","돼지","루돌프","무당벌레","해바라기","버섯"],
+  "크리스마스트리":["버섯","로켓","기타","텐트","눈사람","선물상자","종","해바라기","루돌프","딸기","귤"],
+  "텐트":["썰매","선물상자","크리스마스트리","눈사람","버섯","로켓","종"],
+  "선물상자":["종","텐트","썰매","눈사람","크리스마스트리","버섯","도넛","피자","수박","귤","로켓","기타"],
+  "종":["선물상자","썰매","버섯","눈사람","텐트","크리스마스트리","피아노","기타","트럼펫","새","부엉이","고양이","북"],
+  "썰매":["텐트","선물상자","종","크리스마스트리","눈사람","로켓","기타"],
+  "눈사람":["크리스마스트리","선물상자","종","텐트","버섯","펭귄","루돌프","해바라기","도넛","피자","썰매","로켓","기타"],
+  "버섯":["크리스마스트리","종","눈사람","로켓","기타","딸기","해바라기","도넛","귤","수박","피자","텐트","썰매","선물상자"],
+  "로켓":["기타","크리스마스트리","버섯","텐트","썰매","종","선물상자"],
+  "기타":["로켓","크리스마스트리","버섯","썰매","피아노","트럼펫","종","북","새","고양이","오리","텐트","선물상자","눈사람"],
+  "딸기":["귤","수박","피자","도넛","버섯","해바라기","무당벌레"],
+  "귤":["딸기","수박","피자","도넛","해바라기","버섯","무당벌레"],
+  "루돌프":["부엉이","거북이","나비","물고기","무당벌레","눈사람","크리스마스트리"],
+  "무당벌레":["나비","물고기","부엉이","거북이","루돌프","딸기","귤"],
+  "해바라기":["딸기","귤","수박","피자","도넛","버섯","크리스마스트리"],
+  "피자":["도넛","수박","귤","딸기","해바라기","버섯","선물상자"],
+  "수박":["귤","딸기","피자","도넛","해바라기","버섯","무당벌레"],
+  "나비":["무당벌레","물고기","부엉이","거북이","루돌프","해바라기","딸기"],
+  "물고기":["나비","무당벌레","거북이","부엉이","루돌프","수박","귤"],
+  "도넛":["피자","수박","귤","딸기","해바라기","버섯","선물상자"],
+  "피아노":["기타","종","트럼펫","북","새","부엉이","고양이"],
+  "북":["개구리","소","개","오리","트럼펫","기타","피아노"],
+  "트럼펫":["기타","피아노","종","오리","개","북","새"],
+  "새":["부엉이","고양이","종","피아노","오리","기타","트럼펫"],
+  "개":["오리","개구리","소","고양이","북","트럼펫","새"],
+  "고양이":["새","부엉이","개","오리","종","피아노","기타"],
+  "소":["개구리","개","북","오리","부엉이","고양이","새"],
+  "개구리":["소","북","개","오리","고양이","부엉이","새","토끼","여우","거북이","말","돼지","펭귄"],
+  "말":["사슴","여우","곰","돼지","사자","토끼","거북이","펭귄"],
+  "돼지":["곰","말","여우","사슴","토끼","펭귄","거북이","개구리"],
+  "사자":["곰","여우","말","사슴","돼지","토끼","부엉이","펭귄"],
+  "오리":["개","개구리","트럼펫","새","고양이","소","북"]
+};
+function guessChoices(rng,pool,answerName,count,game){
   var others=pool.filter(function(x){ return x.name!==answerName; });
-  var picks=seededShuffle(others,rng).slice(0,(count||4)-1);
+  var need=(count||4)-1,picks;
+  if(game&&diffIdx(game)>=5&&GUESS_SIMILAR[answerName]){
+    var similar=others.filter(function(x){ return GUESS_SIMILAR[answerName].indexOf(x.name)>=0; });
+    var rest=others.filter(function(x){ return GUESS_SIMILAR[answerName].indexOf(x.name)<0; });
+    picks=seededShuffle(similar,rng).slice(0,need);
+    if(picks.length<need)
+      picks=picks.concat(seededShuffle(rest,rng).slice(0,need-picks.length));
+  }else{
+    picks=seededShuffle(others,rng).slice(0,need);
+  }
   var answer=pool.filter(function(x){ return x.name===answerName; })[0];
   return seededShuffle([answer].concat(picks),rng);
 }
@@ -5711,14 +5855,20 @@ function guessBuildRounds(game){
   var rounds=[];
   if(game==="shadow"||game==="zoom"){
     var pool=(game==="shadow"?SHADOW_ITEMS:ZOOM_ITEMS).map(function(x){ return {emoji:x[0],name:x[1]}; });
+    var gIdx=diffIdx(game);
     seededShuffle(pool,rng).slice(0,guessRoundsFor(game)).forEach(function(item){
-      rounds.push({answer:item,choices:guessChoices(rng,pool,item.name,diffPick(game,"choices")||4),
-        zoomX:36+Math.floor(rng()*28),zoomY:36+Math.floor(rng()*28),
-        zoomScale:(diffPick("zoom","zoomBase")||2.7)+rng()*(diffPick("zoom","zoomSpan")||0.9)});
+      rounds.push({answer:item,choices:guessChoices(rng,pool,item.name,diffPick(game,"choices")||4,game),
+        /* 헬 확대: 중심에서 조금만 벗어나게 해서 빈 화면은 안 나오되 9.5~13배로 */
+        zoomX:gIdx>=5?42+Math.floor(rng()*17):36+Math.floor(rng()*28),
+        zoomY:gIdx>=5?42+Math.floor(rng()*17):36+Math.floor(rng()*28),
+        zoomScale:(diffPick("zoom","zoomBase")||2.7)+rng()*(diffPick("zoom","zoomSpan")||0.9),
+        /* 헬 그림자: 18~42도 돌리고 절반은 좌우로 뒤집어요 */
+        tilt:gIdx>=5?(rng()<0.5?-1:1)*(18+Math.floor(rng()*25)):0,
+        flip:gIdx>=5&&rng()<0.5});
     });
   }else if(game==="sound"){
     seededShuffle(SOUND_ITEMS,rng).slice(0,guessRoundsFor("sound")).forEach(function(item){
-      rounds.push({answer:item,choices:guessChoices(rng,SOUND_ITEMS,item.name,diffPick("sound","choices")||4)});
+      rounds.push({answer:item,choices:guessChoices(rng,SOUND_ITEMS,item.name,diffPick("sound","choices")||4,"sound")});
     });
   }else if(game==="missing"){
     var mpool=MISSING_ITEMS.map(function(x){ return {emoji:x[0],name:x[1]}; });
@@ -5770,6 +5920,7 @@ function guessStart(game){
   guess.seconds=diffPick(game,"seconds")||15;
   guess.rounds=guessBuildRounds(game);
   guess.round=0; guess.score=0; guess.correct=0;
+  $("screen-guess").classList.toggle("hell",diffIdx(game)>=5);
   $("guessTitle").textContent=GUESS_META[game].title;
   guessRenderHud();
   guessPublishScore("playing");
@@ -5804,10 +5955,14 @@ function guessShowRound(){
   if(guess.game==="shadow"){
     sfx("reveal");
     var shScale=diffPick("shadow","scale")||1;
-    var shTilt=diffIdx("shadow")>=5?" rotate(-9deg)":diffIdx("shadow")===4?" rotate(6deg)":"";
+    var shTilt=diffIdx("shadow")>=5
+      ?" rotate("+(round.tilt||-24)+"deg)"+(round.flip?" scaleX(-1)":"")
+      :diffIdx("shadow")===4?" rotate(6deg)":"";
     $("guessPrompt").innerHTML='<span class="guess-big guess-silhouette" aria-hidden="true" style="transform:scale('+shScale+")"+shTilt+'">'+round.answer.emoji+"</span>"
       +'<div class="guess-question">이 그림자는 뭘까요?</div>';
-    $("guessMsg").textContent="검은 실루엣만 보고 맞혀요!";
+    $("guessMsg").textContent=diffIdx("shadow")>=5
+      ?"작고 돌아가 있는 그림자예요. 3초 안에 골라요!"
+      :"검은 실루엣만 보고 맞혀요!";
     guessShowChoices(round);
     guessStartTimer();
   }else if(guess.game==="zoom"){
@@ -5840,7 +5995,7 @@ function guessShowRound(){
     guessLater(function(){ guessPlaySound(round.answer.id); },350);
   }else if(guess.game==="missing"){
     $("guessPrompt").innerHTML='<div class="guess-question">물건들을 잘 기억해요!</div>'
-      +'<div class="missing-grid'+(round.shown.length>6?" many":"")+'">'+round.shown.map(function(item){
+      +'<div class="missing-grid'+(round.shown.length>=12?" hell":round.shown.length>6?" many":"")+'">'+round.shown.map(function(item){
         return '<div class="missing-item"><span class="mi-emoji" aria-hidden="true">'+item.emoji+'</span><span class="mi-name">'+esc(item.name)+"</span></div>";
       }).join("")+"</div>";
     var remain=diffPick("missing","memorize")||4;
@@ -5856,7 +6011,7 @@ function guessShowRound(){
         guessLater(tick,1000);
       }else{
         $("guessPrompt").innerHTML='<div class="guess-question">뭐가 사라졌을까요?</div>'
-          +'<div class="missing-grid'+(round.shown.length>6?" many":"")+'">'+round.shown.map(function(item,i){
+          +'<div class="missing-grid'+(round.shown.length>=12?" hell":round.shown.length>6?" many":"")+'">'+round.shown.map(function(item,i){
             if(i===round.missingIdx)
               return '<div class="missing-item gone"><span class="mi-emoji" aria-hidden="true">❓</span><span class="mi-name">사라졌어요</span></div>';
             return '<div class="missing-item"><span class="mi-emoji" aria-hidden="true">'+item.emoji+'</span><span class="mi-name">'+esc(item.name)+"</span></div>";
@@ -5872,7 +6027,7 @@ function guessShowRound(){
 }
 function guessShowChoices(round){
   var box=$("guessChoices"); box.innerHTML="";
-  box.className="choice-grid"+(round.choices.length>4?" many":"");
+  box.className="choice-grid"+(round.choices.length>=8?" hell":round.choices.length>4?" many":"");
   var hideEmoji=diffIdx(guess.game)>=3;
   round.choices.forEach(function(choice){
     var b=document.createElement("button");
@@ -5946,6 +6101,17 @@ var ORDER_SETS=[
   [["🐝","벌",1],["🐸","개구리",2],["🦊","여우",3],["🦌","사슴",4],["🐘","코끼리",5],["🐳","고래",6]],
   [["🍬","사탕",1],["🍪","쿠키",2],["🎂","케이크",3],["🚗","자동차",4],["🏠","집",5],["🏢","빌딩",6]]
 ];
+/* 헬 전용: 크기가 서로 비슷해서 순서가 헷갈리는 8개 세트예요 */
+var ORDER_SETS_HELL=[
+  [["🐹","햄스터",1],["🐿️","다람쥐",2],["🐰","토끼",3],["🐱","고양이",4],["🐶","강아지",5],["🦊","여우",6],["🐑","양",7],["🐷","돼지",8]],
+  [["🐤","병아리",1],["🐦","참새",2],["🕊️","비둘기",3],["🦆","오리",4],["🐔","닭",5],["🪿","거위",6],["🦃","칠면조",7],["🦚","공작",8]],
+  [["🍒","체리",1],["🍓","딸기",2],["🍊","귤",3],["🍎","사과",4],["🍐","배",5],["🍑","복숭아",6],["🍍","파인애플",7],["🍉","수박",8]],
+  [["🪙","동전",1],["⚪","골프공",2],["🎾","테니스공",3],["⚾","야구공",4],["🏐","배구공",5],["⚽","축구공",6],["🎳","볼링공",7],["🏀","농구공",8]],
+  [["🥄","숟가락",1],["☕","머그컵",2],["🍲","냄비",3],["🎒","배낭",4],["🛏️","침낭",5],["🪑","캠핑의자",6],["⛺","텐트",7],["🚐","캠핑카",8]],
+  [["🛴","킥보드",1],["🚲","자전거",2],["🛵","오토바이",3],["🚗","경차",4],["🚕","승용차",5],["🚙","대형차",6],["🚌","버스",7],["🚚","트럭",8]],
+  [["🧤","장갑",1],["🧦","양말",2],["🧢","모자",3],["🧣","목도리",4],["🦺","조끼",5],["👕","티셔츠",6],["🧥","코트",7],["🛏️","침낭",8]],
+  [["🐜","개미",1],["🐝","벌",2],["🦋","나비",3],["🐸","개구리",4],["🐭","쥐",5],["🐹","햄스터",6],["🐰","토끼",7],["🐱","고양이",8]]
+];
 var orderGame={rounds:[],dirs:[],dir:"asc",roundSize:4,placedCount:0,round:0,score:0,nextSize:1,mistakes:0,token:0,timers:[],done:false};
 function orderStop(){
   orderGame.token++;
@@ -5974,15 +6140,16 @@ function orderStart(){
   var rng=drawSeededRng("order|"+(lobby.seed||""));
   var itemCount=diffPick("order","items")||4;
   var oIdx=diffIdx("order");
-  orderGame.rounds=seededShuffle(ORDER_SETS,rng)
+  /* 헬은 비슷한 크기 8개 세트를 통째로 섞어요 */
+  orderGame.rounds=seededShuffle(oIdx>=5?ORDER_SETS_HELL:ORDER_SETS,rng)
     .slice(0,diffPick("order","rounds")||5).map(function(set){
       return seededShuffle(set.slice(0,itemCount).map(function(x){
         return {emoji:x[0],name:x[1],size:x[2]};
       }),rng);
     });
-  /* 매우어려움·헬은 큰 것부터 누르는 라운드가 섞여요 */
+  /* 매우어려움은 큰 것부터가 번갈아, 헬은 방향까지 무작위예요 */
   orderGame.dirs=orderGame.rounds.map(function(_,i){
-    if(oIdx===5) return i%2===0?"desc":"asc";
+    if(oIdx===5) return rng()<0.5?"desc":"asc";
     if(oIdx===4) return i%2===1?"desc":"asc";
     return "asc";
   });
@@ -6013,7 +6180,7 @@ function orderShowRound(){
     ?"가장 큰 것부터 차례대로 눌러 줄을 세워요."
     :"가장 작은 것부터 차례대로 눌러 줄을 세워요.";
   var box=$("orderItems"); box.innerHTML="";
-  box.className="order-items"+(items.length>4?" many":"");
+  box.className="order-items"+(items.length>=8?" hell":items.length>4?" many":"");
   items.forEach(function(item){
     var b=document.createElement("button");
     b.type="button";
@@ -6082,6 +6249,10 @@ var PAIRS_POOL=["🎄","🎁","⛄","🦌","🔔","⭐","🧦","🍬","🧸","�
 /* 어려움부터는 비슷하게 생긴 그림이 섞여요 */
 var PAIRS_POOL_HARD=["🎄","🌲","⭐","🌟","🍬","🍭","🔔","🛎️","🧦","🧤","🍊","🍋",
   "🕯️","💡","⛄","❄️","🧸","🐻","🎅","🤶","🎁","📦"];
+/* 헬: 비슷하게 생긴 그림 쌍을 통째로 넣어 헷갈리게 해요 */
+var PAIRS_SIMILAR_GROUPS=[["🎄","🌲"],["⭐","🌟"],["🍬","🍭"],["🔔","🛎️"],["🧦","🧤"],
+  ["🍊","🍋"],["🕯️","💡"],["⛄","❄️"],["🧸","🐻"],["🎅","🤶"],["🎁","📦"],
+  ["🍓","🍒"],["🌙","☀️"],["🦌","🐴"],["🍪","🍩"],["🧣","🎀"]];
 var pairsGame={cards:[],open:[],found:0,total:6,moves:0,score:0,startedAt:0,token:0,timers:[],lock:false,done:false};
 function pairsStop(){
   pairsGame.token++;
@@ -6109,8 +6280,19 @@ function pairsStart(){
   pairsStop();
   var rng=drawSeededRng("pairs|"+(lobby.seed||""));
   pairsGame.total=diffPick("pairs","pairs")||6;
-  var pool=diffIdx("pairs")>=3?PAIRS_POOL_HARD:PAIRS_POOL;
-  var chosen=seededShuffle(pool,rng).slice(0,pairsGame.total);
+  var chosen;
+  if(diffIdx("pairs")>=5){
+    /* 비슷한 그림 그룹을 통째로 골라 15쌍(30장)을 채워요 */
+    chosen=[];
+    seededShuffle(PAIRS_SIMILAR_GROUPS,rng).forEach(function(group){
+      group.forEach(function(emoji){
+        if(chosen.length<pairsGame.total) chosen.push(emoji);
+      });
+    });
+  }else{
+    var pool=diffIdx("pairs")>=3?PAIRS_POOL_HARD:PAIRS_POOL;
+    chosen=seededShuffle(pool,rng).slice(0,pairsGame.total);
+  }
   pairsGame.cards=seededShuffle(chosen.concat(chosen),rng).map(function(emoji,i){
     return {emoji:emoji,idx:i,open:false,matched:false};
   });
@@ -6120,7 +6302,7 @@ function pairsStart(){
   $("pairsTitle").textContent="같은 그림 쌍을 찾아요!";
   $("pairsMsg").textContent="카드를 두 장씩 뒤집어 같은 그림을 맞춰요.";
   var box=$("pairsGrid"); box.innerHTML="";
-  box.className="pairs-grid"+(pairsGame.total>6?" many":"");
+  box.className="pairs-grid"+(pairsGame.total>=15?" hell":pairsGame.total>6?" many":"");
   pairsGame.cards.forEach(function(card){
     var b=document.createElement("button");
     b.type="button";
@@ -6779,7 +6961,7 @@ function lobbySettingsSummary(){
     var topic=st.mafia.topic==="random"?"랜덤 주제":DRAW_TOPICS[st.mafia.topic].label;
     return head+"주제 "+topic+" · 참여자 "+st.mafia.count+"명 · 한 사람당 그림 "
       +diffPick("mafia","turnSeconds")+"초 · 토론 "+Math.round(diffPick("mafia","voteSeconds")/60*10)/10+"분"
-      +(idx>=4?" · 제시어가 아주 비슷해요":idx<=1?" · 제시어가 많이 달라요":"");
+      +(idx>=5?" · 제시어가 거의 똑같아요":idx===4?" · 제시어가 아주 비슷해요":idx<=1?" · 제시어가 많이 달라요":"");
   }
   if(g.id==="treasure"){
     var sec=diffPick("treasure","seconds");
@@ -6790,33 +6972,36 @@ function lobbySettingsSummary(){
   }
   if(g.id==="quiz") return head+diffPick("quiz","rounds")+"문제 · 한 문제 "+diffPick("quiz","seconds")
     +"초 · 보기 "+diffPick("quiz","choices")+"개"
-    +(idx>=4?" · 힌트 없음":idx<=1?" · 힌트가 처음부터 보여요":" · 모두 같은 순서로 나와요");
+    +(idx>=5?" · 힌트 없음 · 보기가 아주 비슷해요":idx===4?" · 힌트 없음":idx<=1?" · 힌트가 처음부터 보여요":" · 모두 같은 순서로 나와요");
   if(g.id==="react") return head+diffPick("react","rounds")+"번 도전"
     +(diffPick("react","decoys")?" · 가짜 선물 "+diffPick("react","decoys")+"개를 조심해요":"")
-    +(idx>=3?" · 선물이 작아지고 빨리 사라져요":" · 모두 같은 타이밍으로 나타나요");
+    +(idx>=5?" · 작은 선물 1초 안에, 반짝이는 진짜만 눌러요":idx>=3?" · 선물이 작아지고 빨리 사라져요":" · 모두 같은 타이밍으로 나타나요");
   if(g.id==="dice") return head+(idx>=3?"카드가 빠르게 넘어가서 점 세기가 어려워요"
     :idx<=1?"카드가 천천히 넘어가서 점을 세기 쉬워요":"방장 폰 하나로 뽑고, 나온 점은 모두 화면에 같이 보여요");
   if(g.id==="memory") return head+diffPick("memory","startLen")+"개부터 시작해 "
     +diffPick("memory","maxStage")+"단계까지 길어져요"
-    +(idx>=3?" · 반짝이는 속도가 빨라요":" · 기록과 순위가 실시간으로 보여요");
+    +(idx>=5?" · 아주 빠르게 반짝여요":idx>=3?" · 반짝이는 속도가 빨라요":" · 기록과 순위가 실시간으로 보여요");
   if(g.id==="shadow") return head+diffPick("shadow","rounds")+"라운드 · 한 문제 "
     +diffPick("shadow","seconds")+"초 · 보기 "+diffPick("shadow","choices")+"개"
-    +(idx>=3?" · 그림자가 작아지고 보기에 그림이 없어요":" · 검은 실루엣만 보고 맞혀요");
+    +(idx>=5?" · 그림자가 아주 작고 돌아가 있어요":idx>=3?" · 그림자가 작아지고 보기에 그림이 없어요":" · 검은 실루엣만 보고 맞혀요");
   if(g.id==="missing") return head+diffPick("missing","rounds")+"라운드 · 물건 "
-    +diffPick("missing","shown")+"개를 "+diffPick("missing","memorize")+"초 외운 뒤 사라진 하나를 찾아요";
+    +diffPick("missing","shown")+"개를 "+diffPick("missing","memorize")+"초 외운 뒤 사라진 하나를 찾아요"
+    +(idx>=5?" · 보기 8개, 한 문제 3초예요":"");
   if(g.id==="sound") return head+diffPick("sound","rounds")+"라운드 · 한 문제 "
     +diffPick("sound","seconds")+"초 · 보기 "+diffPick("sound","choices")+"개"
-    +(diffPick("sound","replays")===0?" · 다시 듣기 없음"
+    +(idx>=5?" · 비슷한 소리끼리 보기 8개 · 다시 듣기 없음"
+      :diffPick("sound","replays")===0?" · 다시 듣기 없음"
       :diffPick("sound","replays")===1?" · 다시 듣기 1번만 돼요":" · 소리를 켜주세요!");
   if(g.id==="zoom") return head+diffPick("zoom","rounds")+"라운드 · 한 문제 "
     +diffPick("zoom","seconds")+"초 · 보기 "+diffPick("zoom","choices")+"개"
-    +(idx>=3?" · 훨씬 크게 확대해서 보여요":" · 크게 확대한 부분만 보고 맞혀요");
+    +(idx>=5?" · 9.5배 넘게 확대해서 보여요":idx>=3?" · 훨씬 크게 확대해서 보여요":" · 크게 확대한 부분만 보고 맞혀요");
   if(g.id==="order") return head+diffPick("order","rounds")+"라운드 · "
     +diffPick("order","items")+"개를 크기 순서대로 눌러요"
-    +(idx>=4?" · 큰 것부터 나오는 라운드도 있어요":"");
+    +(idx>=5?" · 비슷한 크기끼리 섞여 있고 방향도 무작위예요":idx===4?" · 큰 것부터 나오는 라운드도 있어요":"");
   if(g.id==="pairs") return head+"카드 "+(diffPick("pairs","pairs")*2)+"장 · 같은 그림 "
     +diffPick("pairs","pairs")+"쌍"
     +(diffPick("pairs","previewMs")?" · 처음에 잠깐 다 보여줘요"
+      :idx>=5?" · 비슷하게 생긴 그림이 잔뜩 섞여 있어요"
       :idx>=3?" · 비슷하게 생긴 그림이 섞여 있어요":" · 빨리 찾아요");
   return head+(g.rules||"");
 }
