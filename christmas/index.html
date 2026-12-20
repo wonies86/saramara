@@ -2669,140 +2669,392 @@ function segWire(id,fn){
 }
 
 /* ================= 소리 · 진동 · 축하 효과 =================
-   WebAudio 합성: 종소리(배음), 주사위 딸깍+쿵, 팡파레(브라스풍), 스파클 등 */
-var soundOn=true, audioCtx=null, masterGain=null;
+   실제 소리에 가깝게 합성해요. 단순한 비프음 대신
+   종(비조화 배음+타격음), 나무 두드리기(공명 모드), 종이 넘기기(걸러낸 잡음),
+   썰매 방울, 박수, 칼림바/마림바, 뜯는 현(Karplus-Strong), 동물 울음(포먼트)처럼
+   물건이 울리는 방식을 흉내 내고, 방 울림(리버브)을 살짝 얹어요. */
+var soundOn=true, audioCtx=null, masterGain=null, noiseBuf=null, pluckCache={};
 function audio(){
   if(!soundOn) return null;
   try{
     if(!audioCtx){
-      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      masterGain=audioCtx.createGain(); masterGain.gain.value=0.9;
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx=new AC();
+      masterGain=audioCtx.createGain(); masterGain.gain.value=1.05;
+      /* 폰 스피커에서 또렷하게: 낮은 웅웅거림은 덜고, 말소리 대역을 살짝 올려요 */
+      var hp=audioCtx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=52;
+      var presence=audioCtx.createBiquadFilter(); presence.type="peaking";
+      presence.frequency.value=2900; presence.Q.value=0.7; presence.gain.value=2.4;
       var comp=audioCtx.createDynamicsCompressor();
-      masterGain.connect(comp); comp.connect(audioCtx.destination);
+      comp.threshold.value=-17; comp.knee.value=18; comp.ratio.value=5;
+      comp.attack.value=0.003; comp.release.value=0.24;
+      masterGain.connect(hp); hp.connect(presence); presence.connect(comp);
+      comp.connect(audioCtx.destination);
+      /* 작은 방 울림: 잦아드는 잡음으로 만든 임펄스 리버브를 약하게 섞어요 */
+      try{
+        var sr=audioCtx.sampleRate, len=Math.floor(sr*1.35);
+        var ir=audioCtx.createBuffer(2,len,sr);
+        for(var ch=0;ch<2;ch++){
+          var d=ir.getChannelData(ch);
+          for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.7);
+        }
+        var conv=audioCtx.createConvolver(); conv.buffer=ir;
+        var wet=audioCtx.createGain(); wet.gain.value=0.15;
+        masterGain.connect(conv); conv.connect(wet); wet.connect(comp);
+      }catch(e2){}
     }
     if(audioCtx.state==="suspended") audioCtx.resume();
     return audioCtx;
   }catch(e){ return null; }
 }
-function tone(freq,delay,dur,type,gain,slideTo){
+function sharedNoise(ctx){
+  if(noiseBuf) return noiseBuf;
+  var len=ctx.sampleRate*2, buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  var d=buf.getChannelData(0), last=0;
+  for(var i=0;i<len;i++){
+    var w=Math.random()*2-1;
+    last=(last+0.32*w)/1.32;           /* 흰 잡음에 분홍빛을 섞어 거칠지 않게 */
+    d[i]=w*0.62+last*0.85;
+  }
+  noiseBuf=buf; return buf;
+}
+function out(node,panVal){
+  var ctx=audioCtx;
+  if(panVal&&ctx.createStereoPanner){
+    var p=ctx.createStereoPanner(); p.pan.value=Math.max(-0.8,Math.min(0.8,panVal));
+    node.connect(p); p.connect(masterGain);
+  }else node.connect(masterGain);
+}
+/* 울리는 한 가닥: 살짝 떨어지는 음정과 자연스러운 감쇠를 줘요 */
+function partial(freq,delay,dur,gain,attack,slideRatio){
   var ctx=audio(); if(!ctx) return;
   var t=ctx.currentTime+(delay||0);
   var o=ctx.createOscillator(), g=ctx.createGain();
-  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
-  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  o.type="sine";
+  o.frequency.setValueAtTime(freq,t);
+  o.frequency.exponentialRampToValueAtTime(freq*(slideRatio||0.997),t+dur);
+  var a=attack==null?0.004:attack;
   g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(gain||0.14,t+0.015);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,gain),t+a);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,gain)*0.32,t+dur*0.45);
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g); g.connect(masterGain);
+  o.connect(g); out(g);
   o.start(t); o.stop(t+dur+0.05);
 }
-function bell(freq,delay,gain){
-  /* 종소리: 기본음 + 비조화 배음이 길게 울려요 */
-  tone(freq,delay,1.15,"sine",gain||0.16);
-  tone(freq*2.76,delay,0.55,"sine",(gain||0.16)*0.42);
-  tone(freq*5.4,delay,0.28,"sine",(gain||0.16)*0.18);
-  tone(freq*1.5,delay,0.8,"triangle",(gain||0.16)*0.3);
+/* 걸러낸 잡음 한 번: 종이·바람·타격음의 재료예요 */
+function noiseBurst(delay,dur,opts){
+  var ctx=audio(); if(!ctx) return;
+  opts=opts||{};
+  var t=ctx.currentTime+(delay||0);
+  var src=ctx.createBufferSource(); src.buffer=sharedNoise(ctx); src.loop=true;
+  src.playbackRate.value=opts.rate||(0.92+Math.random()*0.16);
+  var f=ctx.createBiquadFilter(); f.type=opts.type||"bandpass";
+  f.Q.value=opts.q==null?0.9:opts.q;
+  var f0=opts.freq||1200, f1=opts.freqTo||f0;
+  f.frequency.setValueAtTime(f0,t);
+  if(f1!==f0) f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
+  var g=ctx.createGain(), peak=opts.gain||0.15, atk=opts.attack==null?0.006:opts.attack;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+Math.min(atk,dur*0.6));
+  if(opts.flutter){ /* 종이처럼 파르르 떨리는 크기 변화 */
+    var steps=Math.max(3,Math.floor(dur/0.03));
+    for(var i=1;i<steps;i++)
+      g.gain.linearRampToValueAtTime(peak*(0.45+Math.random()*0.55),t+dur*i/steps);
+  }
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); out(g,opts.pan);
+  src.start(t,Math.random()*1.4); src.stop(t+dur+0.05);
 }
 function noiseHit(delay,dur,filterFreq,gain,type){
-  var ctx=audio(); if(!ctx) return;
-  var t=ctx.currentTime+(delay||0);
-  var len=Math.max(1,Math.floor(ctx.sampleRate*dur));
-  var buf=ctx.createBuffer(1,len,ctx.sampleRate);
-  var data=buf.getChannelData(0);
-  for(var i=0;i<len;i++) data[i]=(Math.random()*2-1)*(1-i/len);
-  var src=ctx.createBufferSource(); src.buffer=buf;
-  var filter=ctx.createBiquadFilter(); filter.type=type||"bandpass";
-  filter.frequency.value=filterFreq; filter.Q.value=1.1;
-  var g=ctx.createGain(); g.gain.value=gain||0.2;
-  src.connect(filter); filter.connect(g); g.connect(masterGain);
-  src.start(t);
+  noiseBurst(delay,dur,{freq:filterFreq,type:type||"bandpass",
+    q:type==="bandpass"?0.85:0.6,gain:(gain||0.15)*1.35,attack:0.004});
 }
+/* 나무 두드리는 소리: 나무통 공명 모드 + 손가락 타격음 */
+function woodKnock(delay,pitch,gain,panVal){
+  var f=(pitch||340)*(0.97+Math.random()*0.06), g=gain||0.2;
+  partial(f,delay,0.16,g,0.002,0.94);
+  partial(f*2.32,delay,0.09,g*0.42,0.002,0.96);
+  partial(f*3.91,delay,0.05,g*0.2,0.001,0.97);
+  partial(f*5.43,delay,0.03,g*0.09,0.001,0.98);
+  noiseBurst(delay,0.035,{freq:1900,type:"bandpass",q:0.7,gain:g*0.5,attack:0.001,pan:panVal});
+}
+/* 종이 넘기는 소리 */
+function paperSwish(delay,dur,gain){
+  var d=dur||0.22;
+  noiseBurst(delay,d,{freq:850,freqTo:2700,type:"bandpass",q:0.55,
+    gain:gain||0.16,attack:d*0.35,flutter:true});
+  noiseBurst(delay+d*0.25,d*0.7,{freq:4200,type:"highpass",q:0.5,
+    gain:(gain||0.16)*0.35,attack:d*0.3,flutter:true});
+}
+/* 썰매 방울: 작고 높은 방울들이 불규칙하게 딸랑여요 */
+function jingle(delay,count,gain){
+  var n=count||6, g=gain||0.055;
+  for(var i=0;i<n;i++){
+    var t=(delay||0)+i*(0.045+Math.random()*0.05), f=5000+Math.random()*3400;
+    partial(f,t,0.16+Math.random()*0.12,g*(0.7+Math.random()*0.6),0.001,0.995);
+    partial(f*1.48,t,0.07,g*0.4,0.001,0.995);
+    noiseBurst(t,0.02,{freq:7200,type:"highpass",q:0.5,gain:g*0.55,attack:0.001,
+      pan:Math.random()*0.9-0.45});
+  }
+}
+/* 박수 한 번: 손바닥이 닿는 소리가 겹겹이 나요 */
+function clap(delay,gain,panVal){
+  var g=gain||0.16;
+  for(var i=0;i<3;i++)
+    noiseBurst((delay||0)+i*0.011,0.045,{freq:1350+Math.random()*450,type:"bandpass",
+      q:0.75,gain:g*(1-i*0.22),attack:0.001,pan:panVal});
+  noiseBurst((delay||0)+0.03,0.14,{freq:1100,type:"bandpass",q:0.6,gain:g*0.32,
+    attack:0.004,pan:panVal});
+}
+function applause(delay,dur){
+  var n=Math.floor((dur||0.9)*16);
+  for(var i=0;i<n;i++)
+    clap((delay||0)+Math.random()*(dur||0.9),0.05+Math.random()*0.07,Math.random()*1.3-0.65);
+}
+/* 마림바/칼림바: 나무 막대가 울리고 채가 닿는 소리가 나요 */
+function marimba(freq,delay,gain,dur){
+  var g=gain||0.2, d=dur||0.65;
+  partial(freq,delay,d,g,0.003,0.998);
+  partial(freq*3.92,delay,Math.min(0.22,d*0.4),g*0.3,0.002,0.997);
+  partial(freq*9.24,delay,0.07,g*0.1,0.001,0.996);
+  partial(freq*2,delay,d*0.55,g*0.16,0.003,0.998);
+  noiseBurst(delay,0.03,{freq:2600,type:"bandpass",q:0.7,gain:g*0.32,attack:0.001});
+}
+/* 뜯는 현(Karplus-Strong): 기타·하프처럼 줄이 진동해요 */
+function pluck(freq,delay,gain,bright){
+  var ctx=audio(); if(!ctx) return;
+  var key=Math.round(freq)+(bright?"b":"s"), buf=pluckCache[key];
+  if(!buf){
+    var sr=ctx.sampleRate, len=Math.floor(sr*1.7), N=Math.max(2,Math.round(sr/freq));
+    buf=ctx.createBuffer(1,len,sr);
+    var d=buf.getChannelData(0), last=0;
+    for(var i=0;i<N;i++){
+      var w=Math.random()*2-1;
+      last=bright?w:(last+0.45*w)/1.45;
+      d[i]=last;
+    }
+    var damp=bright?0.9965:0.9945;
+    for(var j=N;j<len;j++) d[j]=damp*0.5*(d[j-N]+d[j-N+1<len?j-N+1:j-N]);
+    pluckCache[key]=buf;
+  }
+  var t=ctx.currentTime+(delay||0);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=bright?5200:3400;
+  var g=ctx.createGain(); g.gain.value=gain||0.24;
+  src.connect(f); f.connect(g); out(g);
+  src.start(t);
+  noiseBurst(delay,0.025,{freq:3400,type:"highpass",q:0.5,gain:(gain||0.24)*0.16,attack:0.001});
+}
+/* 종소리: 실제 종의 비조화 배음과 쇠가 닿는 타격음 */
+function bell(freq,delay,gain){
+  var g=(gain||0.16)*1.25;
+  var parts=[[0.5,0.55,1.5],[1,1,1.35],[1.19,0.5,1.05],[1.5,0.42,0.9],[2,0.55,0.8],
+             [2.74,0.34,0.5],[3.36,0.2,0.36],[4.07,0.14,0.26],[5.43,0.08,0.16]];
+  parts.forEach(function(p){
+    partial(freq*p[0],delay,p[2],g*p[1],0.002,0.999);
+    partial(freq*p[0]*1.0016,delay,p[2]*0.92,g*p[1]*0.4,0.002,0.999); /* 맥놀이 */
+  });
+  noiseBurst(delay,0.04,{freq:Math.min(6800,freq*3.2),type:"bandpass",q:0.8,
+    gain:g*0.4,attack:0.001});
+}
+/* 나팔: 입술 진동 + 숨소리 + 비브라토 */
 function brass(freq,delay,dur,gain){
   var ctx=audio(); if(!ctx) return;
-  var t=ctx.currentTime+(delay||0);
+  var t=ctx.currentTime+(delay||0), d=dur||0.4, g0=(gain||0.11)*1.5;
   var o=ctx.createOscillator(), o2=ctx.createOscillator();
-  var filter=ctx.createBiquadFilter(), g=ctx.createGain();
-  o.type="sawtooth"; o.frequency.value=freq;
-  o2.type="square"; o2.frequency.value=freq/2;
-  filter.type="lowpass";
-  filter.frequency.setValueAtTime(900,t);
-  filter.frequency.exponentialRampToValueAtTime(2400,t+0.06);
-  filter.frequency.exponentialRampToValueAtTime(1100,t+dur);
+  o.type="sawtooth"; o2.type="sawtooth";
+  o.frequency.setValueAtTime(freq*0.985,t);
+  o.frequency.exponentialRampToValueAtTime(freq,t+0.05);
+  o2.frequency.setValueAtTime(freq*2.003,t);
+  var vib=ctx.createOscillator(), vibG=ctx.createGain();
+  vib.frequency.value=5.4; vibG.gain.setValueAtTime(0,t);
+  vibG.gain.linearRampToValueAtTime(freq*0.006,t+Math.min(0.3,d));
+  vib.connect(vibG); vibG.connect(o.frequency);
+  var f=ctx.createBiquadFilter(); f.type="lowpass"; f.Q.value=0.8;
+  f.frequency.setValueAtTime(750,t);
+  f.frequency.exponentialRampToValueAtTime(2600,t+0.07);
+  f.frequency.exponentialRampToValueAtTime(1350,t+d);
+  var g=ctx.createGain();
   g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(gain||0.11,t+0.045);
-  g.gain.setValueAtTime(gain||0.11,t+Math.max(0.05,dur-0.09));
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(filter); o2.connect(filter); filter.connect(g); g.connect(masterGain);
-  o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+  g.gain.exponentialRampToValueAtTime(g0,t+0.045);
+  g.gain.setValueAtTime(g0,t+Math.max(0.06,d-0.09));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  var g2=ctx.createGain(); g2.gain.value=0.32;
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); out(g);
+  noiseBurst(delay,d*0.8,{freq:1800,type:"bandpass",q:0.5,gain:g0*0.14,attack:0.05});
+  o.start(t); o2.start(t); vib.start(t);
+  o.stop(t+d+0.05); o2.stop(t+d+0.05); vib.stop(t+d+0.05);
 }
+/* 북: 가죽 막 공명 + 채 타격음 */
+function drumHit(delay,pitch,gain){
+  var f=pitch||105, g=gain||0.34;
+  partial(f,delay,0.34,g,0.002,0.72);
+  partial(f*1.5,delay,0.2,g*0.45,0.002,0.8);
+  partial(f*2.14,delay,0.12,g*0.25,0.001,0.85);
+  noiseBurst(delay,0.07,{freq:900,type:"lowpass",q:0.6,gain:g*0.7,attack:0.001});
+  noiseBurst(delay,0.025,{freq:3200,type:"bandpass",q:0.7,gain:g*0.28,attack:0.001});
+}
+/* 동물 울음·목소리: 음정 곡선 + 입 모양(포먼트) + 숨소리 */
+function voice(delay,dur,pitchCurve,formants,gain,opts){
+  var ctx=audio(); if(!ctx) return;
+  opts=opts||{};
+  var t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(); o.type=opts.wave||"sawtooth";
+  var curve=new Float32Array(pitchCurve.length);
+  for(var i=0;i<pitchCurve.length;i++) curve[i]=pitchCurve[i];
+  o.frequency.setValueCurveAtTime(curve,t,dur);
+  var g=ctx.createGain(), peak=gain||0.2, atk=opts.attack==null?0.03:opts.attack;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+atk);
+  g.gain.setValueAtTime(peak,t+Math.max(atk,dur*0.62));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass";
+  lp.frequency.value=opts.bright||3400; lp.Q.value=0.4;
+  o.connect(lp);
+  formants.forEach(function(fm,idx){
+    var bp=ctx.createBiquadFilter(); bp.type="bandpass";
+    bp.frequency.setValueAtTime(fm[0],t);
+    if(fm[2]) bp.frequency.exponentialRampToValueAtTime(fm[2],t+dur);
+    bp.Q.value=fm[3]||5;
+    var fg=ctx.createGain(); fg.gain.value=fm[1];
+    lp.connect(bp); bp.connect(fg); fg.connect(g);
+  });
+  var dry=ctx.createGain(); dry.gain.value=opts.dry==null?0.35:opts.dry;
+  lp.connect(dry); dry.connect(g);
+  if(opts.pulse){ /* 개구리처럼 목이 떨리는 울음 */
+    var lfo=ctx.createOscillator(), lg=ctx.createGain();
+    lfo.frequency.value=opts.pulse; lg.gain.value=peak*0.42;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start(t); lfo.stop(t+dur+0.05);
+  }
+  out(g);
+  if(opts.breath!==0)
+    noiseBurst(delay,dur*0.9,{freq:opts.breathFreq||1500,type:"bandpass",q:0.5,
+      gain:peak*(opts.breath==null?0.22:opts.breath),attack:atk});
+  o.start(t); o.stop(t+dur+0.05);
+}
+/* 새 지저귐: 음정이 빠르게 오르내리는 휘파람 */
+function chirp(delay,f0,f1,dur,gain){
+  var ctx=audio(); if(!ctx) return;
+  var t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(f1,t+dur*0.55);
+  o.frequency.exponentialRampToValueAtTime(f0*0.92,t+dur);
+  var trill=ctx.createOscillator(), tg=ctx.createGain();
+  trill.frequency.value=34; tg.gain.value=f0*0.045;
+  trill.connect(tg); tg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(gain||0.13,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); out(g);
+  o.start(t); trill.start(t); o.stop(t+dur+0.05); trill.stop(t+dur+0.05);
+  partial(f0*2,delay,dur,(gain||0.13)*0.18,0.02,0.96);
+}
+/* 옛 호출 방식도 풍부한 악기 소리로 바꿔요 (기억력 패드, 순서 맞히기 등) */
+function tone(freq,delay,dur,type,gain,slideTo){
+  var g=(gain||0.14)*1.35, d=dur||0.3;
+  if(slideTo){ /* 미끄러지는 소리는 휘파람처럼 */
+    chirp(delay||0,freq,slideTo,d,g);
+  }else if(type==="sawtooth"||type==="square"){
+    voice(delay||0,d,[freq,freq*0.99,freq*0.97],[[720,0.7],[1150,0.4]],g*0.8,{bright:2200});
+  }else if(type==="sine"){
+    partial(freq,delay,Math.max(d,0.5),g,0.008,0.998);
+    partial(freq*2,delay,d,g*0.22,0.006,0.998);
+    noiseBurst(delay,d*0.7,{freq:freq*2.4,type:"bandpass",q:0.6,gain:g*0.12,attack:0.02});
+  }else{ /* triangle 등은 마림바 */
+    marimba(freq,delay,g,Math.max(d,0.55));
+  }
+}
+var tickHigh=false;
 function sfx(kind){
   if(!soundOn) return;
-  if(kind==="pop"){ tone(620,0,0.14,"sine",0.15,340); noiseHit(0,0.03,2400,0.05,"highpass"); }
-  else if(kind==="tick"){ noiseHit(0,0.035,3200,0.12,"highpass"); tone(1500,0,0.05,"square",0.045); }
-  else if(kind==="ding"){ bell(1568,0,0.17); bell(2093,0.07,0.1); }
-  else if(kind==="appear"){
-    /* 선물 등장: 스파클 아르페지오 + 종 */
-    [1047,1319,1568,2093].forEach(function(f,i){ bell(f,i*0.07,0.13); });
-    noiseHit(0,0.35,7000,0.035,"highpass");
+  if(kind==="pop"){ /* 나무 블록을 손가락으로 톡 */
+    woodKnock(0,430+Math.random()*90,0.17);
+    noiseBurst(0,0.03,{freq:2800,type:"highpass",q:0.5,gain:0.045,attack:0.001});
   }
-  else if(kind==="correct"){
-    [659,784,988,1319].forEach(function(f,i){ tone(f,i*0.09,0.34,"triangle",0.16); });
-    bell(1568,0.36,0.12);
+  else if(kind==="tick"){ /* 시계 똑딱: 높낮이가 번갈아요 */
+    tickHigh=!tickHigh;
+    woodKnock(0,tickHigh?980:760,0.15);
   }
-  else if(kind==="wrong"){
-    tone(220,0,0.3,"sawtooth",0.1,155);
-    tone(233,0,0.3,"square",0.055,164);
+  else if(kind==="ding"){ bell(1568,0,0.17); jingle(0.05,3,0.035); }
+  else if(kind==="appear"){ /* 선물 등장: 방울 + 작은 종 아르페지오 */
+    jingle(0,7,0.05);
+    [1047,1319,1568,2093].forEach(function(f,i){ bell(f,i*0.075,0.11); });
+  }
+  else if(kind==="correct"){ /* 칼림바 아르페지오 + 방울 */
+    [659,784,988,1319].forEach(function(f,i){ marimba(f,i*0.09,0.21,0.7); });
+    bell(1568,0.37,0.1); jingle(0.3,4,0.04);
+  }
+  else if(kind==="wrong"){ /* 혼내는 전자음 대신 나무 똑똑 + 낮은 쿵 */
+    woodKnock(0,300,0.2); woodKnock(0.16,235,0.2);
+    partial(120,0.16,0.28,0.13,0.004,0.7);
   }
   else if(kind==="fanfare"){
-    var seq=[[523,0],[659,0.13],[784,0.26],[1047,0.39],[784,0.62],[1047,0.78]];
-    seq.forEach(function(n){ brass(n[0],n[1],n[1]>0.7?0.65:0.3,0.105); brass(n[0]*1.5,n[1],n[1]>0.7?0.65:0.3,0.045); });
-    [1568,2093,2637].forEach(function(f,i){ bell(f,0.82+i*0.09,0.1); });
-    noiseHit(0.8,0.4,6000,0.03,"highpass");
+    var seq=[[523,0],[659,0.14],[784,0.28],[1047,0.42],[784,0.66],[1047,0.84]];
+    seq.forEach(function(n){
+      brass(n[0],n[1],n[1]>0.8?0.72:0.32,0.1);
+      brass(n[0]*1.5,n[1],n[1]>0.8?0.72:0.32,0.04);
+    });
+    drumHit(0,98,0.2); drumHit(0.42,98,0.22); drumHit(0.84,87,0.3);
+    [1568,2093,2637].forEach(function(f,i){ bell(f,0.88+i*0.09,0.09); });
+    jingle(0.84,9,0.05); applause(0.9,1.1);
   }
-  else if(kind==="flip"){
-    noiseHit(0,0.09,1800,0.1,"bandpass"); tone(880,0.03,0.1,"triangle",0.07,1320);
-  }
+  else if(kind==="flip"){ paperSwish(0,0.24,0.17); }
   else if(kind==="match"){
-    [784,988,1175,1568].forEach(function(f,i){ bell(f,i*0.08,0.12); });
-    noiseHit(0.1,0.3,6500,0.03,"highpass");
+    [784,988,1175,1568].forEach(function(f,i){ bell(f,i*0.085,0.11); });
+    jingle(0.12,6,0.045); clap(0.34,0.1,-0.2); clap(0.34,0.1,0.25);
   }
-  else if(kind==="whoosh"){
-    noiseHit(0,0.42,900,0.16,"bandpass"); noiseHit(0.12,0.34,1600,0.1,"bandpass");
+  else if(kind==="whoosh"){ /* 바람이 스치는 소리 */
+    noiseBurst(0,0.5,{freq:420,freqTo:1500,type:"bandpass",q:0.65,gain:0.2,attack:0.16});
+    noiseBurst(0.14,0.38,{freq:1500,freqTo:520,type:"bandpass",q:0.65,gain:0.13,attack:0.1});
   }
   else if(kind==="reveal"){
-    [1047,1319,1568].forEach(function(f,i){ bell(f,i*0.09,0.11); });
+    paperSwish(0,0.2,0.1);
+    [1047,1319,1568].forEach(function(f,i){ bell(f,0.04+i*0.09,0.1); });
+    jingle(0.2,4,0.04);
   }
-  else if(kind==="place"){
-    noiseHit(0,0.06,700,0.14,"lowpass"); tone(392,0,0.18,"triangle",0.13,523);
-  }
+  else if(kind==="place"){ woodKnock(0,360,0.22); paperSwish(0.02,0.14,0.07); }
   else if(kind==="stageclear"){
-    [659,784,1047,1319,1568].forEach(function(f,i){ tone(f,i*0.1,0.36,"triangle",0.15); bell(f*2,i*0.1,0.05); });
+    [659,784,1047,1319,1568].forEach(function(f,i){ marimba(f,i*0.1,0.2,0.75); });
+    jingle(0.35,7,0.05); applause(0.45,0.8);
   }
-  else tone(660,0,0.16,"sine",0.13);
+  else marimba(660,0,0.18,0.55);
 }
-/* 폰에서 첫 터치 뒤에 소리가 자연스럽게 재생되도록 오디오를 깨워요 */
+/* 폰에서 첫 터치 뒤에 소리가 자연스럽게 재생되도록 오디오를 깨워요.
+   이후에도 잠들면 터치할 때마다 다시 깨워요. */
 var audioUnlocked=false;
 function unlockAudio(){
+  var ctx=audio();
+  if(!ctx) return;
+  if(ctx.state==="suspended") ctx.resume();
   if(audioUnlocked) return;
   audioUnlocked=true;
-  var ctx=audio();
-  if(ctx&&ctx.state==="suspended") ctx.resume();
-  if(soundOn) bell(1319,0,0.045);
+  try{ /* 무음 버퍼로 재생 경로를 열어 둬요 (iOS) */
+    var src=ctx.createBufferSource();
+    src.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+    src.connect(ctx.destination); src.start(0);
+  }catch(e){}
+  if(soundOn) jingle(0,3,0.028);
 }
-document.addEventListener("pointerdown",unlockAudio,{once:true});
-document.addEventListener("touchstart",unlockAudio,{once:true,passive:true});
-/* 주사위 굴러가는 소리: 딸깍딸깍 점점 느려지다 쿵 하고 멈춰요 */
+document.addEventListener("pointerdown",unlockAudio);
+document.addEventListener("touchstart",unlockAudio,{passive:true});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
+});
+/* 주사위 굴러가는 소리: 나무 탁자 위에서 딸깍딸깍 점점 느려지다 쿵 하고 멈춰요 */
 function sfxDice(){
   if(!soundOn) return;
   var t=0;
   for(var i=0;i<15;i++){
-    noiseHit(t,0.04,700+Math.random()*1600,0.2);
-    if(i%3===0) tone(180+Math.random()*120,t,0.06,"triangle",0.07,90);
+    woodKnock(t,520+Math.random()*620,0.13+Math.random()*0.09,Math.random()*0.8-0.4);
+    if(i%3===0) partial(150+Math.random()*70,t,0.09,0.07,0.002,0.72);
     t+=0.035+i*0.0055;
   }
-  noiseHit(0.94,0.09,420,0.3,"lowpass");
-  tone(95,0.94,0.22,"sine",0.22,55);
-  bell(1319,1.0,0.07);
+  drumHit(0.94,92,0.3);
+  woodKnock(0.94,300,0.2);
+  bell(1319,1.02,0.07); jingle(1.0,4,0.04);
 }
 function buzz(pattern){ if(navigator.vibrate) try{navigator.vibrate(pattern);}catch(e){} }
 var CHEERS=["대단해요!","최고예요!","멋져요!","신나요!","훌륭해요!","짝짝짝!"];
@@ -2827,9 +3079,9 @@ function celebrate(big){
   confettiBurst(big?110:55);
   sfx(big?"fanfare":"correct");
   if(soundOn){
-    /* 썰매 방울처럼 반짝이는 소리를 얹어요 */
-    for(var i=0;i<(big?10:5);i++)
-      noiseHit(i*0.09,0.05,5200+Math.random()*2200,0.045,"highpass");
+    /* 썰매 방울과 박수를 얹어요 */
+    jingle(0.05,big?12:6,0.05);
+    applause(0.15,big?1.2:0.7);
     bell(big?2637:2093,big?0.55:0.3,0.07);
   }
   buzz(big?[60,40,60,40,120]:60);
@@ -2912,7 +3164,7 @@ function diceRoll(){
     void leaf.offsetWidth;
     leaf.classList.add("flipping");
     cardBtn.classList.add("page-flipping");
-    if(soundOn) noiseHit(0,dur/1000*0.85,750+idx*90,0.1);
+    if(soundOn) paperSwish(0,Math.max(0.09,dur/1000*0.9),0.13);
     var wait=dur;
     dur*=1.16;
     dice.timer=setTimeout(function(){
@@ -5753,24 +6005,55 @@ var SOUND_ITEMS=[
 function guessPlaySound(id){
   audio();
   switch(id){
-    case "bell": bell(1568,0,0.18); bell(1568,0.45,0.15); bell(2093,0.9,0.12); break;
-    case "piano": [523,659,784,1047].forEach(function(f,i){ tone(f,i*0.22,0.5,"triangle",0.17); }); break;
-    case "guitar": [330,415,494,659].forEach(function(f,i){ tone(f,i*0.16,0.42,"sawtooth",0.055); tone(f*2,i*0.16,0.3,"triangle",0.06); }); break;
-    case "drum": noiseHit(0,0.16,240,0.34,"lowpass"); tone(95,0,0.22,"sine",0.24,55);
-      noiseHit(0.42,0.16,240,0.34,"lowpass"); tone(95,0.42,0.22,"sine",0.24,55);
-      noiseHit(0.84,0.2,240,0.38,"lowpass"); tone(85,0.84,0.3,"sine",0.26,50); break;
-    case "trumpet": brass(523,0,0.34,0.12); brass(523,0.4,0.34,0.12); brass(784,0.8,0.62,0.13); break;
-    case "bird": tone(2400,0,0.16,"sine",0.13,3300); tone(2800,0.22,0.14,"sine",0.13,2100);
-      tone(2400,0.44,0.16,"sine",0.13,3400); tone(3000,0.66,0.2,"sine",0.12,2300); break;
-    case "dog": tone(320,0,0.14,"sawtooth",0.14,170); tone(320,0.3,0.14,"sawtooth",0.14,170);
-      tone(300,0.62,0.18,"sawtooth",0.15,150); break;
-    case "cat": tone(620,0,0.34,"sine",0.15,940); tone(940,0.34,0.42,"sine",0.15,560); break;
-    case "cow": tone(165,0,0.85,"sawtooth",0.11,125); tone(82,0,0.85,"triangle",0.13,64); break;
-    case "frog": tone(190,0,0.13,"square",0.11,120); tone(190,0.24,0.13,"square",0.11,120);
-      tone(180,0.52,0.16,"square",0.12,110); break;
-    case "owl": tone(392,0,0.3,"sine",0.16,370); tone(392,0.48,0.42,"sine",0.16,340); break;
-    case "duck": tone(420,0,0.16,"sawtooth",0.1,260); tone(420,0.32,0.16,"sawtooth",0.1,260);
-      tone(400,0.64,0.2,"sawtooth",0.11,240); break;
+    case "bell": /* 큰 종을 세 번 쳐요 */
+      bell(1047,0,0.2); bell(1047,0.5,0.17); bell(1319,1.0,0.15); break;
+    case "piano": /* 해머가 현을 치는 피아노풍 아르페지오 */
+      [523,659,784,1047].forEach(function(f,i){
+        pluck(f,i*0.23,0.3,true);
+        partial(f,i*0.23,0.9,0.1,0.003,0.999);
+        partial(f*2.001,i*0.23,0.45,0.045,0.002,0.999);
+      }); break;
+    case "guitar": /* 현을 뜯는 기타 아르페지오 */
+      [330,415,494,659,494].forEach(function(f,i){ pluck(f,i*0.17,0.3,false); });
+      woodKnock(0,210,0.06); break;
+    case "drum":
+      drumHit(0,105,0.4); drumHit(0.42,105,0.4); drumHit(0.84,92,0.46);
+      clap(0.84,0.06,0.2); break;
+    case "trumpet":
+      brass(523,0,0.36,0.13); brass(523,0.42,0.36,0.13); brass(784,0.84,0.68,0.14); break;
+    case "bird": /* 지저귀는 새 */
+      chirp(0,2600,3600,0.17,0.14); chirp(0.24,3200,2300,0.15,0.13);
+      chirp(0.47,2600,3700,0.17,0.14); chirp(0.71,3400,2500,0.22,0.13); break;
+    case "dog": /* 멍멍: 짧게 터지는 울음 */
+      [0,0.32,0.64].forEach(function(t,i){
+        voice(t,0.19,[430-i*18,520-i*18,300-i*14,190],
+          [[650,0.9],[1080,0.55],[2400,0.2]],0.3,
+          {attack:0.012,bright:3600,breath:0.5,breathFreq:1100,dry:0.3});
+      }); break;
+    case "cat": /* 야옹: 음정이 오르내려요 */
+      voice(0,0.85,[560,760,980,900,640,480],
+        [[820,0.85,1150],[1400,0.4,1900],[2600,0.15]],0.26,
+        {attack:0.07,bright:3200,breath:0.14,breathFreq:2000,dry:0.28}); break;
+    case "cow": /* 음메: 낮고 길게 울려요 */
+      voice(0,1.05,[150,168,158,138,118],
+        [[480,0.95],[920,0.5],[2100,0.16]],0.34,
+        {attack:0.09,bright:2100,breath:0.3,breathFreq:700,dry:0.4}); break;
+    case "frog": /* 개굴: 목이 떨리는 울음 */
+      [0,0.34,0.68].forEach(function(t){
+        voice(t,0.24,[210,185,150],[[520,0.9],[980,0.4]],0.3,
+          {attack:0.015,bright:1800,breath:0.25,breathFreq:600,dry:0.35,pulse:27});
+      }); break;
+    case "owl": /* 부엉: 숨 섞인 둥근 울음 */
+      voice(0,0.34,[405,425,395,365],[[560,0.7],[950,0.25]],0.27,
+        {attack:0.05,bright:1500,breath:0.45,breathFreq:900,dry:0.55,wave:"triangle"});
+      voice(0.52,0.5,[405,420,385,335],[[560,0.7],[950,0.25]],0.27,
+        {attack:0.05,bright:1500,breath:0.45,breathFreq:900,dry:0.55,wave:"triangle"}); break;
+    case "duck": /* 꽥꽥: 코맹맹이 소리 */
+      [0,0.34,0.68].forEach(function(t){
+        voice(t,0.22,[470,520,380,290],
+          [[920,0.95],[1450,0.65],[2500,0.25]],0.28,
+          {attack:0.01,bright:3800,breath:0.55,breathFreq:1600,dry:0.22});
+      }); break;
   }
 }
 var guess={
