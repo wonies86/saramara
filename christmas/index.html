@@ -1351,6 +1351,109 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
 .bot-toggle-btn{min-height:48px;border-radius:999px;border:2px dashed #8e5bb5;background:var(--surface);color:var(--ink);font-weight:900;font-size:15px;padding:8px 18px;box-shadow:var(--shadow)}
 .bot-toggle-btn:active{transform:scale(.97)}
 .bot-toggle-btn.has-bots{background:linear-gradient(135deg,#5b2a86,#8e44ad);border-style:solid;border-color:#5b2a86;color:#fff}
+
+/* ===== 전체화면: 게임 화면 오른쪽 위 구석 버튼 =====
+   게임 조작(아래 큰 버튼·보기)을 가리지 않게 제목 바 오른쪽 끝에 작게 떠 있어요.
+   전체화면이 풀리면 금색으로 반짝여서 바로 다시 들어갈 수 있어요. */
+.fs-corner{
+  position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:46;
+  width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
+  display:none;place-items:center;padding:0;color:#fff;
+  background:rgba(15,74,55,.72);box-shadow:0 8px 20px rgba(6,32,28,.35);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+body.fs-corner-on .fs-corner{display:grid}
+.fs-corner svg{width:26px;height:26px;display:block}
+.fs-corner .fs-icon-exit{display:none}
+.fs-corner.is-fs .fs-icon-exit{display:block}
+.fs-corner.is-fs .fs-icon-enter{display:none}
+.fs-corner.not-fs{background:var(--gold);color:#4a2f05;border-color:#fff;animation:fsPulse 1.8s ease-in-out infinite}
+@keyframes fsPulse{
+  0%,100%{box-shadow:0 8px 20px rgba(6,32,28,.35),0 0 0 0 rgba(233,161,59,.55)}
+  50%{box-shadow:0 8px 20px rgba(6,32,28,.35),0 0 0 9px rgba(233,161,59,0)}
+}
+.fs-corner:active{transform:scale(.93)}
+/* 제목·난이도 배지가 구석 버튼 아래로 들어가지 않게 자리를 비워요 */
+body.fs-corner-on .topbar{padding-right:70px}
+/* 방장 바는 로비·다시·QR 세 칸만: 전체화면은 구석 버튼으로 옮겼어요 */
+.host-bar{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 전체화면에서도 본문 너비를 그대로 유지해 레이아웃이 튀지 않게 해요 */
+:fullscreen .wrap{max-width:none}
+:-webkit-full-screen .wrap{max-width:none}
+/* 전환 순간에는 눈·색종이 애니메이션을 잠깐 숨겨 화면 크기 변경 부담을 줄여요 */
+body.fs-transition .snow,body.fs-transition .confetti{visibility:hidden}
+@media(orientation:landscape) and (max-height:540px){
+  .fs-corner{width:46px;height:46px;top:8px;right:8px}
+}
+/* ===== 경쟁: 실시간 레이스 바 · 콤보 · 역전 · 시상대 ===== */
+.race-bar{
+  display:none;align-items:center;gap:10px;margin:0 0 12px;padding:8px 12px;
+  background:linear-gradient(160deg,var(--surface),var(--gold-soft));
+  border:2px solid var(--gold);border-radius:18px;box-shadow:var(--shadow);
+}
+.race-bar.on{display:flex}
+.race-top{display:flex;gap:8px;align-items:flex-end;flex:0 1 auto;min-width:0}
+.race-slot{position:relative;text-align:center;min-width:52px}
+.race-slot .char-svg{width:40px;height:40px;margin:0 auto}
+.race-slot.leader .char-svg{width:48px;height:48px}
+.race-slot .race-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:22px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.race-slot .race-name{display:block;font-weight:900;font-size:12.5px;line-height:1.25;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.race-slot .race-score{display:block;font-family:"Jua",sans-serif;font-size:16px;line-height:1.2;color:var(--red)}
+.race-slot.me{background:rgba(255,255,255,.65);border-radius:12px;outline:2px solid var(--pine);outline-offset:1px;padding:2px 4px}
+@media (prefers-color-scheme:dark){.race-slot.me{background:rgba(0,0,0,.25)}}
+.race-gap{margin-left:auto;text-align:right;font-weight:900;font-size:15px;line-height:1.4;min-width:0}
+.race-gap .race-rank{font-family:"Jua",sans-serif;font-size:21px;color:var(--pine);display:block;line-height:1.2}
+.race-gap .race-diff{color:var(--muted);font-size:13.5px}
+.race-gap.leading .race-rank{color:var(--red)}
+.rank-list li.leader{background:var(--gold-soft);border-radius:14px;outline:2px solid var(--gold)}
+.rank-list .leader-crown{font-size:22px}
+.rank-list .host-tag{font-size:11px;font-weight:900;background:var(--pine);color:#fff;border-radius:999px;padding:1px 7px;vertical-align:2px}
+.combo-pop,.overtake-pop{
+  position:fixed;left:50%;transform:translate(-50%,-16px) scale(.85);z-index:64;
+  opacity:0;pointer-events:none;text-align:center;white-space:nowrap;max-width:94vw;
+  font-family:"Jua",sans-serif;color:#fff;border-radius:999px;
+  transition:opacity .18s,transform .18s;
+}
+.combo-pop{top:calc(74px + env(safe-area-inset-top,0px));font-size:clamp(24px,6.5vw,34px);
+  padding:10px 26px;background:linear-gradient(135deg,#e05252,#e97a3b);
+  box-shadow:0 12px 28px rgba(201,58,58,.45)}
+.overtake-pop{top:calc(140px + env(safe-area-inset-top,0px));font-size:clamp(19px,5.4vw,26px);
+  padding:9px 22px;background:linear-gradient(135deg,#5b2a86,#8e44ad);
+  box-shadow:0 12px 28px rgba(91,42,134,.45)}
+.combo-pop.on,.overtake-pop.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.podium-sheet{position:fixed;inset:0;z-index:63;background:rgba(5,24,20,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.podium-sheet.on{display:flex}
+.podium-box{background:var(--surface);color:var(--ink);width:100%;max-width:540px;max-height:92dvh;overflow:auto;
+  border-radius:28px;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.podium-box h3{margin:0;font-size:clamp(30px,8vw,40px)}
+.podium-sub{color:var(--muted);font-weight:800;margin:4px 0 6px}
+.podium-stage{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:18px 0 4px}
+.podium-col{flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.podium-col .char-svg{width:64px;height:64px}
+.podium-col.first .char-svg{width:84px;height:84px}
+.podium-crown{font-size:36px;line-height:1.1;animation:seatBounce 1.6s ease-in-out infinite}
+.podium-name{font-family:"Jua",sans-serif;font-size:20px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-score{font-weight:900;color:var(--red);font-size:16px}
+.podium-block{width:100%;margin-top:8px;border-radius:14px 14px 0 0;color:#fff;
+  font-family:"Jua",sans-serif;font-size:30px;display:grid;place-items:center;padding:10px 0 14px}
+.podium-col.first .podium-block{height:118px;background:linear-gradient(180deg,#f2b355,#c07f1d)}
+.podium-col.second .podium-block{height:84px;background:linear-gradient(180deg,#b9c6cc,#7e939c)}
+.podium-col.third .podium-block{height:60px;background:linear-gradient(180deg,#d99a63,#a96a38)}
+.podium-mine{font-weight:900;font-size:17px;margin:12px 0 2px}
+.podium-rest{list-style:none;margin:10px 0 0;padding:0;text-align:left}
+.podium-rest li{display:flex;gap:8px;align-items:center;padding:7px 8px;border-bottom:1.5px dashed var(--line);font-weight:800}
+.podium-rest .rank-score{margin-left:auto;color:var(--muted)}
+#quizPlay.compact .race-bar,#screen-guess.compact .race-bar{padding:5px 10px;margin-bottom:8px}
+#quizPlay.hell .race-bar,#screen-guess.hell .race-bar{padding:4px 10px;margin-bottom:6px}
+#quizPlay.compact .race-slot .char-svg,#screen-guess.compact .race-slot .char-svg{width:32px;height:32px}
+#quizPlay.compact .race-slot.leader .char-svg,#screen-guess.compact .race-slot.leader .char-svg{width:38px;height:38px}
+@media(max-width:380px){
+  .race-slot{min-width:46px}
+  .race-slot .char-svg{width:34px;height:34px}
+  .race-slot.leader .char-svg{width:42px;height:42px}
+  .race-gap{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -1774,6 +1877,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
           <div class="score-chip"><div class="tname">점수</div><div class="tscore" id="quizScoreChip">0점</div></div>
           <div class="score-chip"><div class="tname">맞힌 문제</div><div class="tscore" id="quizCorrectChip">0개</div></div>
         </div>
+        <div class="race-bar" data-race="quiz" aria-live="polite"></div>
         <div id="quizScenePlay"></div>
         <div class="panel">
           <div class="timerbar" id="quizBarWrap"><i id="quizBar"></i></div>
@@ -1839,6 +1943,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
 
     <!-- 참여자 -->
     <div id="treasurePlayer">
+      <div class="race-bar" data-race="treasure" aria-live="polite"></div>
       <div id="treasureEntry" class="panel">
         <h3>보물찾기 입장</h3>
         <div class="round-banner hidden" id="treasureRoundBanner"><span class="rb-icon" aria-hidden="true">🎁</span><span id="treasureRoundText">관리자가 낸 문제가 도착했어요<small>방장이 시작하면 찾을 보물이 자동으로 나와요.</small></span></div>
@@ -1861,7 +1966,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
 
       <div id="treasureMissionView" class="hidden">
         <div class="panel">
-          <p class="word-topic" style="text-align:center">이번에 찾을 보물</p>
+          <p class="word-topic" style="text-align:center" id="treasureMissionProgress">이번에 찾을 보물</p>
           <div class="mission-big" id="treasureMissionText">솔방울 1개 찾기</div>
           <div class="treasure-clock" id="treasureClock">3:00</div>
           <div class="progress-line">제한 시간 안에 찾아와요!</div>
@@ -1893,6 +1998,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
           <button class="big-btn gold" id="treasureRandomBtn" style="margin-top:0">랜덤으로 문제 뽑기</button>
           <div id="treasureCodePanel" class="hidden">
             <div class="mission-big" id="treasureAdminMissionText"></div>
+            <p class="hint-text" id="treasureAdminSeq" style="text-align:center"></p>
             <button class="big-btn gold qr-open-btn" data-qr-game="all">📷 QR 하나로 초대하기</button>
             <div class="btn-row">
               <button class="ghost-btn" id="treasureHideMissionBtn">문제 가리기</button>
@@ -1948,6 +2054,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
           <div class="score-chip"><div class="tname">라운드</div><div class="tscore" id="reactRoundChip">1 / 3</div></div>
           <div class="score-chip"><div class="tname">가장 빠른 기록</div><div class="tscore" id="reactBestChip">-</div></div>
         </div>
+        <div class="race-bar" data-race="react" aria-live="polite"></div>
         <div class="record-list" id="reactRecords"></div>
         <button class="react-stage" id="reactStage" aria-label="반응속도 게임 화면">
           <span class="stage-main" id="reactStageMain">준비됐어요?</span>
@@ -2010,6 +2117,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
       <div class="score-chip"><div class="tname">점수</div><div class="tscore" id="memoryScoreChip">0점</div></div>
       <div class="score-chip"><div class="tname">내 순위</div><div class="tscore" id="memoryRankChip">-</div></div>
     </div>
+    <div class="race-bar" data-race="memory" aria-live="polite"></div>
     <div class="panel scene-panel">
       <div class="char-reaction think" id="memoryReaction"></div>
       <div class="memory-banner">
@@ -2035,6 +2143,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
       <div class="score-chip"><div class="tname">점수</div><div class="tscore" id="guessScoreChip">0점</div></div>
       <div class="score-chip"><div class="tname">내 순위</div><div class="tscore" id="guessRankChip">-</div></div>
     </div>
+    <div class="race-bar" data-race="guess" aria-live="polite"></div>
     <div class="panel scene-panel">
       <div class="char-reaction think" id="guessReaction"></div>
       <div class="timerbar" id="guessBarWrap"><i id="guessBar"></i></div>
@@ -2057,6 +2166,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
       <div class="score-chip"><div class="tname">점수</div><div class="tscore" id="orderScoreChip">0점</div></div>
       <div class="score-chip"><div class="tname">내 순위</div><div class="tscore" id="orderRankChip">-</div></div>
     </div>
+    <div class="race-bar" data-race="order" aria-live="polite"></div>
     <div class="panel scene-panel">
       <div class="char-reaction think" id="orderReaction"></div>
       <div class="memory-banner">
@@ -2080,6 +2190,7 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
       <div class="score-chip"><div class="tname">점수</div><div class="tscore" id="pairsScoreChip">0점</div></div>
       <div class="score-chip"><div class="tname">내 순위</div><div class="tscore" id="pairsRankChip">-</div></div>
     </div>
+    <div class="race-bar" data-race="pairs" aria-live="polite"></div>
     <div class="panel scene-panel">
       <div class="char-reaction think" id="pairsReaction"></div>
       <div class="memory-banner">
@@ -2124,7 +2235,26 @@ body.host-playing .wrap{padding-bottom:calc(104px + var(--thumb-bottom))}
   </div>
 </div>
 
-<div class="host-bar" id="hostBar"><button class="hb-lobby" id="hostBarLobby">🏕️ 로비</button><button class="hb-restart" id="hostBarRestart">↻ 다시</button><button class="hb-qr" id="hostBarQr">📷 QR</button><button class="hb-qr fs-btn" type="button">⛶ 전체화면</button></div>
+<div class="host-bar" id="hostBar"><button class="hb-lobby" id="hostBarLobby">🏕️ 로비</button><button class="hb-restart" id="hostBarRestart">↻ 다시</button><button class="hb-qr" id="hostBarQr">📷 QR</button></div>
+<button class="fs-corner not-fs" id="fsCornerBtn" type="button" aria-label="전체화면 켜기" aria-pressed="false" title="전체화면">
+  <svg class="fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <svg class="fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+</button>
+<div class="combo-pop" id="comboPop" role="status"></div>
+<div class="overtake-pop" id="overtakePop" role="status"></div>
+<div class="podium-sheet" id="podiumSheet" role="dialog" aria-modal="true" aria-label="시상대">
+  <div class="podium-box">
+    <h3 id="podiumTitle">🏆 시상대</h3>
+    <p class="podium-sub" id="podiumSub"></p>
+    <div class="podium-stage" id="podiumStage"></div>
+    <p class="podium-mine" id="podiumMine"></p>
+    <ol class="podium-rest" id="podiumRest"></ol>
+    <button class="big-btn gold" id="podiumRetryBtn">🔁 다시 하기!</button>
+    <div class="btn-row">
+      <button class="ghost-btn" id="podiumCloseBtn">순위 자세히 보기</button>
+    </div>
+  </div>
+</div>
 <button class="admin-dot" id="adminDot" aria-label="관리자 메뉴 열기">★</button>
 
 <div class="admin-sheet" id="adminSheet" role="dialog" aria-modal="true" aria-label="관리자 모드">
@@ -2184,6 +2314,9 @@ function showScreen(name){
   if(currentScreen==="quiz" && name!=="quiz") quizPauseTimer();
   if(currentScreen==="react" && name!=="react" && typeof reactCancel==="function") reactCancel();
   currentScreen=name;
+  if(name==="home"&&typeof closePodium==="function") closePodium();
+  /* 게임 화면에서는 오른쪽 위 전체화면 버튼이 항상 보여요 (홈·로비는 기존 버튼 사용) */
+  document.body.classList.toggle("fs-corner-on",name!=="home");
   ["home","dice","mafia","quiz","treasure","react","memory","guess","order","pairs","custom"].forEach(function(k){
     $("screen-"+k).classList.toggle("on", k===name);
   });
@@ -3204,18 +3337,18 @@ function diceRoll(){
     if(soundOn) paperSwish(0,Math.max(0.09,dur/1000*0.9),0.13);
     var wait=dur;
     dur*=1.16;
-    dice.timer=setTimeout(function(){
+    dice.timer=schedulePausable(function(){
       dice.current=values[idx];
       if(idx+1<flips) step(idx+1);
       else finish();
-    },wait);
+    },wait,"dice");
   }
   step(0);
 }
 $("diceRollBtn").addEventListener("click",diceRoll);
 $("diceOrb").addEventListener("click",diceRoll);
 function diceReset(){
-  if(dice.timer){ clearTimeout(dice.timer); dice.timer=null; }
+  if(dice.timer){ cancelPausable(dice.timer); dice.timer=null; }
   dice.phase="ready"; dice.forcedNext=null; dice.lastRoll=null; dice.rolls=0; dice.current=5;
   diceShowPips(5);
   diceShowPips(5,"diceLeafFront");
@@ -3498,12 +3631,8 @@ segWire("drawTurnSeg",function(v){
   draw.turnSeconds=v;
   if(!draw.running){ draw.timeLeft=v; drawRenderTurn(); }
 });
-$("drawTimerBtn").addEventListener("click",function(){
-  if(draw.turn>draw.adminCount) return;
-  if(draw.running){ drawStopTurnTimer(); drawRenderTurn(); return; }
-  if(draw.timeLeft<=0) draw.timeLeft=draw.turnSeconds;
-  draw.running=true;
-  $("drawTimerBtn").textContent="타이머 멈추기";
+function drawRunTurnTimer(){
+  if(draw.timer||fsPaused) return;
   draw.timer=setInterval(function(){
     draw.timeLeft--;
     if(draw.timeLeft>0 && draw.timeLeft<=3) sfx("tick");
@@ -3516,6 +3645,14 @@ $("drawTimerBtn").addEventListener("click",function(){
     }
     $("drawClock").textContent=drawClockText(draw.timeLeft);
   },1000);
+}
+$("drawTimerBtn").addEventListener("click",function(){
+  if(draw.turn>draw.adminCount) return;
+  if(draw.running){ drawStopTurnTimer(); drawRenderTurn(); return; }
+  if(draw.timeLeft<=0) draw.timeLeft=draw.turnSeconds;
+  draw.running=true;
+  $("drawTimerBtn").textContent="타이머 멈추기";
+  drawRunTurnTimer();
 });
 $("drawNextTurn").addEventListener("click",function(){
   if(draw.turn>draw.adminCount) return;
@@ -3534,11 +3671,8 @@ $("drawPrevTurn").addEventListener("click",function(){
 });
 
 /* 토론·투표 */
-$("drawVoteTimerBtn").addEventListener("click",function(){
-  if(draw.voteRunning){ drawStopVoteTimer(); return; }
-  if(draw.voteLeft<=0) draw.voteLeft=draw.voteSeconds;
-  draw.voteRunning=true;
-  $("drawVoteTimerBtn").textContent="토론 타이머 멈추기";
+function drawRunVoteTimer(){
+  if(draw.voteTimer||fsPaused) return;
   draw.voteTimer=setInterval(function(){
     draw.voteLeft--;
     if(draw.voteLeft>0 && draw.voteLeft<=3) sfx("tick");
@@ -3552,6 +3686,13 @@ $("drawVoteTimerBtn").addEventListener("click",function(){
     }
     $("drawVoteClock").textContent=drawClockText(draw.voteLeft);
   },1000);
+}
+$("drawVoteTimerBtn").addEventListener("click",function(){
+  if(draw.voteRunning){ drawStopVoteTimer(); return; }
+  if(draw.voteLeft<=0) draw.voteLeft=draw.voteSeconds;
+  draw.voteRunning=true;
+  $("drawVoteTimerBtn").textContent="토론 타이머 멈추기";
+  drawRunVoteTimer();
 });
 $("drawVoteTimerReset").addEventListener("click",function(){
   drawStopVoteTimer();
@@ -3915,8 +4056,16 @@ function seededShuffle(arr,rng){
 var quiz={
   mode:"player", charIdx:0, name:"", code:"", adminCode:"",
   rounds:10, seconds:15, deck:[], idx:0, current:null,
-  score:0, correct:0, answered:false, timeLeft:0, timer:null, playing:false
+  score:0, correct:0, answered:false, timeLeft:0, timer:null, playing:false,
+  combo:0, bestCombo:0
 };
+function quizPublishScore(state){
+  if(typeof lobbySetScore!=="function") return;
+  lobbySetScore(
+    {game:"quiz",stage:Math.min(quiz.idx+1,quiz.rounds),score:quiz.score,
+     state:state||"playing",unit:"문제"},
+    "⭐ "+quiz.score+"점"+(state==="done"?" · 완료":""));
+}
 
 /* 학교 교실 장면: 칠판 + 책상에 앉은 캐릭터들 */
 function classroomHTML(topLeft,topRight,main,sub,myIdx,myName,mainId){
@@ -4014,7 +4163,8 @@ function quizStartGame(){
     var distractors=others.slice(0,choiceCount-1).map(function(x){return x.word;});
     return {word:w[0], hint:w[1], choices:seededShuffle([w[0]].concat(distractors),rng)};
   });
-  quiz.idx=0; quiz.score=0; quiz.correct=0; quiz.playing=true;
+  quiz.idx=0; quiz.score=0; quiz.correct=0; quiz.combo=0; quiz.bestCombo=0; quiz.playing=true;
+  quizPublishScore("playing");
   sfx("pop");
   $("quizSetup").classList.add("hidden");
   $("quizEnd").classList.add("hidden");
@@ -4072,6 +4222,8 @@ function quizTickUI(){
 }
 function quizStartTimer(){
   quizStopTimer();
+  /* 전체화면 전환 중에는 시계를 멈춰 두고, 전환이 끝나면 남은 시간 그대로 이어요 */
+  if(fsPaused) return;
   if(currentScreen!=="quiz" || quiz.answered) return;
   quiz.timer=setInterval(function(){
     quiz.timeLeft--;
@@ -4105,20 +4257,28 @@ function quizFinishQuestion(choice,btn){
   });
   if(right){
     var bonus=Math.ceil(quiz.timeLeft/5);
-    quiz.score+=10+bonus;
+    quiz.combo++;
+    quiz.bestCombo=Math.max(quiz.bestCombo,quiz.combo);
+    var comboBonus=quiz.combo>=2?Math.min(25,5*(quiz.combo-1)):0;
+    quiz.score+=10+bonus+comboBonus;
     quiz.correct++;
-    $("quizFeedback").innerHTML='<span class="good">'+QUIZ_CHARS[quiz.charIdx].emoji+" 정답! "+esc(quiz.current.word)+" · +"+(10+bonus)+'점</span><span class="cheer">'+cheer()+"</span>";
+    $("quizFeedback").innerHTML='<span class="good">'+QUIZ_CHARS[quiz.charIdx].emoji+" 정답! "+esc(quiz.current.word)+" · +"+(10+bonus+comboBonus)+'점</span><span class="cheer">'+cheer()
+      +(quiz.combo>=2?" 🔥 "+quiz.combo+"연속 정답!":"")+"</span>";
+    if(typeof comboPop==="function") comboPop(quiz.combo,comboBonus);
     celebrate(false);
   }else if(choice==null){
+    quiz.combo=0;
     $("quizFeedback").innerHTML='<span class="bad">시간 끝! 정답은 '+esc(quiz.current.word)+'</span><span class="cheer">괜찮아요, 다음 문제에서 만회해요!</span>';
     sfx("wrong"); buzz(80);
   }else{
+    quiz.combo=0;
     $("quizFeedback").innerHTML='<span class="bad">아쉬워요! 정답은 '+esc(quiz.current.word)+'</span><span class="cheer">괜찮아요, 다음 문제에서 만회해요!</span>';
     sfx("wrong"); buzz(80);
   }
   $("quizHintText").textContent=quiz.current.hint;
   $("quizHintBtn").disabled=true;
   quizRenderScore();
+  quizPublishScore("playing");
   var next=$("quizNextBtn");
   next.textContent=quiz.idx+1>=quiz.rounds ? "결과 보기 ⭐" : "다음 문제 ›";
   next.classList.remove("hidden");
@@ -4140,9 +4300,11 @@ function quizEndGame(){
   $("quizFinalTitle").textContent=QUIZ_CHARS[quiz.charIdx].emoji+" "+quiz.name+", "+quiz.score+"점!";
   var ratio=quiz.rounds?quiz.correct/quiz.rounds:0;
   var msg=ratio>=0.9?"초성 퀴즈왕이에요!":ratio>=0.7?"정말 잘했어요!":ratio>=0.4?"좋아요, 조금만 더!":"다음 판에서 다시 도전해요!";
-  $("quizFinalText").textContent=quiz.rounds+"문제 중 "+quiz.correct+"개 정답 · "+msg;
-  if(typeof lobbySetStatus==="function") lobbySetStatus("⭐ "+quiz.score+"점");
+  $("quizFinalText").textContent=quiz.rounds+"문제 중 "+quiz.correct+"개 정답"
+    +(quiz.bestCombo>=2?" · 최고 🔥 "+quiz.bestCombo+"연속 정답":"")+" · "+msg;
+  quizPublishScore("done");
   celebrate(true);
+  if(typeof showPodium==="function") showPodium("quiz","quiz",quiz.score,quiz.score+"점");
   window.scrollTo(0,0);
 }
 function quizToSetup(){
@@ -4231,6 +4393,45 @@ modeSegWire("treasureModeSeg",function(mode){
   $("treasureAdmin").classList.toggle("hidden",mode!=="admin");
 });
 
+/* 한 판에 보물을 여러 개 연속으로 찾아요. 첫 보물은 방장이 고르고,
+   나머지는 난이도 풀에서 같은 순서로 뽑혀 모든 폰에서 같아요. */
+function treasureMissionSeq(firstIdx,seedText){
+  var count=diffPick("treasure","missions")||1;
+  var pool=treasureMissionPool().filter(function(i){ return i!==firstIdx; });
+  var rng=drawSeededRng("treasure|"+seedText+"|"+firstIdx);
+  var seq=[firstIdx];
+  while(seq.length<count){
+    var batch=seededShuffle(pool.length?pool:[firstIdx],rng);
+    if(batch.length>1&&batch[0]===seq[seq.length-1]){
+      var t=batch[0]; batch[0]=batch[1]; batch[1]=t;
+    }
+    seq=seq.concat(batch);
+  }
+  return seq.slice(0,count);
+}
+function treasurePublishScore(state){
+  if(typeof lobbySetScore!=="function") return;
+  lobbySetScore(
+    {game:"treasure",stage:treasure.roundFound||0,score:treasure.score||0,
+     state:state||"playing",unit:"개"},
+    "🎁 보물 "+(treasure.roundFound||0)+"/"+((treasure.seq||[]).length||1)
+      +"개 · "+(treasure.score||0)+"점"+(state==="done"?" · 완료":""));
+}
+function treasureRenderMission(){
+  var total=(treasure.seq||[]).length||1;
+  $("treasureMissionText").textContent=MISSIONS[treasure.playerIdx];
+  $("treasureMissionProgress").textContent=
+    "보물 "+((treasure.pos||0)+1)+" / "+total+" · 이번에 찾을 보물";
+}
+function treasureStartMissions(firstIdx,seedText){
+  treasure.seq=treasureMissionSeq(firstIdx,seedText);
+  treasure.seqSeed=seedText;
+  treasure.pos=0; treasure.roundFound=0; treasure.score=0; treasure.combo=0;
+  treasure.playerIdx=treasure.seq[0];
+  treasureRenderMission();
+  treasurePublishScore("playing");
+}
+
 /* 관리자: 미션 고르기 */
 function treasureRenderPick(){
   var box=$("treasurePickGrid"); box.innerHTML="";
@@ -4254,6 +4455,10 @@ function treasureRenderAdminCode(){
   if(treasure.adminIdx==null){ $("treasureCodePanel").classList.add("hidden"); return; }
   $("treasureCodePanel").classList.remove("hidden");
   $("treasureAdminMissionText").textContent=MISSIONS[treasure.adminIdx];
+  var adminSeq=treasureMissionSeq(treasure.adminIdx,
+    (typeof lobby!=="undefined"&&lobby&&lobby.seed)||treasureCodeFor(treasure.adminIdx));
+  $("treasureAdminSeq").textContent="이번 판 보물 "+adminSeq.length+"개: "
+    +adminSeq.map(function(m,i){ return (i+1)+". "+MISSIONS[m]; }).join(" → ");
   $("treasureAdminMissionText").classList.toggle("hidden",treasure.missionHidden);
   $("treasureCodeBig").textContent=formatCode(treasureCodeFor(treasure.adminIdx));
   $("treasureHideMissionBtn").textContent=treasure.missionHidden?"문제 다시 보여주기":"문제 가리고 코드만 보여주기";
@@ -4292,12 +4497,12 @@ $("treasureViewBtn").addEventListener("click",function(){
   if(!/^\d{10}$/.test(code)) code=treasureCodeFor(idx);
   $("treasureCodeInput").value=formatCode(code);
   joinTreasureCode(code);
-  treasure.playerIdx=idx; treasure.playerCode=code;
+  treasure.playerCode=code;
   treasure.done=false;
   treasureStopTimer(); treasure.running=false;
   treasure.seconds=diffPick("treasure","seconds")||180;
   treasure.timeLeft=treasure.seconds;
-  $("treasureMissionText").textContent=MISSIONS[idx];
+  treasureStartMissions(idx,(typeof lobby!=="undefined"&&lobby&&lobby.seed)||code);
   sfx("appear"); buzz(40);
   treasureRenderClock();
   treasurePlayerShow("mission");
@@ -4312,11 +4517,8 @@ function treasureRenderClock(){
     :(treasure.timeLeft<treasure.seconds&&treasure.timeLeft>0?"타이머 계속하기":"찾으러 가기! 타이머 시작");
 }
 function treasureStopTimer(){ if(treasure.timer){clearInterval(treasure.timer); treasure.timer=null;} }
-$("treasureTimerBtn").addEventListener("click",function(){
-  if(treasure.running){ treasureStopTimer(); treasure.running=false; treasureRenderClock(); return; }
-  if(treasure.timeLeft<=0) treasure.timeLeft=treasure.seconds;
-  treasure.running=true;
-  treasureStopTimer();
+function treasureRunTimer(){
+  if(treasure.timer||fsPaused) return;
   treasure.timer=setInterval(function(){
     treasure.timeLeft--;
     if(treasure.timeLeft>0 && treasure.timeLeft<=5) sfx("tick");
@@ -4329,6 +4531,13 @@ $("treasureTimerBtn").addEventListener("click",function(){
     }
     $("treasureClock").textContent=treasureClockText();
   },1000);
+}
+$("treasureTimerBtn").addEventListener("click",function(){
+  if(treasure.running){ treasureStopTimer(); treasure.running=false; treasureRenderClock(); return; }
+  if(treasure.timeLeft<=0) treasure.timeLeft=treasure.seconds;
+  treasure.running=true;
+  treasureStopTimer();
+  treasureRunTimer();
   treasureRenderClock();
 });
 $("treasureTimerReset").addEventListener("click",function(){
@@ -4337,15 +4546,44 @@ $("treasureTimerReset").addEventListener("click",function(){
 });
 $("treasureFoundBtn").addEventListener("click",function(){
   if(treasure.playerIdx==null || treasure.done) return;
-  treasure.done=true;
+  if(!treasure.seq||!treasure.seq.length)
+    treasureStartMissions(treasure.playerIdx,treasure.playerCode||"solo");
   treasure.foundCount++;
+  treasure.roundFound=(treasure.roundFound||0)+1;
+  treasure.combo=(treasure.combo||0)+1;
+  var timeBonus=treasure.seconds>0
+    ?Math.round(Math.max(0,treasure.timeLeft)/treasure.seconds*50):0;
+  var comboBonus=treasure.combo>=2?30*(treasure.combo-1):0;
+  treasure.score=(treasure.score||0)+100+timeBonus+comboBonus;
+  if(typeof comboPop==="function") comboPop(treasure.combo,comboBonus,"발견");
   treasureStopTimer(); treasure.running=false;
-  $("treasureDoneText").textContent=QUIZ_CHARS[treasure.charIdx].emoji+" "+treasure.name+", 「"+MISSIONS[treasure.playerIdx]+"」 성공! 남은 시간 "+treasureClockText()
+  if(treasure.pos<treasure.seq.length-1){
+    /* 다음 보물로 바로 이어져요. 시간은 보물마다 새로 시작해요. */
+    treasure.pos++;
+    treasure.playerIdx=treasure.seq[treasure.pos];
+    treasure.seconds=diffPick("treasure","seconds")||180;
+    treasure.timeLeft=treasure.seconds;
+    treasureRenderMission();
+    treasureRenderClock();
+    treasurePublishScore("playing");
+    celebrate(false);
+    toast("🎁 찾았어요! 다음 보물이에요 ("+(treasure.pos+1)+"/"+treasure.seq.length+")");
+    treasure.running=true;
+    treasureRunTimer();
+    treasureRenderClock();
+    window.scrollTo(0,0);
+    return;
+  }
+  treasure.done=true;
+  $("treasureDoneText").textContent=QUIZ_CHARS[treasure.charIdx].emoji+" "+treasure.name
+    +", 보물 "+treasure.seq.length+"개를 모두 찾았어요! "+treasure.score+"점"
     +" · 지금까지 보물 "+treasure.foundCount+"개를 찾았어요.";
   treasureRenderFoundCount();
-  if(typeof lobbySetStatus==="function") lobbySetStatus("🎁 보물 찾았어요!");
+  treasurePublishScore("done");
   celebrate(true);
   treasurePlayerShow("done");
+  if(typeof showPodium==="function")
+    showPodium("treasure","treasure",treasure.score,treasure.score+"점");
 });
 $("treasureBackBtn").addEventListener("click",function(){
   treasureStopTimer(); treasure.running=false;
@@ -4360,6 +4598,7 @@ function treasureReset(){
   treasure.roundIdx=null;
   $("treasureRoundBanner").classList.add("hidden");
   treasure.adminIdx=null; treasure.playerIdx=null; treasure.playerCode=null; treasure.done=false; treasure.foundCount=0;
+  treasure.seq=[]; treasure.pos=0; treasure.roundFound=0; treasure.score=0; treasure.combo=0;
   treasure.timeLeft=treasure.seconds;
   treasureRenderPick(); treasureRenderAdminCode(); treasureRenderFoundCount();
   treasurePlayerShow("entry");
@@ -4369,8 +4608,18 @@ function treasureReset(){
 var react={
   mode:"player", charIdx:0, name:"", code:"", adminCode:"",
   rounds:[], idx:0, records:[], state:"ready", /* ready|waiting|go|done */
-  timeout:null, missTimeout:null, shownAt:0, playing:false
+  timeout:null, missTimeout:null, shownAt:0, playing:false,
+  score:0, combo:0, bestCombo:0
 };
+function reactPublishScore(state){
+  if(typeof lobbySetScore!=="function") return;
+  var best=reactBest();
+  lobbySetScore(
+    {game:"react",stage:Math.min(react.idx+1,react.rounds.length||1),score:react.score,
+     state:state||"playing",unit:"번째"},
+    "⚡ "+react.score+"점"+(best!=null?" · 최고 "+best+"ms":"")
+      +(state==="done"?" · 완료":""));
+}
 function reactRenderCharGrid(){ renderCharGridInto("reactCharGrid"); }
 reactRenderCharGrid();
 modeSegWire("reactModeSeg",function(mode){
@@ -4484,7 +4733,8 @@ function reactStartGame(){
     });
     react.rounds[i].label=react.rounds[i].target==="🎁"?"선물":"산타";
   }
-  react.idx=0; react.records=[]; react.playing=true;
+  react.idx=0; react.records=[]; react.score=0; react.combo=0; react.bestCombo=0; react.playing=true;
+  reactPublishScore("playing");
   sfx("pop");
   $("reactSetup").classList.add("hidden");
   $("reactEnd").classList.add("hidden");
@@ -4503,8 +4753,8 @@ function reactReadyRound(){
       :"랜덤한 위치에 나타나는 선물을 정확히 눌러요!"));
 }
 function reactCancelTimers(){
-  if(react.timeout){ clearTimeout(react.timeout); react.timeout=null; }
-  if(react.missTimeout){ clearTimeout(react.missTimeout); react.missTimeout=null; }
+  if(react.timeout){ cancelPausable(react.timeout); react.timeout=null; }
+  if(react.missTimeout){ cancelPausable(react.missTimeout); react.missTimeout=null; }
 }
 function reactCancel(){
   reactCancelTimers();
@@ -4514,7 +4764,7 @@ function reactBeginRound(){
   react.state="waiting";
   reactStageSet("waiting","기다려요…","아직이에요! 랜덤한 위치에 나타나면 그 선물을 정확히 눌러요. 일찍 누르면 실격!");
   var round=react.rounds[react.idx];
-  react.timeout=setTimeout(function(){
+  react.timeout=schedulePausable(function(){
     react.state="go";
     react.shownAt=performance.now();
     reactStageSet("go","지금이에요!",round.label+" 등장! 정확히 눌러요!"
@@ -4522,31 +4772,41 @@ function reactBeginRound(){
         :diffIdx("react")>=4?" 똑같이 생긴 가짜를 조심해요!"
         :round.decoys&&round.decoys.length?" 가짜를 조심해요!":""),round.target,round,round.decoys);
     sfx("appear"); buzz(30);
-    react.missTimeout=setTimeout(function(){
+    react.missTimeout=schedulePausable(function(){
       if(react.state!=="go") return;
       reactFinishRound("놓침","앗, 놓쳤어요!","괜찮아요, 다음 도전에서 만회해요!");
       sfx("wrong"); buzz(80);
-    },diffPick("react","missMs")||4000);
-  },round.delay);
+    },diffPick("react","missMs")||4000,"react");
+  },round.delay,"react");
 }
 function reactFinishRound(record,main,sub){
   reactCancelTimers();
   react.state="done";
   react.records[react.idx]=record;
+  if(typeof record==="number"){
+    react.combo++;
+    react.bestCombo=Math.max(react.bestCombo,react.combo);
+    var comboBonus=react.combo>=2?30*(react.combo-1):0;
+    react.score+=Math.max(50,600-record)+comboBonus;
+    if(typeof comboPop==="function") comboPop(react.combo,comboBonus);
+  }else{
+    react.combo=0;
+  }
   reactRenderHud();
+  reactPublishScore("playing");
   var last=react.idx>=react.rounds.length-1;
   reactStageSet(record==="실격"||record==="놓침"?"foul":"",main,
     sub+(last?" 곧 결과가 나와요":" 곧 다음 도전이 자동으로 시작돼요"));
   /* 방장 시작 뒤에는 각자 탭 없이 자동으로 다음 라운드로 넘어가요 */
-  react.timeout=setTimeout(function(){
+  react.timeout=schedulePausable(function(){
     if(!react.playing||react.state!=="done"||currentScreen!=="react") return;
     if(last){ reactEndGame(); return; }
     react.idx++;
     reactReadyRound();
-    react.timeout=setTimeout(function(){
+    react.timeout=schedulePausable(function(){
       if(react.playing&&react.state==="ready"&&currentScreen==="react") reactBeginRound();
-    },1200);
-  },2200);
+    },1200,"react");
+  },2200,"react");
 }
 /* 반응속도는 손가락이 닿는 순간(pointerdown)에 측정해요. 클릭은 키보드용으로만 받아요. */
 var reactLastPointerAt=0;
@@ -4611,8 +4871,10 @@ function reactEndGame(){
     ?react.rounds.length+"번 다 너무 일찍 눌렀어요. 나타나는 순간을 기다렸다가 눌러봐요!"
     :(best<250?"번개 손이에요! ⚡":best<350?"정말 빠른 손이에요!":"멋진 도전이었어요!");
   $("reactFinalRecords").innerHTML=reactRecordsHTML();
-  if(typeof lobbySetStatus==="function") lobbySetStatus(best==null?"⚡ 다시 도전!":"⚡ "+best+"ms");
+  reactPublishScore("done");
   if(best!=null) celebrate(true); else sfx("wrong");
+  if(typeof showPodium==="function")
+    showPodium("react","react",react.score,react.score+"점"+(best!=null?" · 최고 "+best+"ms":""));
   window.scrollTo(0,0);
 }
 function reactToSetup(){
@@ -4951,43 +5213,213 @@ function applyTreasureInvite(idx){
   $("treasureRoundBanner").classList.remove("hidden");
   treasurePlayerShow("entry");
 }
-/* ================= 전체화면 =================
-   주소창 같은 브라우저 UI를 최대한 숨기고 게임을 크게 보여줘요. */
-function toggleFullscreen(){
-  var doc=document, el=doc.documentElement;
-  var isFs=doc.fullscreenElement||doc.webkitFullscreenElement;
-  if(isFs){
-    var exit=doc.exitFullscreen||doc.webkitExitFullscreen;
-    if(exit) exit.call(doc);
-    return;
+/* ================= 전체화면 · 전환 중 게임 시계 보호 =================
+   안드로이드 크롬 기준:
+   - 방장이 시작/다시 버튼을 누르는 순간(사용자 터치) 바로 전체화면으로 들어가요.
+   - 게임 화면 오른쪽 위 구석 버튼으로 언제든 켜고 끌 수 있어요.
+     전체화면이 풀리면 버튼이 금색으로 반짝여 바로 다시 들어갈 수 있어요.
+   - 전환(크기 변경) 동안에는 게임 타이머·순서 진행을 잠깐 멈춰 두고,
+     전환이 끝나면 남은 시간·문제·점수 그대로 이어서 진행해요.
+     전환이 실패하거나 이벤트가 오지 않아도 안전 타이머가 반드시 재개해요. */
+var fsPaused=false,fsTransitioning=false;
+var fsPauseStartedAt=0,fsPausePerf=0,fsSafetyTimer=null,fsResumeTimer=null;
+
+/* 멈출 수 있는 타이머: 전체화면 전환 중에는 남은 시간을 보존해요.
+   전환 중에 새로 예약된 타이머도 재개될 때까지 기다려요. */
+var pausableTimers=[];
+function schedulePausable(fn,ms,tag){
+  var t={fn:fn,tag:tag||"",remaining:Math.max(0,ms||0),id:null,due:0,done:false};
+  pausableTimers.push(t);
+  if(!fsPaused) armPausable(t);
+  return t;
+}
+function armPausable(t){
+  t.due=Date.now()+t.remaining;
+  t.id=setTimeout(function(){
+    t.done=true;t.id=null;
+    var i=pausableTimers.indexOf(t);
+    if(i>=0) pausableTimers.splice(i,1);
+    t.fn();
+  },Math.max(0,t.remaining));
+}
+function cancelPausable(t){
+  if(!t) return;
+  if(typeof t!=="object"){ clearTimeout(t); return; }
+  t.done=true;
+  if(t.id){ clearTimeout(t.id); t.id=null; }
+  var i=pausableTimers.indexOf(t);
+  if(i>=0) pausableTimers.splice(i,1);
+}
+function pausePausable(){
+  pausableTimers.forEach(function(t){
+    if(t.id){ clearTimeout(t.id); t.id=null; t.remaining=Math.max(0,t.due-Date.now()); }
+  });
+}
+function resumePausable(){
+  pausableTimers.slice().forEach(function(t){
+    if(!t.done&&!t.id) armPausable(t);
+  });
+}
+function hasPausable(tag){
+  return pausableTimers.some(function(t){ return t.tag===tag&&!t.done; });
+}
+
+function isFullscreen(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement);
+}
+/* 타이머가 있어야 하는데 없을 때 되살려요 (전환·크기 변경·화면 복귀 뒤 안전망).
+   문제·점수·남은 시간은 건드리지 않아요. */
+function ensureGameTimers(){
+  if(fsPaused) return;
+  if(typeof quiz!=="undefined"&&quiz&&currentScreen==="quiz") quizResumeTimer();
+  if(typeof guess!=="undefined"&&guess&&currentScreen==="guess"
+     &&guess.timing&&!guess.answered&&!guess.timerInt) guessRunTimer();
+  if(typeof treasure!=="undefined"&&treasure&&treasure.running&&!treasure.timer
+     &&treasure.timeLeft>0) treasureRunTimer();
+  if(typeof draw!=="undefined"&&draw){
+    if(draw.running&&!draw.timer&&draw.timeLeft>0) drawRunTurnTimer();
+    if(draw.voteRunning&&!draw.voteTimer&&draw.voteLeft>0) drawRunVoteTimer();
   }
+  if(typeof react!=="undefined"&&react&&currentScreen==="react"&&react.playing
+     &&react.state==="waiting"&&!react.timeout) reactBeginRound();
+  if(typeof memory!=="undefined"&&memory&&currentScreen==="memory"
+     &&memory.seq&&memory.seq.length
+     &&(memory.phase==="watch"||memory.phase==="idle")
+     &&!hasPausable("memory")
+     &&$("memoryPads")&&$("memoryPads").classList.contains("locked"))
+    memoryPlaySequence();
+}
+function pauseGamesForFullscreen(){
+  if(fsPaused) return;
+  fsPaused=true; fsTransitioning=true;
+  fsPauseStartedAt=Date.now();
+  fsPausePerf=(window.performance&&performance.now)?performance.now():Date.now();
+  document.body.classList.add("fs-transition");
+  pausePausable();
+  if(typeof quiz!=="undefined"&&quiz) quizStopTimer();
+  if(typeof treasure!=="undefined"&&treasure&&treasure.timer){
+    clearInterval(treasure.timer); treasure.timer=null;
+  }
+  if(typeof draw!=="undefined"&&draw){
+    if(draw.timer){ clearInterval(draw.timer); draw.timer=null; }
+    if(draw.voteTimer){ clearInterval(draw.voteTimer); draw.voteTimer=null; }
+  }
+  if(typeof guess!=="undefined"&&guess&&guess.timing&&guess.timerInt){
+    guess.remainingMs=Math.max(0,guess.seconds*1000-(Date.now()-guess.startedAt));
+    clearInterval(guess.timerInt); guess.timerInt=null;
+  }
+  /* 전환 이벤트가 오지 않아도 게임이 멈춘 채로 남지 않게 해요 */
+  if(fsSafetyTimer) clearTimeout(fsSafetyTimer);
+  fsSafetyTimer=setTimeout(function(){ resumeGamesAfterFullscreen(); },1600);
+}
+function resumeGamesAfterFullscreen(){
+  if(fsSafetyTimer){ clearTimeout(fsSafetyTimer); fsSafetyTimer=null; }
+  if(fsResumeTimer){ clearTimeout(fsResumeTimer); fsResumeTimer=null; }
+  if(!fsPaused){ fsTransitioning=false; ensureGameTimers(); refreshFullscreenBtns(); return; }
+  var dur=Math.max(0,Date.now()-fsPauseStartedAt);
+  var pdur=Math.max(0,((window.performance&&performance.now)?performance.now():Date.now())-fsPausePerf);
+  fsPaused=false; fsTransitioning=false;
+  document.body.classList.remove("fs-transition");
+  /* 경과 시간으로 점수를 재는 게임은 전환 시간을 빼고 이어요 */
+  if(typeof pairsGame!=="undefined"&&pairsGame&&pairsGame.startedAt&&!pairsGame.done)
+    pairsGame.startedAt+=dur;
+  if(typeof react!=="undefined"&&react&&react.state==="go"&&react.shownAt)
+    react.shownAt+=pdur;
+  resumePausable();
+  ensureGameTimers();
+  refreshFullscreenBtns();
+}
+function scheduleFullscreenResume(){
+  if(fsResumeTimer) clearTimeout(fsResumeTimer);
+  /* 화면 크기가 자리 잡은 뒤에 시계를 다시 돌려요 */
+  fsResumeTimer=setTimeout(function(){ resumeGamesAfterFullscreen(); },320);
+}
+function enterFullscreen(auto){
+  if(isFullscreen()||fsTransitioning) return true;
+  var el=document.documentElement;
   var req=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!req){
     toast("이 브라우저에서는 전체화면을 지원하지 않아요. 주소창을 위로 밀어 접어보세요");
-    return;
+    return false;
   }
-  /* 전체화면에서도 세로 화면 그대로 써요. 가로로 강제하지 않아요. */
-  try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+  if(document.fullscreenEnabled===false&&document.webkitFullscreenEnabled===false){
+    toast("여기서는 전체화면이 막혀 있어요. 크롬에서 게임 주소를 직접 열면 돼요");
+    return false;
+  }
+  pauseGamesForFullscreen();
   try{
-    var result=el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):req.call(el);
-    if(result&&result.catch) result.catch(function(){
-      try{ req.call(el); }catch(e){ toast("전체화면을 켤 수 없어요"); }
+    /* 옵션 없이 한 번만 요청해요 (안드로이드 크롬에서 가장 안정적이에요).
+       세로 화면 그대로 쓰고, 방향을 강제로 바꾸지 않아요. */
+    var result=req.call(el);
+    if(result&&result.then) result.then(function(){
+      scheduleFullscreenResume();
+    },function(){
+      resumeGamesAfterFullscreen();
+      toast(auto?"전체화면이 안 켜졌어요. 오른쪽 위 금색 버튼을 눌러주세요"
+                :"전체화면을 켤 수 없어요. 한 번 더 눌러보세요");
     });
   }catch(e){
-    try{ req.call(el); }catch(e2){ toast("전체화면을 켤 수 없어요"); }
+    resumeGamesAfterFullscreen();
+    toast(auto?"전체화면이 안 켜졌어요. 오른쪽 위 금색 버튼을 눌러주세요"
+              :"전체화면을 켤 수 없어요. 한 번 더 눌러보세요");
+    return false;
+  }
+  return true;
+}
+function exitFullscreen(){
+  if(!isFullscreen()||fsTransitioning) return;
+  var exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(!exit) return;
+  pauseGamesForFullscreen();
+  try{
+    var result=exit.call(document);
+    if(result&&result.then) result.then(function(){
+      scheduleFullscreenResume();
+    },function(){ resumeGamesAfterFullscreen(); });
+  }catch(e){
+    resumeGamesAfterFullscreen();
   }
 }
+function toggleFullscreen(){
+  if(isFullscreen()) exitFullscreen();
+  else enterFullscreen(false);
+}
 function refreshFullscreenBtns(){
-  var isFs=document.fullscreenElement||document.webkitFullscreenElement;
+  var isFs=isFullscreen();
   document.querySelectorAll(".fs-btn").forEach(function(b){
     b.textContent=isFs?"⛶ 전체화면 끄기":"⛶ 전체화면";
   });
+  var corner=$("fsCornerBtn");
+  if(corner){
+    corner.classList.toggle("is-fs",isFs);
+    corner.classList.toggle("not-fs",!isFs);
+    corner.setAttribute("aria-label",isFs?"전체화면 끄기":"전체화면 켜기");
+    corner.setAttribute("aria-pressed",isFs?"true":"false");
+    corner.title=isFs?"전체화면 끄기":"전체화면 켜기";
+  }
 }
 document.querySelectorAll(".fs-btn").forEach(function(b){
   b.addEventListener("click",toggleFullscreen);
 });
-document.addEventListener("fullscreenchange",refreshFullscreenBtns);
-document.addEventListener("webkitfullscreenchange",refreshFullscreenBtns);
+if($("fsCornerBtn")) $("fsCornerBtn").addEventListener("click",toggleFullscreen);
+function onFullscreenChange(){
+  refreshFullscreenBtns();
+  /* 시스템 제스처로 풀린 경우에도 타이머가 살아 있는지 확인해요 */
+  scheduleFullscreenResume();
+}
+document.addEventListener("fullscreenchange",onFullscreenChange);
+document.addEventListener("webkitfullscreenchange",onFullscreenChange);
+var fsResizeTimer=null;
+window.addEventListener("resize",function(){
+  if(fsResizeTimer) clearTimeout(fsResizeTimer);
+  fsResizeTimer=setTimeout(function(){
+    if(!fsPaused) ensureGameTimers();
+  },250);
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&!fsPaused) ensureGameTimers();
+});
+refreshFullscreenBtns();
 
 /* ================= 카트라이더식 로비 · 실시간 릴레이 =================
    구조:
@@ -5207,26 +5639,26 @@ var DIFF_LEVELS=[
 ];
 /* 헬(5)은 매우어려움(4)과 확실히 달라요: 퀴즈류는 3초·보기 8개·힌트 없음,
    기억력은 9개부터 빠르게, 반응속도는 작은 선물+가짜 선물 7개,
-   그림자는 작고 돌아가고, 확대는 9.5배 이상, 짝맞추기는 30장,
+   그림자는 작고 돌아가고, 확대는 9.5배 이상, 짝맞추기는 36장,
    순서 맞히기는 비슷한 크기 8개예요. */
 var DIFF_CFG={
   dice:{flips:[6,7,9,11,13,19],flipMs:[175,150,120,95,75,38]},
   mafia:{turnSeconds:[60,40,20,15,10,6],voteSeconds:[180,135,90,75,50,30]},
-  treasure:{seconds:[300,210,120,90,60,35]},
-  quiz:{rounds:[6,8,10,12,12,15],seconds:[30,18,10,8,5,3],choices:[3,4,6,7,8,8]},
-  react:{rounds:[3,3,4,5,6,7],missMs:[6000,4500,3000,2400,1800,1000],
+  treasure:{seconds:[300,210,120,90,60,35],missions:[2,3,3,4,4,3]},
+  quiz:{rounds:[10,12,15,18,18,20],seconds:[30,18,10,8,5,3],choices:[3,4,6,7,8,8]},
+  react:{rounds:[5,6,8,10,12,14],missMs:[6000,4500,3000,2400,1800,1000],
     targetScale:[1.28,1.08,0.86,0.78,0.64,0.36],decoys:[0,1,2,3,4,7],
     decoyScale:[1,0.95,0.9,0.85,0.72,0.62],
     delayMin:[1800,1500,1000,850,600,250],delaySpan:[1800,2200,2800,2400,2000,1250]},
-  memory:{startLen:[2,3,4,5,6,9],maxStage:[6,8,10,11,12,14],gapMs:[980,780,560,500,400,240]},
-  shadow:{rounds:[6,7,8,10,10,12],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],scale:[1.12,1,0.86,0.78,0.62,0.34]},
-  missing:{rounds:[5,6,7,8,8,10],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],
+  memory:{startLen:[2,3,4,5,6,9],maxStage:[9,11,14,16,18,20],gapMs:[980,780,560,500,400,240]},
+  shadow:{rounds:[10,12,14,16,16,18],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],scale:[1.12,1,0.86,0.78,0.62,0.34]},
+  missing:{rounds:[8,10,12,14,14,16],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],
     shown:[4,5,7,8,10,12],memorize:[7,5,3,2,2,1]},
-  sound:{rounds:[6,7,8,10,10,12],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],replays:[99,2,1,1,0,0]},
-  zoom:{rounds:[6,7,8,10,10,12],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],
+  sound:{rounds:[10,12,14,16,16,18],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],replays:[99,2,1,1,0,0]},
+  zoom:{rounds:[10,12,14,15,15,16],seconds:[25,18,10,8,5,3],choices:[3,4,6,7,8,8],
     zoomBase:[1.7,2.4,3.7,4.4,6.2,9.5],zoomSpan:[0.5,0.7,0.9,1,1.6,3.5]},
-  order:{rounds:[4,5,5,6,7,8],items:[3,4,5,6,6,8],penalty:[0,10,30,40,60,80]},
-  pairs:{pairs:[4,6,8,10,12,15],previewMs:[4500,1800,0,0,0,0],
+  order:{rounds:[7,8,10,12,14,16],items:[3,4,5,6,6,8],penalty:[0,10,30,40,60,80]},
+  pairs:{pairs:[6,8,10,12,15,18],previewMs:[4500,1800,0,0,0,0],
     flipBackMs:[1500,1000,650,550,400,220],penalty:[0,10,15,20,35,50]}
 };
 function diffIdx(gameId){
@@ -5688,6 +6120,9 @@ function lobbyResolveSettingsForStart(){
 function lobbyStartGame(){
   if(!lobby.isHost||!lobby.roomId) return;
   if(!lobby.profileReady){ toast("먼저 캐릭터와 이름을 정해요"); return; }
+  /* 시작 버튼을 누른 이 순간(터치) 바로 전체화면으로 들어가요.
+     전환 동안 게임 시계는 멈춰 있다가 화면이 자리 잡으면 이어져요. */
+  enterFullscreen(true);
   lobbyResolveSettingsForStart();
   lobby.phase="playing";
   lobby.roundId=lobbyRandHex(10);
@@ -5717,6 +6152,8 @@ function lobbyReturnToLobby(){
 }
 function lobbyRestartGame(){
   if(!lobby.isHost||!lobby.roomId) return;
+  /* 다시 시작할 때도 전체화면이 풀려 있으면 바로 다시 들어가요 */
+  enterFullscreen(true);
   /* 새 라운드: 씨앗을 바꿔 문제·제시어·타이밍이 새로 섞여요 */
   var suffix=lobby.seed?lobby.seed.slice(4):"000000";
   lobby.seed=randomSeed4()+suffix;
@@ -5838,13 +6275,12 @@ var memory={
 function memorySeqLength(stage){ return (diffPick("memory","startLen")||3)+stage-1; }
 function memoryMaxStage(){ return diffPick("memory","maxStage")||10; }
 function memoryClearTimers(){
-  memory.timers.forEach(function(t){ clearTimeout(t); });
+  memory.timers.forEach(function(t){ cancelPausable(t); });
   memory.timers=[];
 }
 function memoryLater(fn,ms){
   var token=memory.token;
-  var t=setTimeout(function(){ if(token===memory.token) fn(); },ms);
-  memory.timers.push(t);
+  memory.timers.push(schedulePausable(function(){ if(token===memory.token) fn(); },ms,"memory"));
 }
 function memoryRenderPads(){
   var box=$("memoryPads"); if(!box) return;
@@ -5919,7 +6355,7 @@ function memoryStart(){
     if(i>=2&&memory.seq[i-1]===n&&memory.seq[i-2]===n) n=(n+1+Math.floor(rng()*5))%MEMORY_PADS.length;
     memory.seq.push(n);
   }
-  memory.stage=1; memory.score=0; memory.inputIdx=0; memory.bestStage=0;
+  memory.stage=1; memory.score=0; memory.inputIdx=0; memory.bestStage=0; memory.combo=0;
   memory.phase="idle";
   memoryRenderPads();
   $("memoryStageTitle").textContent="준비…";
@@ -5945,8 +6381,10 @@ function memoryPadTap(i,btn){
       :"아쉽게도 1단계에서 틀렸어요 · "+memory.score+"점! 방장이 다음 게임을 고르면 같이 이동해요.";
     sfx("wrong"); buzz([80,40,80]);
     setReaction("memoryReaction","sad","앗, 아쉬워요! 그래도 잘했어요.");
+    memory.combo=0;
     memoryPublishScore("done");
     memoryRenderHud();
+    if(typeof showPodium==="function") showPodium("memory","memory",memory.score,memory.score+"점");
     return;
   }
   btn.classList.add("flash");
@@ -5961,7 +6399,10 @@ function memoryPadTap(i,btn){
   }
   /* 단계 성공 */
   memory.bestStage=memory.stage;
-  memory.score+=memory.stage*20;
+  memory.combo=(memory.combo||0)+1;
+  var memoryComboBonus=memory.combo>=2?20*(memory.combo-1):0;
+  memory.score+=memory.stage*20+memoryComboBonus;
+  if(typeof comboPop==="function") comboPop(memory.combo,memoryComboBonus);
   memory.phase="idle";
   $("memoryPads").classList.add("locked");
   if(memory.stage>=memoryMaxStage()){
@@ -5971,6 +6412,7 @@ function memoryPadTap(i,btn){
     celebrate(true);
     memoryPublishScore("done");
     memoryRenderHud();
+    if(typeof showPodium==="function") showPodium("memory","memory",memory.score,memory.score+"점");
     return;
   }
   sfx("stageclear");
@@ -5998,18 +6440,245 @@ function lobbyRenderRanking(players,gameId,listId,chipId,unit){
     return;
   }
   var medals=["🥇","🥈","🥉"];
+  var leaderScore=Number(ranked[0].score.score)||0;
   list.innerHTML=ranked.map(function(p,i){
     var c=QUIZ_CHARS[p.charIdx]||QUIZ_CHARS[0];
     var me=p.id===lobby.clientId;
-    return '<li class="'+(me?"me":"")+'"><span class="rank-no">'+(medals[i]||(i+1))+"</span>"
-      +charSVG(c)+"<span>"+esc(p.name)+(p.role==="host"?" 👑":"")+(p.isBot?'<span class="bot-badge">BOT</span>':"")+"</span>"
+    var diff=leaderScore-(Number(p.score.score)||0);
+    return '<li class="'+(me?"me":"")+(i===0?" leader":"")+'"><span class="rank-no">'+(medals[i]||(i+1))+"</span>"
+      +charSVG(c)+"<span>"+(i===0?'<span class="leader-crown" aria-hidden="true">👑</span> ':"")
+      +esc(p.name)+(p.role==="host"?' <span class="host-tag">방장</span>':"")
+      +(p.isBot?'<span class="bot-badge">BOT</span>':"")+"</span>"
       +'<span class="rank-score">'+(Number(p.score.stage)||0)+esc(p.score.unit||unit||"단계")+" · "+(Number(p.score.score)||0)+"점"
+      +(i===0?"":diff>0?" · 1등까지 "+diff+"점":" · 1등과 동점")
       +(p.score.state==="done"?" · 완료":" · 도전 중")+"</span></li>";
   }).join("");
   var myRank=-1;
   ranked.forEach(function(p,i){ if(p.id===lobby.clientId) myRank=i+1; });
   if($(chipId)) $(chipId).textContent=myRank>0?myRank+"위":"-";
 }
+/* ---- 경쟁: 실시간 순위 · 점수 차 · 왕관 · 역전 · 시상대 ---- */
+function rankedPlayers(gameId,players){
+  var ranked=(players||lobbyOnlinePlayers()).filter(function(p){
+    return p.score&&p.score.game===gameId;
+  });
+  ranked.sort(function(a,b){
+    var bs=Number(b.score.score)||0,as=Number(a.score.score)||0;
+    if(bs!==as) return bs-as;
+    return (Number(b.score.stage)||0)-(Number(a.score.stage)||0);
+  });
+  return ranked;
+}
+var racePrev={roundId:null,byGame:{}};
+var racePopAt=0;
+function racePop(text){
+  var now=Date.now();
+  if(now-racePopAt<2600) return;
+  racePopAt=now;
+  var el=$("overtakePop");
+  if(!el) return;
+  el.textContent=text;
+  el.classList.add("on");
+  sfx("fanfare"); buzz([40,30,40]);
+  setTimeout(function(){ el.classList.remove("on"); },2100);
+}
+var comboPopTimer=null;
+function comboPop(combo,bonus,label){
+  if(combo<2) return;
+  var el=$("comboPop");
+  if(!el) return;
+  el.textContent="🔥 "+combo+"연속 "+(label||"정답")+"!"+(bonus?" +"+bonus+"점":"");
+  el.classList.add("on");
+  buzz(35);
+  if(comboPopTimer) clearTimeout(comboPopTimer);
+  comboPopTimer=setTimeout(function(){ el.classList.remove("on"); },1500);
+}
+function renderRaceBars(players){
+  players=players||lobbyOnlinePlayers();
+  /* 새 라운드가 시작되면 역전 감지를 처음부터 다시 해요 */
+  var roundId=(typeof lobby!=="undefined"&&lobby)?lobby.roundId:null;
+  if(racePrev.roundId!==roundId){ racePrev.roundId=roundId; racePrev.byGame={}; }
+  document.querySelectorAll("[data-race]").forEach(function(bar){
+    var key=bar.getAttribute("data-race");
+    var gameId=key==="guess"?(typeof guess!=="undefined"&&guess?guess.game:null):key;
+    if(!gameId||typeof lobby==="undefined"||!lobby||!lobby.roomId){
+      bar.classList.remove("on"); bar.innerHTML=""; return;
+    }
+    var ranked=rankedPlayers(gameId,players);
+    if(ranked.length<2){ bar.classList.remove("on"); bar.innerHTML=""; return; }
+    var myIdx=-1;
+    ranked.forEach(function(p,i){ if(p.id===lobby.clientId) myIdx=i; });
+    var top=ranked.slice(0,3).map(function(p,i){
+      var c=QUIZ_CHARS[p.charIdx]||QUIZ_CHARS[0];
+      return '<div class="race-slot'+(i===0?" leader":"")+(p.id===lobby.clientId?" me":"")+'">'
+        +(i===0?'<span class="race-crown" aria-hidden="true">👑</span>':"")
+        +charSVG(c)
+        +'<span class="race-name">'+(i+1)+"등 "+esc(p.name)+'</span>'
+        +'<span class="race-score">'+(Number(p.score.score)||0)+'점</span></div>';
+    }).join("");
+    var gapHtml="";
+    if(myIdx>=0){
+      var myScore=Number(ranked[myIdx].score.score)||0;
+      if(myIdx===0){
+        var lead=myScore-(Number(ranked[1].score.score)||0);
+        gapHtml='<div class="race-gap leading"><span class="race-rank">👑 내가 1등!</span>'
+          +'<span class="race-diff">'+(lead>0?"2등과 "+lead+"점 차이예요":"2등과 동점이에요!")+'</span></div>';
+      }else{
+        var diff=(Number(ranked[0].score.score)||0)-myScore;
+        gapHtml='<div class="race-gap"><span class="race-rank">지금 '+(myIdx+1)+'등</span>'
+          +'<span class="race-diff">'+(diff>0?"1등까지 "+diff+"점!":"1등과 동점!")+'</span></div>';
+      }
+    }
+    bar.innerHTML='<div class="race-top">'+top+'</div>'+gapHtml;
+    bar.classList.add("on");
+    /* 역전 감지: 내 순위가 바뀌거나 1등이 바뀌면 알려줘요 */
+    if(lobby.phase==="playing"&&myIdx>=0){
+      var prev=racePrev.byGame[gameId];
+      var ids=ranked.map(function(p){ return p.id; });
+      if(prev&&prev.ids.length>=2){
+        var prevIdx=prev.ids.indexOf(lobby.clientId);
+        if(prevIdx>=0&&myIdx<prevIdx){
+          if(myIdx===0) racePop("👑 역전! 내가 1등이에요!");
+          else{
+            var passed=ranked.filter(function(p){
+              return p.id!==lobby.clientId
+                &&prev.ids.indexOf(p.id)>=0
+                &&prev.ids.indexOf(p.id)<prevIdx
+                &&ids.indexOf(p.id)>myIdx;
+            })[0];
+            racePop("🚀 역전!"+(passed?" "+passed.name+" 친구를 앞질렀어요":"")
+              +" · 지금 "+(myIdx+1)+"등!");
+          }
+        }else if(prevIdx>=0&&myIdx>prevIdx){
+          var passer=ranked.filter(function(p){
+            return p.id!==lobby.clientId
+              &&prev.ids.indexOf(p.id)>prevIdx
+              &&ids.indexOf(p.id)<myIdx;
+          })[0];
+          if(passer) racePop("😱 "+passer.name+" 친구가 역전했어요! 따라잡아요!");
+        }else if(prev.leaderId&&ranked[0].id!==prev.leaderId
+                 &&ranked[0].id!==lobby.clientId&&prev.leaderId!==lobby.clientId){
+          racePop("👑 1등이 "+ranked[0].name+" 친구로 바뀌었어요!");
+        }
+      }
+      racePrev.byGame[gameId]={ids:ids,leaderId:ranked[0].id};
+    }
+  });
+  if(podiumState.open) renderPodium();
+}
+
+/* 시상대: 내 게임이 끝나면 1·2·3등을 보여줘요.
+   아직 도전 중인 친구가 있으면 순위가 실시간으로 바뀌어요. */
+var podiumState={open:false,gameId:null,screen:null,myScore:0,myLabel:""};
+function showPodium(gameId,screen,myScore,myLabel){
+  var roundId=(typeof lobby!=="undefined"&&lobby)?lobby.roundId:null;
+  schedulePausable(function(){
+    if(currentScreen!==screen) return;
+    if(typeof lobby!=="undefined"&&lobby&&lobby.roomId&&lobby.roundId!==roundId) return;
+    podiumState={open:true,gameId:gameId,screen:screen,myScore:myScore||0,myLabel:myLabel||""};
+    renderPodium();
+    $("podiumSheet").classList.add("on");
+    confettiBurst(70); sfx("fanfare"); buzz([60,40,60,40,90]);
+  },1000,"podium");
+}
+function renderPodium(){
+  if(!podiumState.open) return;
+  var gameId=podiumState.gameId;
+  var ranked=(typeof lobby!=="undefined"&&lobby&&lobby.roomId)
+    ?rankedPlayers(gameId):[];
+  var g=(typeof GAME_REGISTRY!=="undefined")
+    ?GAME_REGISTRY.filter(function(x){ return x.id===gameId; })[0]:null;
+  $("podiumTitle").textContent="🏆 "+(g?g.title+" ":"")+"시상대";
+  var stillPlaying=ranked.filter(function(p){ return p.score.state!=="done"; }).length;
+  $("podiumSub").textContent=ranked.length<2
+    ?"내 기록이에요. 친구들과 같이 하면 시상대가 더 신나요!"
+    :(stillPlaying>0?"아직 도전 중인 친구가 "+stillPlaying+"명 있어요. 순위가 바뀔 수 있어요!"
+                    :"모두 끝났어요. 최종 결과예요!");
+  if(ranked.length<2){
+    var c=QUIZ_CHARS[profile.charIdx]||QUIZ_CHARS[0];
+    $("podiumStage").innerHTML='<div class="podium-col first">'
+      +'<span class="podium-crown" aria-hidden="true">👑</span>'+charSVG(c)
+      +'<span class="podium-name">'+esc(profile.name||"나")+'</span>'
+      +'<span class="podium-score">'+esc(podiumState.myLabel||(podiumState.myScore+"점"))+'</span>'
+      +'<div class="podium-block">1</div></div>';
+    $("podiumMine").textContent="";
+    $("podiumRest").innerHTML="";
+  }else{
+    var order=[1,0,2]; /* 2등 · 1등 · 3등 순서로 세워요 */
+    var cls=["second","first","third"];
+    $("podiumStage").innerHTML=order.map(function(idx,pos){
+      var p=ranked[idx];
+      if(!p) return '<div class="podium-col '+cls[pos]+'"></div>';
+      var ch=QUIZ_CHARS[p.charIdx]||QUIZ_CHARS[0];
+      return '<div class="podium-col '+cls[pos]+'">'
+        +(idx===0?'<span class="podium-crown" aria-hidden="true">👑</span>':"")
+        +charSVG(ch)
+        +'<span class="podium-name">'+esc(p.name)+(p.id===lobby.clientId?" (나)":"")+'</span>'
+        +'<span class="podium-score">'+(Number(p.score.score)||0)+'점'
+        +(p.score.state==="done"?"":" · 도전 중")+'</span>'
+        +'<div class="podium-block">'+(idx+1)+'</div></div>';
+    }).join("");
+    var myIdx=-1;
+    ranked.forEach(function(p,i){ if(p.id===lobby.clientId) myIdx=i; });
+    if(myIdx>=0){
+      var myScore=Number(ranked[myIdx].score.score)||0;
+      var diff=myIdx===0?0:(Number(ranked[0].score.score)||0)-myScore;
+      $("podiumMine").textContent=myIdx===0
+        ?"👑 내가 1등이에요! "+myScore+"점"
+        :"나는 "+(myIdx+1)+"등 · "+myScore+"점"
+          +(diff>0?" · 1등까지 "+diff+"점 차이였어요":" · 1등과 동점이에요!");
+    }else $("podiumMine").textContent="";
+    $("podiumRest").innerHTML=ranked.slice(3).map(function(p,i){
+      var ch=QUIZ_CHARS[p.charIdx]||QUIZ_CHARS[0];
+      return '<li><span class="rank-no">'+(i+4)+'</span>'+charSVG(ch)
+        +'<span>'+esc(p.name)+(p.id===lobby.clientId?" (나)":"")+'</span>'
+        +'<span class="rank-score">'+(Number(p.score.score)||0)+'점'
+        +(p.score.state==="done"?"":" · 도전 중")+'</span></li>';
+    }).join("");
+  }
+  var retry=$("podiumRetryBtn");
+  if(typeof lobby!=="undefined"&&lobby&&lobby.roomId&&!lobby.isHost)
+    retry.textContent="🔁 방장에게 다시 하자고 해요!";
+  else retry.textContent="🔁 다시 하기!";
+}
+function closePodium(){
+  podiumState.open=false;
+  $("podiumSheet").classList.remove("on");
+}
+$("podiumCloseBtn").addEventListener("click",closePodium);
+$("podiumSheet").addEventListener("click",function(e){ if(e.target===this) closePodium(); });
+$("podiumRetryBtn").addEventListener("click",function(){
+  var gameId=podiumState.gameId;
+  if(typeof lobby!=="undefined"&&lobby&&lobby.roomId){
+    if(lobby.isHost){
+      closePodium();
+      lobbyRestartGame(); /* 전체화면 자동 진입 포함, 모두 같이 다시 출발해요 */
+    }else{
+      lobbySetStatus("🔁 다시 하고 싶어요!");
+      toast("방장에게 다시 하자고 알렸어요! 방장이 다시 시작하면 같이 출발해요");
+      sfx("pop");
+    }
+    return;
+  }
+  closePodium();
+  if(gameId==="treasure"&&typeof treasure!=="undefined"&&treasure.seq&&treasure.seq.length){
+    treasure.done=false;
+    treasureStopTimer(); treasure.running=true;
+    treasure.seconds=diffPick("treasure","seconds")||180;
+    treasure.timeLeft=treasure.seconds;
+    treasureStartMissions(treasure.seq[0],treasure.seqSeed||"solo");
+    treasureRenderClock();
+    treasurePlayerShow("mission");
+    treasureRunTimer();
+    treasureRenderClock();
+  }
+  else if(gameId==="quiz") quizStartGame();
+  else if(gameId==="react") reactStartGame();
+  else if(gameId==="memory") memoryStart();
+  else if(gameId==="order") orderStart();
+  else if(gameId==="pairs") pairsStart();
+  else if(typeof guess!=="undefined"&&guess&&guess.game) guessStart(guess.game);
+});
 function memoryRenderRanking(players){
   lobbyRenderRanking(players,"memory","memoryRankList","memoryRankChip","단계");
   var ranked=(players||lobbyOnlinePlayers()).filter(function(p){ return p.score&&p.score.game==="memory"; });
@@ -6117,14 +6786,15 @@ var GUESS_META={
   zoom:{title:"확대 사진 맞히기",icon:"🔎",rounds:8}
 };
 function guessClearTimers(){
-  guess.timers.forEach(function(t){ clearTimeout(t); });
+  guess.timers.forEach(function(t){ cancelPausable(t); });
   guess.timers=[];
+  guess.timing=false;
   if(guess.timerInt){ clearInterval(guess.timerInt); guess.timerInt=null; }
 }
 function guessStop(){ guess.token++; guessClearTimers(); }
 function guessLater(fn,ms){
   var token=guess.token;
-  guess.timers.push(setTimeout(function(){ if(token===guess.token) fn(); },ms));
+  guess.timers.push(schedulePausable(function(){ if(token===guess.token) fn(); },ms,"guess"));
 }
 function guessRoundsFor(game){ return diffPick(game,"rounds")||GUESS_META[game].rounds; }
 /* 비슷한 보기: 정답과 같은 무리(동물끼리, 악기끼리, 둥근 음식끼리…)예요.
@@ -6186,13 +6856,26 @@ function guessChoices(rng,pool,answerName,count,game){
   var answer=pool.filter(function(x){ return x.name===answerName; })[0];
   return seededShuffle([answer].concat(picks),rng);
 }
+/* 라운드가 문제 풀보다 많으면 다시 섞어 이어 붙여요.
+   같은 문제가 바로 연속으로 나오지 않게만 피해요. (모든 폰에서 같은 순서) */
+function cycledItems(pool,count,rng){
+  var out=[];
+  while(out.length<count){
+    var batch=seededShuffle(pool,rng);
+    if(out.length&&batch.length>1&&batch[0].name===out[out.length-1].name){
+      var t=batch[0]; batch[0]=batch[1]; batch[1]=t;
+    }
+    out=out.concat(batch);
+  }
+  return out.slice(0,count);
+}
 function guessBuildRounds(game){
   var rng=drawSeededRng(game+"|"+(lobby.seed||""));
   var rounds=[];
   if(game==="shadow"||game==="zoom"){
     var pool=(game==="shadow"?SHADOW_ITEMS:ZOOM_ITEMS).map(function(x){ return {emoji:x[0],name:x[1]}; });
     var gIdx=diffIdx(game);
-    seededShuffle(pool,rng).slice(0,guessRoundsFor(game)).forEach(function(item){
+    cycledItems(pool,guessRoundsFor(game),rng).forEach(function(item){
       rounds.push({answer:item,choices:guessChoices(rng,pool,item.name,diffPick(game,"choices")||4,game),
         /* 헬 확대: 중심에서 조금만 벗어나게 해서 빈 화면은 안 나오되 9.5~13배로 */
         zoomX:gIdx>=5?42+Math.floor(rng()*17):36+Math.floor(rng()*28),
@@ -6206,7 +6889,7 @@ function guessBuildRounds(game){
         flip:gIdx>=5?rng()<0.5:gIdx===4&&rng()<0.3});
     });
   }else if(game==="sound"){
-    seededShuffle(SOUND_ITEMS,rng).slice(0,guessRoundsFor("sound")).forEach(function(item){
+    cycledItems(SOUND_ITEMS,guessRoundsFor("sound"),rng).forEach(function(item){
       rounds.push({answer:item,choices:guessChoices(rng,SOUND_ITEMS,item.name,diffPick("sound","choices")||4,"sound")});
     });
   }else if(game==="missing"){
@@ -6258,7 +6941,7 @@ function guessStart(game){
   guess.game=game;
   guess.seconds=diffPick(game,"seconds")||15;
   guess.rounds=guessBuildRounds(game);
-  guess.round=0; guess.score=0; guess.correct=0;
+  guess.round=0; guess.score=0; guess.correct=0; guess.combo=0; guess.bestCombo=0;
   $("screen-guess").classList.toggle("hell",diffIdx(game)>=5);
   $("screen-guess").classList.toggle("compact",diffIdx(game)>=2);
   $("guessTitle").textContent=GUESS_META[game].title;
@@ -6274,12 +6957,23 @@ function guessStart(game){
   guessLater(guessShowRound,1100);
 }
 function guessStartTimer(){
-  if(guess.timerInt) clearInterval(guess.timerInt);
+  if(guess.timerInt){ clearInterval(guess.timerInt); guess.timerInt=null; }
+  guess.timing=true;
+  guess.remainingMs=guess.seconds*1000;
   guess.startedAt=Date.now();
-  var total=guess.seconds*1000;
   $("guessBarWrap").classList.remove("low");
+  /* 전체화면 전환 중이면 시계를 멈춰 두고, 끝나면 남은 시간 그대로 이어요 */
+  if(fsPaused) return;
+  guessRunTimer();
+}
+function guessRunTimer(){
+  if(guess.timerInt||fsPaused) return;
+  var total=guess.seconds*1000;
+  var remain=guess.remainingMs==null?total:Math.max(0,guess.remainingMs);
+  guess.startedAt=Date.now()-(total-remain);
   guess.timerInt=setInterval(function(){
     var left=total-(Date.now()-guess.startedAt);
+    guess.remainingMs=Math.max(0,left);
     $("guessBar").style.width=Math.max(0,left/total*100)+"%";
     $("guessBarWrap").classList.toggle("low",left<Math.min(5000,total*0.34));
     if(left<=0&&!guess.answered) guessAnswer(null,null);
@@ -6383,6 +7077,7 @@ function guessShowChoices(round){
 function guessAnswer(choice,btn){
   if(guess.answered) return;
   guess.answered=true;
+  guess.timing=false;
   if(guess.timerInt){ clearInterval(guess.timerInt); guess.timerInt=null; }
   var round=guess.rounds[guess.round];
   var right=choice&&choice.name===round.answer.name;
@@ -6402,12 +7097,18 @@ function guessAnswer(choice,btn){
   if(right){
     var elapsed=(Date.now()-guess.startedAt)/1000;
     var bonus=Math.max(0,Math.round((guess.seconds-elapsed)*3));
-    guess.score+=100+bonus;
+    guess.combo=(guess.combo||0)+1;
+    guess.bestCombo=Math.max(guess.bestCombo||0,guess.combo);
+    var comboBonus=guess.combo>=2?Math.min(100,20*(guess.combo-1)):0;
+    guess.score+=100+bonus+comboBonus;
     guess.correct++;
-    $("guessMsg").innerHTML="🎉 정답! "+esc(round.answer.name)+" · +"+(100+bonus)+"점";
+    $("guessMsg").innerHTML="🎉 정답! "+esc(round.answer.name)+" · +"+(100+bonus+comboBonus)+"점"
+      +(guess.combo>=2?" 🔥 "+guess.combo+"연속 정답!":"");
+    if(typeof comboPop==="function") comboPop(guess.combo,comboBonus);
     setReaction("guessReaction","happy",cheer()+" 맞혔어요!");
     celebrate(false);
   }else{
+    guess.combo=0;
     $("guessMsg").innerHTML=(choice?"아쉬워요!":"시간 끝!")+" 정답은 "+esc(round.answer.emoji+" "+round.answer.name);
     setReaction("guessReaction","sad","아쉬워요! 다음 문제에서 만회해요.");
     sfx("wrong"); buzz(80);
@@ -6430,6 +7131,8 @@ function guessFinish(){
   guessPublishScore("done");
   guessRenderRanking();
   celebrate(true);
+  if(typeof showPodium==="function")
+    showPodium(guess.game,"guess",guess.score,guess.score+"점");
 }
 
 /* ---- 순서 맞히기 (크기 순서) ---- */
@@ -6457,12 +7160,12 @@ var ORDER_SETS_HELL=[
 var orderGame={rounds:[],dirs:[],dir:"asc",roundSize:4,placedCount:0,round:0,score:0,nextSize:1,mistakes:0,token:0,timers:[],done:false};
 function orderStop(){
   orderGame.token++;
-  orderGame.timers.forEach(function(t){ clearTimeout(t); });
+  orderGame.timers.forEach(function(t){ cancelPausable(t); });
   orderGame.timers=[];
 }
 function orderLater(fn,ms){
   var token=orderGame.token;
-  orderGame.timers.push(setTimeout(function(){ if(token===orderGame.token) fn(); },ms));
+  orderGame.timers.push(schedulePausable(function(){ if(token===orderGame.token) fn(); },ms,"order"));
 }
 function orderPublishScore(state){
   lobbySetScore(
@@ -6483,8 +7186,18 @@ function orderStart(){
   var itemCount=diffPick("order","items")||4;
   var oIdx=diffIdx("order");
   /* 매우어려움부터는 비슷한 크기 세트를 써요. 헬은 8개를 통째로 섞어요 */
-  orderGame.rounds=seededShuffle(oIdx>=4?ORDER_SETS_HELL:ORDER_SETS,rng)
-    .slice(0,diffPick("order","rounds")||5).map(function(set){
+  var orderSets=oIdx>=4?ORDER_SETS_HELL:ORDER_SETS;
+  var orderRoundCount=diffPick("order","rounds")||5;
+  var pickedSets=[];
+  while(pickedSets.length<orderRoundCount){
+    var batchSets=seededShuffle(orderSets,rng);
+    if(pickedSets.length&&batchSets.length>1
+       &&batchSets[0]===pickedSets[pickedSets.length-1]){
+      var tmpSet=batchSets[0]; batchSets[0]=batchSets[1]; batchSets[1]=tmpSet;
+    }
+    pickedSets=pickedSets.concat(batchSets);
+  }
+  orderGame.rounds=pickedSets.slice(0,orderRoundCount).map(function(set){
       return seededShuffle(set.slice(0,itemCount).map(function(x){
         return {emoji:x[0],name:x[1],size:x[2]};
       }),rng);
@@ -6495,7 +7208,7 @@ function orderStart(){
     if(oIdx===3) return i%2===1?"desc":"asc";
     return "asc";
   });
-  orderGame.round=0; orderGame.score=0; orderGame.done=false;
+  orderGame.round=0; orderGame.score=0; orderGame.done=false; orderGame.combo=0;
   orderRenderHud();
   orderPublishScore("playing");
   orderRenderRanking();
@@ -6567,6 +7280,12 @@ function orderTap(item,btn){
     return;
   }
   orderGame.score+=50;
+  if(orderGame.mistakes===0){
+    orderGame.combo=(orderGame.combo||0)+1;
+    var orderComboBonus=orderGame.combo>=2?50*(orderGame.combo-1):0;
+    orderGame.score+=orderComboBonus;
+    if(typeof comboPop==="function") comboPop(orderGame.combo,orderComboBonus);
+  }else orderGame.combo=0;
   $("orderTitle").textContent="🎉 줄 세우기 성공!";
   $("orderMsg").textContent=orderGame.mistakes===0?"한 번도 안 틀렸어요!":"실수 "+orderGame.mistakes+"번 · 다음 라운드로 가요!";
   celebrate(false);
@@ -6584,6 +7303,7 @@ function orderFinish(){
   orderPublishScore("done");
   orderRenderRanking();
   celebrate(true);
+  if(typeof showPodium==="function") showPodium("order","order",orderGame.score,orderGame.score+"점");
 }
 
 /* ---- 짝맞추기 카드 ---- */
@@ -6598,12 +7318,12 @@ var PAIRS_SIMILAR_GROUPS=[["🎄","🌲"],["⭐","🌟"],["🍬","🍭"],["🔔"
 var pairsGame={cards:[],open:[],found:0,total:6,moves:0,score:0,startedAt:0,token:0,timers:[],lock:false,done:false};
 function pairsStop(){
   pairsGame.token++;
-  pairsGame.timers.forEach(function(t){ clearTimeout(t); });
+  pairsGame.timers.forEach(function(t){ cancelPausable(t); });
   pairsGame.timers=[];
 }
 function pairsLater(fn,ms){
   var token=pairsGame.token;
-  pairsGame.timers.push(setTimeout(function(){ if(token===pairsGame.token) fn(); },ms));
+  pairsGame.timers.push(schedulePausable(function(){ if(token===pairsGame.token) fn(); },ms,"pairs"));
 }
 function pairsPublishScore(state){
   lobbySetScore(
@@ -6624,7 +7344,7 @@ function pairsStart(){
   pairsGame.total=diffPick("pairs","pairs")||6;
   var chosen;
   if(diffIdx("pairs")>=4){
-    /* 비슷한 그림 그룹을 통째로 골라 채워요 (매우어려움 12쌍, 헬 15쌍) */
+    /* 비슷한 그림 그룹을 통째로 골라 채워요 (매우어려움 15쌍, 헬 18쌍) */
     chosen=[];
     seededShuffle(PAIRS_SIMILAR_GROUPS,rng).forEach(function(group){
       group.forEach(function(emoji){
@@ -6638,7 +7358,7 @@ function pairsStart(){
   pairsGame.cards=seededShuffle(chosen.concat(chosen),rng).map(function(emoji,i){
     return {emoji:emoji,idx:i,open:false,matched:false};
   });
-  pairsGame.open=[]; pairsGame.found=0; pairsGame.moves=0; pairsGame.score=0;
+  pairsGame.open=[]; pairsGame.found=0; pairsGame.moves=0; pairsGame.score=0; pairsGame.combo=0;
   pairsGame.lock=false; pairsGame.done=false;
   pairsGame.startedAt=Date.now();
   $("pairsTitle").textContent="같은 그림 쌍을 찾아요!";
@@ -6696,8 +7416,12 @@ function pairsTap(card,btn){
     a.matched=b.matched=true;
     a.el.classList.add("matched"); b.el.classList.add("matched");
     pairsGame.found++;
-    pairsGame.score+=150;
-    $("pairsMsg").textContent="🎉 짝을 찾았어요! ("+pairsGame.found+" / "+pairsGame.total+"쌍)";
+    pairsGame.combo=(pairsGame.combo||0)+1;
+    var pairsComboBonus=pairsGame.combo>=2?30*(pairsGame.combo-1):0;
+    pairsGame.score+=150+pairsComboBonus;
+    if(typeof comboPop==="function") comboPop(pairsGame.combo,pairsComboBonus);
+    $("pairsMsg").textContent="🎉 짝을 찾았어요! ("+pairsGame.found+" / "+pairsGame.total+"쌍)"
+      +(pairsGame.combo>=2?" 🔥 "+pairsGame.combo+"연속!":"");
     sfx("match");
     setReaction("pairsReaction","happy",cheer()+" 짝을 찾았어요!");
     celebrate(false);
@@ -6707,6 +7431,7 @@ function pairsTap(card,btn){
     return;
   }
   pairsGame.lock=true;
+  pairsGame.combo=0;
   var pairPenalty=diffPick("pairs","penalty");
   pairsGame.score=Math.max(0,pairsGame.score-(pairPenalty==null?10:pairPenalty));
   $("pairsMsg").textContent="아쉬워요, 다른 그림이에요. 위치를 기억해요!";
@@ -6733,6 +7458,7 @@ function pairsFinish(){
   pairsPublishScore("done");
   pairsRenderRanking();
   celebrate(true);
+  if(typeof showPodium==="function") showPodium("pairs","pairs",pairsGame.score,pairsGame.score+"점");
 }
 
 
@@ -6788,17 +7514,16 @@ function botSet(bot,status,score){
 }
 function botClearTimers(bot){
   bot.token++;
-  bot.timers.forEach(function(t){ clearTimeout(t); });
+  bot.timers.forEach(function(t){ cancelPausable(t); });
   bot.timers=[];
 }
 function botLater(bot,fn,ms){
   var token=bot.token,roundId=lobby.roundId;
-  var t=setTimeout(function(){
+  bot.timers.push(schedulePausable(function(){
     if(token!==bot.token||!botById(bot.id)) return;
     if(lobby.phase!=="playing"||lobby.roundId!==roundId) return;
     fn();
-  },ms);
-  bot.timers.push(t);
+  },ms,"bot"));
 }
 function botRenderControls(players){
   var box=$("botControls"); if(!box) return;
@@ -6923,9 +7648,9 @@ function botStartRound(bot,gameId,index){
   var start=function(){ botPlay(bot,gameId); };
   if(stagger>0){
     var token=bot.token,roundId=lobby.roundId;
-    bot.timers.push(setTimeout(function(){
+    bot.timers.push(schedulePausable(function(){
       if(token===bot.token&&botById(bot.id)&&lobby.phase==="playing"&&lobby.roundId===roundId) start();
-    },stagger));
+    },stagger,"bot"));
   }else start();
 }
 function botPlay(bot,gameId){
@@ -6936,9 +7661,24 @@ function botPlay(bot,gameId){
   }
   if(gameId==="mafia"){ botPlayMafia(bot); return; }
   if(gameId==="treasure"){
-    botSet(bot,"🔍 찾는 중…");
-    botLater(bot,function(){ botSet(bot,"🎁 보물 찾았어요!"); },
-      botRand(9000,26000)*(1.25-skill*0.5)*((diffPick("treasure","seconds")||180)/180));
+    var tTotal=diffPick("treasure","missions")||1,tFound=0,tScore=0;
+    botSet(bot,"🎁 보물 0/"+tTotal+"개 · 0점",
+      {game:"treasure",stage:0,score:0,state:"playing",unit:"개"});
+    var nextTreasure=function(){
+      tFound++;
+      tScore+=100+Math.round(botRand(0,50))+(tFound>=2?30*(tFound-1):0);
+      if(tFound>=tTotal){
+        botSet(bot,"🎁 보물 "+tTotal+"/"+tTotal+"개 · "+tScore+"점 · 완료",
+          {game:"treasure",stage:tTotal,score:tScore,state:"done",unit:"개"});
+        return;
+      }
+      botSet(bot,"🎁 보물 "+tFound+"/"+tTotal+"개 · "+tScore+"점",
+        {game:"treasure",stage:tFound,score:tScore,state:"playing",unit:"개"});
+      botLater(bot,nextTreasure,
+        botRand(7000,18000)*(1.25-skill*0.5)*((diffPick("treasure","seconds")||180)/180));
+    };
+    botLater(bot,nextTreasure,
+      botRand(7000,18000)*(1.25-skill*0.5)*((diffPick("treasure","seconds")||180)/180));
     return;
   }
   if(gameId==="quiz"){
@@ -6960,20 +7700,25 @@ function botPlay(bot,gameId){
     return;
   }
   if(gameId==="react"){
-    var round=0,best=null,reactTotal=diffPick("react","rounds")||3;
-    botSet(bot,"⚡ 도전 중…");
+    var round=0,best=null,rscore=0,rcombo=0,reactTotal=diffPick("react","rounds")||3;
+    botSet(bot,"⚡ 도전 중… · 0점",
+      {game:"react",stage:1,score:0,state:"playing",unit:"번째"});
     var nextReact=function(){
       round++;
       if(Math.random()>0.1){
         var ms=Math.round(botRand(680,300)*(1.15-skill*0.45)+botRand(0,90));
         ms=Math.max(215,Math.min(820,ms));
         if(best==null||ms<best) best=ms;
-      }
+        rcombo++;
+        rscore+=Math.max(50,600-ms)+(rcombo>=2?30*(rcombo-1):0);
+      }else rcombo=0;
       if(round>=reactTotal){
-        botSet(bot,best==null?"⚡ 다시 도전! · 완료":"⚡ "+best+"ms · 완료");
+        botSet(bot,"⚡ "+rscore+"점"+(best!=null?" · 최고 "+best+"ms":"")+" · 완료",
+          {game:"react",stage:reactTotal,score:rscore,state:"done",unit:"번째"});
         return;
       }
-      botSet(bot,"⚡ "+(round+1)+"번째 도전 중…"+(best!=null?" · 최고 "+best+"ms":""));
+      botSet(bot,"⚡ "+rscore+"점"+(best!=null?" · 최고 "+best+"ms":""),
+        {game:"react",stage:round+1,score:rscore,state:"playing",unit:"번째"});
       botLater(bot,nextReact,botRand(3800,7200));
     };
     botLater(bot,nextReact,botRand(3800,7200));
@@ -7034,7 +7779,7 @@ function botPlay(bot,gameId){
         -mistakes*(diffPick("order","penalty")||0));
       if(oround>=orderTotal){
         botSet(bot,"📏 "+oscore+"점 · 완료",
-          {game:"order",stage:5,score:oscore,state:"done",unit:"라운드"});
+          {game:"order",stage:orderTotal,score:oscore,state:"done",unit:"라운드"});
         return;
       }
       botSet(bot,"📏 "+(oround+1)+"라운드 · "+oscore+"점",
@@ -7193,9 +7938,9 @@ var GAME_ENTER={
     $("reactRoomCode").value=formatCode(lobby.seed);
     reactStartGame();
     reactStageSet("","준비…","곧 선물이나 산타가 랜덤한 위치에 나타날 거예요. 정확히 눌러요!");
-    setTimeout(function(){
+    schedulePausable(function(){
       if(react.playing&&react.state==="ready"&&currentScreen==="react") reactBeginRound();
-    },1100);
+    },1100,"react");
   },
   memory:function(){
     showScreen("memory");
@@ -7267,6 +8012,7 @@ function lobbyRenderPlayers(){
   if(typeof guessRenderRanking==="function") guessRenderRanking(players);
   if(typeof orderRenderRanking==="function") orderRenderRanking(players);
   if(typeof pairsRenderRanking==="function") pairsRenderRanking(players);
+  if(typeof renderRaceBars==="function") renderRaceBars(players);
   var found=players.filter(function(p){ return p.status&&p.status.indexOf("보물")>=0; });
   if($("treasureFoundGrid"))
     $("treasureFoundGrid").innerHTML=found.length?found.map(lobbyPlayerSlotHTML).join("")
@@ -7309,8 +8055,8 @@ function lobbySettingsSummary(){
     var sec=diffPick("treasure","seconds");
     var timeText=sec>=60?(Math.floor(sec/60)+"분"+(sec%60?" "+(sec%60)+"초":"")):sec+"초";
     return lobby.isHost
-      ?head+"제한 시간 "+timeText+" · 미션: "+MISSIONS[st.treasure.missionIdx]
-      :head+"제한 시간 "+timeText+" · 방장이 문제를 냈어요. 시작하면 찾을 보물이 바로 나와요";
+      ?head+"보물 "+diffPick("treasure","missions")+"개 찾기 · 보물마다 제한 시간 "+timeText+" · 첫 미션: "+MISSIONS[st.treasure.missionIdx]
+      :head+"보물 "+diffPick("treasure","missions")+"개 찾기 · 보물마다 제한 시간 "+timeText+" · 시작하면 찾을 보물이 바로 나와요";
   }
   if(g.id==="quiz") return head+diffPick("quiz","rounds")+"문제 · 한 문제 "+diffPick("quiz","seconds")
     +"초 · 보기 "+diffPick("quiz","choices")+"개"
